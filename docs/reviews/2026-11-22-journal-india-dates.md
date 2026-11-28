@@ -1,5 +1,10 @@
 # Journal India-time display correction — 22 November 2026
 
+Historical 22–23 November implementation record. For the current-main refresh,
+actual conflict resolution and fresh checks, see the
+[28 November readiness packet](2026-11-28-journal-release-readiness.md).
+The old PR/branch and its approval remain separate from that candidate.
+
 Owner: Codex. Branch: `codex/journal-india-dates-20261122`, based on reviewed
 PR #108 head `bda9e3bc`. This delayed operating session started after the
 22 November 22:00 IST EOD cutoff; results carry into the next report.

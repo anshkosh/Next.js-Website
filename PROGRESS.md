@@ -1,5 +1,18 @@
 # Progress
 
+## 28 November 2026 — current-release Journal date candidate prepared
+
+PR #109's old reviewed head conflicts with current main `26dc25dc` in the
+Journal pagination import and progress history. A new isolated
+`codex/journal-release-readiness-20261128` candidate replays only the two date
+commits and preserves both pagination and date imports. Original PR/branch is
+unchanged. Fresh installation, zero-warning lint, typecheck and the dependency
+gate passed; all 14 deployment fixture tests and 927 unit tests passed, with
+two unit skips. Package/lock, pagination, reading-time and bullet styling source
+remain identical to current main. Independent review and fresh browser/DB/build
+CI remain pending; this is not a production release decision. No wiki write.
+[Concrete scope, checks and next owners](docs/reviews/2026-11-28-journal-release-readiness.md).
+
 ## 27 November 2026 — Journal pagination canonicals
 
 The Journal list now derives pagination links and metadata from one normalized
