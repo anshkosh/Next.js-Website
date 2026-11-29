@@ -8,7 +8,7 @@ Use `seoMetadata()` from `lib/seo.ts` on every new public page so it gets a titl
 
 ## Indexing
 
-- `app/sitemap.ts` lists public pages, live startups, categories and journal posts.
+- `app/sitemap.ts` lists public pages, live startups, journal posts and category pages with at least five public startups. Smaller categories stay accessible from the directory and startup profiles.
 - `app/robots.ts` disallows `/admin/`, `/dashboard/`, `/startup/` (the founder editor), `/api/`, the auth pages and `/search`. The more specific `/api/og/` rule allows crawlers to fetch public startup preview images.
 - The auth pages also set `robots: noindex` in `app/(auth)/layout.tsx`.
 - Organization and WebSite JSON-LD come from `lib/seo.ts`.
@@ -54,7 +54,15 @@ Articles with cover images use a white header panel with dark title, breadcrumb 
 
 Reading times use `lib/journal-reading-time.mjs`: visible article text at 200 words per minute, rounded up with a one-minute minimum. Journal cards, featured articles, detail pages, related articles and the admin table calculate from the current body. Create, edit and import operations use the same estimate. Existing articles do not need a database rewrite merely to correct their displayed reading time.
 
+Journal pagination uses `journalListParams()` and `journalListHref()` for both page links and metadata. Page 2 and later keep their own canonical. Category filters remain in the canonical and page links. Page 1 omits its default page parameter, and tracking parameters are not retained. Malformed or repeated page values fall back to page 1. Repeated category values fall back to the unfiltered list. A valid page number with no matching posts still renders the Journal empty state.
+
 ## Listings and backlinks
+
+Each public startup profile links to up to three other public profiles. It starts
+with startups in the same category and labels any suggestions from other categories
+separately. The profile links to a published Journal story about the startup when
+available, or to a matching sector or city ecosystem article. The Journal and
+Discover links are available on every profile.
 
 Discover paginates matching LIVE startups in batches of 24, filling complete rows
 in both its two-column tablet and three-column desktop grids. Only the final page
@@ -80,3 +88,16 @@ The welcome curtain, early-access status banner and top scroll-progress strip ar
 ## Reviewed category correction
 
 DroneHire fits the existing Aerospace & Drones category. `scripts/reclassify-dronehire.mjs` previews the change by default. Apply from the installed release environment only after a fresh verified backup, under the deployment lock, with `--apply --backup-state /var/www/anshkosh-shared/state/operations/backup.json --audit-dir /var/www/anshkosh-shared/state/content-audits`. The script changes only the published DroneHire category, stops on unexpected/concurrent edits, records private before/after evidence and is a no-op once corrected. No full seed, profile rewrite or vote change is needed.
+
+## Launch Card search content
+
+The Launch Card route describes the tool in its title, H1 and introduction. It
+includes a server-rendered definition, a labelled fictional example, the two PNG
+sizes and sharing guidance. The example does not prefill or overwrite saved
+founder details. The page links to the existing Launch Kit for announcement copy.
+
+The November Search Console export ends on 22 November and cannot establish the
+result of later releases. Record the actual deployment date and compare complete
+28-day page windows. Track raw counts alongside CTR. The source currently has no
+configured analytics collector, so download and profile outbound-click reporting
+requires a measurement integration before those conversions can be reported.

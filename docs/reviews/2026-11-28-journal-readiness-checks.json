@@ -1,0 +1,30 @@
+{
+  "date_ist": "2026-11-28",
+  "tested_application_commit": "210bd329e61c316ab7c7e7c23015a783962ad5cd",
+  "public_release_and_remote_main": "26dc25dcdb4a27f6f3039a95e0926961654536e8",
+  "public_read_at_ist": "2026-11-28T09:06:29+05:30",
+  "public_built_at_utc": "2026-11-27T15:59:51.745Z",
+  "basic_health": {"status": "ok", "db": "connected"},
+  "old_pr": {"number": 109, "state": "open", "draft": true, "merged": false, "mergeable": false, "head": "5bdfdf46a609f7e16cbd3715764de17922a9b8f6"},
+  "old_head_merge_tree_conflicts": ["PROGRESS.md", "app/(public)/journal/page.tsx"],
+  "resolution": "Both pagination and date imports retained; both dated progress histories retained; only two date commits replayed on public main",
+  "fresh_checks": {
+    "npm_ci_and_prisma_generation": "passed",
+    "lint_zero_warnings": "passed",
+    "route_generation_and_typecheck": "passed",
+    "dependency_gate": {"affected_entries": 0, "unresolved_advisories": 0, "policy_failures": 0},
+    "deployment_fixture_tests": {"passed": 14, "exit_code": 0},
+    "unit_tests": {"command": "npm test -- --maxWorkers=2", "passed": 927, "skipped": 2, "passed_files": 124, "skipped_files": 1, "exit_code": 0, "start_ist": "09:10:59", "duration_seconds": 76.18},
+    "production_base_is_ancestor": true,
+    "diff_whitespace": "passed"
+  },
+  "byte_identical_to_public_main": ["package.json", "package-lock.json", "app/globals.css", "lib/journal-pagination.ts", "__tests__/journal-pagination.test.tsx", "lib/journal-reading-time.mjs"],
+  "byte_identical_to_old_reviewed_head": ["lib/journal-dates.ts", "__tests__/journal-dates.test.ts"],
+  "historical_ci": {"run_id": 45101613152, "head": "5bdfdf46a609f7e16cbd3715764de17922a9b8f6", "conclusion": "success", "covers_current_candidate": false},
+  "current_candidate_browser_db_build_ci": "not run; required before release readiness",
+  "independent_review": "pending handoff acknowledgment and verdict",
+  "release_authorization": "not granted",
+  "original_pr_updated": false,
+  "wiki_writes": false,
+  "production_runtime_or_account_actions": false
+}
