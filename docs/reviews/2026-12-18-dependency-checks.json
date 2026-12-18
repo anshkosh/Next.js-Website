@@ -1,0 +1,540 @@
+{
+  "base": "26dc25dcdb4a27f6f3039a95e0926961654536e8",
+  "branch": "codex/dependency-remediation-20261218",
+  "node": "v22.23.2",
+  "steps": [
+    {
+      "name": "install",
+      "command": [
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "started_at_utc": "2026-12-18T03:34:28.977146+00:00",
+      "ended_at_utc": "2026-12-18T03:36:29.751203+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "audit",
+      "command": [
+        "run",
+        "audit:dependencies"
+      ],
+      "started_at_utc": "2026-12-18T03:36:29.752135+00:00",
+      "ended_at_utc": "2026-12-18T03:36:31.623079+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "lint",
+      "command": [
+        "run",
+        "lint"
+      ],
+      "started_at_utc": "2026-12-18T03:36:31.623966+00:00",
+      "ended_at_utc": "2026-12-18T03:37:06.675242+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "run",
+        "typecheck"
+      ],
+      "started_at_utc": "2026-12-18T03:37:06.676160+00:00",
+      "ended_at_utc": "2026-12-18T03:37:26.276273+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "unit",
+      "command": [
+        "test",
+        "--",
+        "--maxWorkers=2"
+      ],
+      "started_at_utc": "2026-12-18T03:37:26.277447+00:00",
+      "ended_at_utc": "2026-12-18T03:38:47.776445+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "deployment-fixtures",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "deploy",
+        "-p",
+        "test_*.py"
+      ],
+      "started_at_utc": "2026-12-18T03:38:47.777363+00:00",
+      "ended_at_utc": "2026-12-18T03:38:48.117877+00:00",
+      "exit_code": 0
+    }
+  ],
+  "observed_at_utc": "2026-12-18T03:39:26.517726+00:00",
+  "npm": "10.9.8",
+  "unit": {
+    "passed": 923,
+    "skipped": 2,
+    "files_passed": 123,
+    "files_skipped": 1
+  },
+  "deployment_fixtures": 14,
+  "audit": {
+    "affected_package_entries": 0,
+    "exceptions": 0,
+    "policy_failures": 0
+  },
+  "dependency_tree_exit": 0,
+  "resolved_versions": [
+    {
+      "path": "node_modules/@babel/core/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/@babel/helper-create-class-features-plugin/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/cross-spawn",
+      "version": "7.1.2"
+    },
+    {
+      "path": "node_modules/eslint-plugin-import/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/eslint-plugin-react/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/minimatch",
+      "version": "11.0.17"
+    },
+    {
+      "path": "node_modules/node-exports-info/node_modules/semver",
+      "version": "6.3.2"
+    },
+    {
+      "path": "node_modules/semver",
+      "version": "7.8.6"
+    },
+    {
+      "path": "node_modules/vite",
+      "version": "8.3.8"
+    }
+  ],
+  "version_delta": [
+    {
+      "path": "node_modules/@babel/core/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/@babel/helper-create-class-features-plugin/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/@isaacs/nonrecursive-glob-match",
+      "old": "1.0.3",
+      "new": "1.1.8"
+    },
+    {
+      "path": "node_modules/@napi-rs/wasm-runtime",
+      "old": "1.2.3",
+      "new": "1.2.6"
+    },
+    {
+      "path": "node_modules/@oxc-project/types",
+      "old": "0.154.0",
+      "new": "0.156.0"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-android-arm-eabi",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-android-arm64",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-darwin-arm64",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-darwin-x64",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-freebsd-x64",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-arm-gnueabihf",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-arm64-gnu",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-arm64-musl",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-ppc64-gnu",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-s390x-gnu",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-x64-gnu",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-linux-x64-musl",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-openharmony-arm64",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-wasm32-wasi",
+      "old": null,
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@emnapi/core",
+      "old": null,
+      "new": "2.0.0-beta.2"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@emnapi/runtime",
+      "old": null,
+      "new": "2.0.0-beta.2"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@emnapi/wasi-threads",
+      "old": null,
+      "new": "2.2.0"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-win32-arm64-msvc",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@rolldown/binding-win32-x64-msvc",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/bullmq/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/conf/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/cross-spawn",
+      "old": "7.0.6",
+      "new": "7.1.2"
+    },
+    {
+      "path": "node_modules/eslint-plugin-import/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/eslint-plugin-react/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/is-bun-module/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/make-dir/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/minimatch",
+      "old": "11.0.1",
+      "new": "11.0.17"
+    },
+    {
+      "path": "node_modules/node-exports-info/node_modules/semver",
+      "old": null,
+      "new": "6.3.2"
+    },
+    {
+      "path": "node_modules/postcss",
+      "old": "8.5.30",
+      "new": "8.5.35"
+    },
+    {
+      "path": "node_modules/rolldown",
+      "old": "1.2.14",
+      "new": "1.2.19"
+    },
+    {
+      "path": "node_modules/semver",
+      "old": "6.3.1",
+      "new": "7.8.6"
+    },
+    {
+      "path": "node_modules/sharp/node_modules/semver",
+      "old": "7.8.5",
+      "new": null
+    },
+    {
+      "path": "node_modules/source-map-js",
+      "old": "1.2.2",
+      "new": "1.3.0"
+    },
+    {
+      "path": "node_modules/vite",
+      "old": "8.3.5",
+      "new": "8.3.8"
+    }
+  ],
+  "original_update_error": "npm update --package-lock-only failed with edgesOut error; normal lock-only install with explicit overrides succeeded",
+  "migration_setup": [
+    {
+      "path": "prisma/migrations/20260818161142_init/migration.sql",
+      "before_sha256": "2faf6ac6c667dfe712427b7755df9b9d72e0e27427b1cbf840e802f257ad1d9a",
+      "canonical_sha256": "e2b4447aba3f66fdfd7fc098dc47d2db59fa2d4b2e40ec379f75be9990003632"
+    },
+    {
+      "path": "prisma/migrations/20260820222240_add_founders_and_media/migration.sql",
+      "before_sha256": "e4bc71b0d6a7c56711311751aaf082ccc7de4097325247806a69777ef421338b",
+      "canonical_sha256": "2faf59ada7da45ffa3ee13ab92d06b39413bf2398562a6db19b2c59f1a43a028"
+    },
+    {
+      "path": "prisma/migrations/20260826045353_add_startup_phone_and_proposition_fields/migration.sql",
+      "before_sha256": "d4e549e2dc70a69755e93c0678b4be73af9f4837346d8718bd57fac216efe600",
+      "canonical_sha256": "9ef0b9f1959600cf23d200bd715a10aaf67712708a4dcca28feb3a89cecf7255"
+    },
+    {
+      "path": "prisma/migrations/20260828122543_add_featured_startup/migration.sql",
+      "before_sha256": "d1c64567ab53ba12ad81eed4da3c2e9545e82548bfadce98ae8232b8045d72f4",
+      "canonical_sha256": "89e33b04672bd381d2d6ceb4f1031b82502af95bc923953d77f581ae3acbcc74"
+    },
+    {
+      "path": "prisma/migrations/20260902175421_add_journal/migration.sql",
+      "before_sha256": "dd012d3e62644eed413a094097184728ab923c9f7b32418d684c613000ecfb84",
+      "canonical_sha256": "5ab0a6d08f3a878f365c41099f373578499a0a9fb33f199744a476ba881f3250"
+    },
+    {
+      "path": "prisma/migrations/20260902221144_add_startup_updates/migration.sql",
+      "before_sha256": "7e500533d2178c4fad3d3b3eb20f2dc8251a941d9fe67b8d978d0c9118e97bb7",
+      "canonical_sha256": "6716053ee4040de0ff0622d3a9834b8ca51d40819492c5aa1fd2f4a3c5491077"
+    },
+    {
+      "path": "prisma/migrations/20260908110328_add_discussion_comments/migration.sql",
+      "before_sha256": "4dd9957a2ba998a1a96fa6cf9a08fd68881b03badb38f46b7103f6e330dc5471",
+      "canonical_sha256": "da9b20b039b54e4d4cd801b6b79d41002cc1d8b2cc9af69801312878f29e1e66"
+    },
+    {
+      "path": "prisma/migrations/20260920120000_add_newsletter_subscribers/migration.sql",
+      "before_sha256": "8fe3713499e5c1167626603800165a8e081d98386b5a707732d888f80094885f",
+      "canonical_sha256": "63b9c43909d65f714526158f51aa059dda510f1186bd3e325fee6b7c766807a5"
+    },
+    {
+      "path": "prisma/migrations/20261002060000_profile_safeguards/migration.sql",
+      "before_sha256": "b0736f4cc6c81f0972a4985a57a01ddac8b19cc12fe65065187c97fac5b8a640",
+      "canonical_sha256": "b9097b574d68a4169ded90b428586924f4f0d349aa079321f730a53fd5b6583d"
+    },
+    {
+      "path": "prisma/migrations/20261009050000_downvotes_and_signals/migration.sql",
+      "before_sha256": "b685bd9f536eaa92c9d7c708ac6b2bfa0377fa2709d64c57522ca5d61d29b23e",
+      "canonical_sha256": "400f830a1f8a795cd314bd61939bd7588b7423799189ddea903d52f93dbb0257"
+    },
+    {
+      "path": "prisma/migrations/20261016160000_founder_journal/migration.sql",
+      "before_sha256": "4f6b2e6164b4da8274f4f78110509c2f64bb96721322f1ec20a2f3d1d9bc83a4",
+      "canonical_sha256": "d4c7e26ca4cf23c114dfea9cbb2265b4142730bdc38cc579f8614e7a82547c74"
+    },
+    {
+      "path": "prisma/migrations/20261017120000_founder_journal_rich_text/migration.sql",
+      "before_sha256": "d998086041843c5bec2817547f9550863bded2656d252f7d8befc0c45cbdfd6b",
+      "canonical_sha256": "3256eb0d80ac42dfdf4469e93464694e0c85017563d39e419570621aa2e5925b"
+    },
+    {
+      "path": "prisma/migrations/20261017130000_journal_review_and_scheduling/migration.sql",
+      "before_sha256": "4a7fe65a037d85f7f90b3e83838f0a4baf4dafd3754f0b8a53ace07b048c61e3",
+      "canonical_sha256": "c77ae849e79c6d6713e349030dd1e8d0b27ca1f17b20c0d251473a1d6043d244"
+    },
+    {
+      "path": "prisma/migrations/20261018110000_temporary_featured_startups/migration.sql",
+      "before_sha256": "b3f72048db1d5a23e22478a97dc9e64f687159a9265cec49ba1003d31ecf7327",
+      "canonical_sha256": "0c6a07ca62e982d5ece737341ed3983a256ec2aa40fb8a6d1647af770b27b6c7"
+    },
+    {
+      "path": "prisma/migrations/20261018150000_beta_tester_signups/migration.sql",
+      "before_sha256": "bd0f799b21d7b40e6e433b361fe842c04d91ce5a5af9390af365779ff7d94f5d",
+      "canonical_sha256": "7c6c04824dd1f58822f539ebc7e0473714e7adba9b1bbab0d372dc50c9e930df"
+    },
+    {
+      "path": "prisma/migrations/20261018200000_newsletter_confirmation/migration.sql",
+      "before_sha256": "0624cb943fca602acdd83bc7161579ad7eca23177310fccb63a469f708c92e3d",
+      "canonical_sha256": "f5a973866958c71406988593131192005886ed7c9f08e33a2e721e4255773027"
+    },
+    {
+      "path": "prisma/migrations/20261018210000_notification_outbox/migration.sql",
+      "before_sha256": "d6b1f8bab00e96e7048bccb16226ac6ffc3ff79eb6255bd978d312fe159f1d58",
+      "canonical_sha256": "5b60c6d91dcea4e677dce7843137119e5465ee74caff881df842324e98b47798"
+    },
+    {
+      "path": "prisma/migrations/20261021160000_account_founder_mode/migration.sql",
+      "before_sha256": "d0b77c85a2f66238f1dc05b2771cf9029ef92e9ae1caef19fd2605fd634b6dcf",
+      "canonical_sha256": "f5ca2919459b6e699eff2d89146a60651178410a1113da031b1d0a6b7928fa69"
+    },
+    {
+      "path": "prisma/migrations/20261021173000_account_profile_preferences/migration.sql",
+      "before_sha256": "f175ae01503c97b79a9f226524fb80fdef9440f6a1b180b56f177f39008f1410",
+      "canonical_sha256": "e1d664d68ba69cf33c9c87f1a2901e56281d40b80d407bacb56c0ae64543057d"
+    },
+    {
+      "path": "prisma/migrations/20261022040000_account_date_of_birth/migration.sql",
+      "before_sha256": "67dc35bf7c4388de3ee66ba3afab7780d9c3b61a85f3cceb736df8aca83f5ec8",
+      "canonical_sha256": "ab9bfbe3ab8e218afbf196aec470dd02e8c379c0e594d58a8b71bab581752afc"
+    },
+    {
+      "path": "prisma/migrations/20261022060000_account_media_erasure/migration.sql",
+      "before_sha256": "c48b3a4151bfdd4cf3af80afd4b7fae1d4dab7c41caa3a7429bcf8b74408a21a",
+      "canonical_sha256": "e7cf56dc12ea6c96c06ead91cdfec239c195b3ab8a3e4c16d843a09307d51d5d"
+    },
+    {
+      "path": "prisma/migrations/20261023120000_update_moderation_visibility/migration.sql",
+      "before_sha256": "66ee327d048e4256e3d8305cb893095339ea94ad7c623783a134f458ce01c5d9",
+      "canonical_sha256": "83bc278792719d28e3c1368cfd574f725feabb56159f71ee1f69493efcf5082e"
+    },
+    {
+      "path": "prisma/migrations/20261023130000_ai_content_moderation/migration.sql",
+      "before_sha256": "8482d048af8720b1cf865f1f517834346794322493d62a8e186ee27db60dc821",
+      "canonical_sha256": "598b2c853ba29c8376d97574161d24b56e195e0a0e639776b5c6410586fd6d8a"
+    },
+    {
+      "path": "prisma/migrations/20261024110000_comment_moderation_controls/migration.sql",
+      "before_sha256": "2e22e5c813dd7e3320d53df15d0c325af5330cd9231e4f8ff19ce2fbc5835d45",
+      "canonical_sha256": "bbc6f3aaa07ecf65945f677d6aa412cb14a8b1891e60115b0bb812d22a89ffad"
+    },
+    {
+      "path": "prisma/migrations/20261027170000_comment_activity_email_preference/migration.sql",
+      "before_sha256": "346b196882e6392904bd1e3f60ba71f391af4a845265962dc9a828746a976150",
+      "canonical_sha256": "39753d4d78315e660de351aa8191884d49c08083999b2acfe2a2fa36adaafc75"
+    },
+    {
+      "path": "prisma/migrations/20261028100000_add_session_impersonated_by/migration.sql",
+      "before_sha256": "7cefd8da71b92b5125b04d2f0502066614ce663fac241059f3d53e3af66f076e",
+      "canonical_sha256": "5ef6224052f36abd96bae9e67e1b8df61bc2c2cced9658ceac4a10cda7f0851b"
+    },
+    {
+      "path": "prisma/migrations/20261030120000_content_edit_history_and_comment_access/migration.sql",
+      "before_sha256": "10bd0f30992d5cb0b1048ef4f099aad504447a558f32f8fda3c2669a78ca0153",
+      "canonical_sha256": "43f28cdb8c462f6e3f606af37a8ed4ddd9bdbd46d90c174dba2812dc22fb3023"
+    },
+    {
+      "path": "prisma/migrations/20261030130000_admin_comment_controls/migration.sql",
+      "before_sha256": "8e29a55a8b8b91142ccccb772bda7a8df9603cf30757168470305a92e09a84d7",
+      "canonical_sha256": "2d2912a1f22a9b9daa9f56da8d22e6236e9cc517d9d4d5aacf6e0ce5580c00e5"
+    },
+    {
+      "path": "prisma/migrations/20261030140000_admin_password_reset_audit/migration.sql",
+      "before_sha256": "44d3fc52916ab691167bc2d7bb78fefe1c24888708481c10a50778f0dca4fb4f",
+      "canonical_sha256": "ffd080503fff7c6eeed6df9e363c6e913a9b046eefa6d273324b99dc17ffda32"
+    },
+    {
+      "path": "prisma/migrations/20261104090000_startup_wall/migration.sql",
+      "before_sha256": "8392792d0a003d004b9b8e7b82890064fd56079999710a8985154dc27423518f",
+      "canonical_sha256": "0ed266c06257752c61891a3497aefa2be522a63830f7e4f0dc03e3767268464f"
+    },
+    {
+      "path": "prisma/migrations/20261104110000_wall_admin_placements/migration.sql",
+      "before_sha256": "708cb7f44018b0d251ff8d7ec3cda61c8ced2d482697519781af037f5f5f41bb",
+      "canonical_sha256": "6c620daa7235fcf4cbd8359c296d58b5354c380dca4bbdfdc88291eee7b0d5f1"
+    },
+    {
+      "path": "prisma/migrations/20261109120000_staff_two_factor/migration.sql",
+      "before_sha256": "7337673a95f96898443cb9e14db4d7e63487fcde4dc5529a8cc9e28c55424d5c",
+      "canonical_sha256": "6c9a1c6e96bbed3b23ce9a4d11b06558bdee63ac641fcde661c0b162bd25c3bf"
+    },
+    {
+      "path": "prisma/migrations/migration_lock.toml",
+      "before_sha256": "bc487c02c71ad9cae8694647129e3ea7f32b1fe7007d0a6ced064e51022cd3fb",
+      "canonical_sha256": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900"
+    }
+  ],
+  "migration_bytes_restored": true,
+  "environment": "Allowlisted OS paths/profile/temp, empty npm configs, CI UTC telemetry disabled; no application env or service credentials",
+  "source_hashes": {
+    "package.json": "ece44e87fd3851481b3517f82d9bd867202bf16940b327af972db9db95873b6b",
+    "package-lock.json": "c87aecff2a0cb3f1420a8fb8597dc027c035efbfcc181ca2f3873f8e51b472b7",
+    "security/dependency-exceptions.json": "3bd0e3bdee09461db292c0920110fd6a56bd5e08b5bf54a7b57946720ac061b6"
+  },
+  "logs": {
+    "directory": "C:\\Users\\renja\\.codex\\worktrees\\pr109-validation-20261217\\evidence-20261218",
+    "hashes": {
+      "audit.log": "3c2e8fe2dd60837522bdf763d09f79f2bf3ee9bfe33f831bb9fb7dc5f11f7c34",
+      "deployment-fixtures.log": "46037538561c189642590a5f6d3d26e6d9f9f7508f015383b740eb62d93dc786",
+      "install.log": "2181cb8e9d444567f8c753d4854d4cbf896f6235629487cc35431bc82d25767b",
+      "lint.log": "1a6e1c6a336e9a1fe78ba22fc4e5f4ca10101ec151e230a453a0bc2be07a9148",
+      "lock-install.log": "4c2a0edc189edd72682ff8adda87e72f27972256071a3d6d6047b99e6aa11b40",
+      "lock-update.log": "81ca6266b39c221e863ebf22ed8200a098d5e489ffba2de858eac1b593af3149",
+      "typecheck.log": "188776c960e478985d85f1743b873c6bb82e2a7dd212da565b8bfaa1946dd418",
+      "unit.log": "f35028dac6266d3c26dae4e30439a6910b812f1678a7b0e58b03f78465cecfba"
+    }
+  },
+  "remaining": [
+    "independent exact-candidate review",
+    "disposable DB invariants",
+    "production-mode test builds",
+    "browser groups"
+  ],
+  "production_assessment": "Source only: automatic-deploy.mjs installs dev dependencies; ecosystem Next loopback. No live installed-tree/exploit inspection.",
+  "review_request": 1674,
+  "review_status": "pending ACK/verdict",
+  "grok": "Prior wrong-owner decline #1527; no repeat wakeup",
+  "wiki_writes": false,
+  "runtime_or_production_change": false
+}

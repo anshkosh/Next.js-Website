@@ -1,5 +1,17 @@
 # Progress
 
+## 18 December 2026 — isolated dependency remediation candidate
+
+Main-based codex/dependency-remediation-20261218 updates four dependency families
+and their lockfile closure. Fresh install, audit (0 findings/0 exceptions),
+zero-warning lint, typecheck,923 unit tests (2 skipped) and14 deployment fixtures
+pass. Next/React/direct dependency declarations and policy unchanged. No Journal
+PR109 changes included. Independent review and full DB/build/browser remain
+pending; no push, merge or release.
+[Candidate and actual checks](docs/reviews/2026-12-18-dependency-remediation.md).
+Codex EOD retains tonight's existing RQT05 readback, target21:33. No wiki writes.
+
+
 ## 27 November 2026 — Journal pagination canonicals
 
 The Journal list now derives pagination links and metadata from one normalized

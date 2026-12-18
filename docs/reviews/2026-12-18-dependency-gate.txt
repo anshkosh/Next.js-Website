@@ -1,0 +1,5 @@
+
+> anshkosh@0.1.0 audit:dependencies
+> node scripts/check-dependency-advisories.mjs
+
+Dependency gate: 0 affected package entries; 0 narrowly reviewed advisories remain unresolved; 0 policy failures.
