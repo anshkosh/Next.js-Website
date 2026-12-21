@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useHydrated } from "@/components/useHydrated";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { X, Plus, AlertCircle } from "lucide-react";
 import EditableImageUpload from "@/components/startup/EditableImageUpload";
 import GalleryImageEditor from "@/components/startup/GalleryImageEditor";
@@ -42,7 +41,6 @@ const STEP_META = [
 export default function StartupWizard({ userId, initialId, initialStep, initialData }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields> }) {
   const [submitted, setSubmitted] = useState(false);
   const hydrated = useHydrated();
-  const router = useRouter();
   const [step, setStep] = useState(initialStep);
   const [startupId, setStartupId] = useState<string | null>(initialId);
   const [isSaving, setIsSaving] = useState(false);

@@ -187,6 +187,7 @@ model Startup {
   @@index([founderId])
   @@index([categoryId])
   @@index([status])
+  @@index([featuredUntil])
   @@index([upvoteCount(sort: Desc)])
   @@index([signalCount(sort: Desc)])
   @@index([searchVector], type: Gin)

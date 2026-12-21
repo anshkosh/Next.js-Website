@@ -19,3 +19,7 @@ export function hasFeatureCapacity(intervals: { featuredFrom: Date | null; featu
   const points = [from.getTime(), ...intervals.flatMap(i => i.featuredFrom && i.featuredFrom > from && i.featuredFrom < until ? [i.featuredFrom.getTime()] : [])];
   return points.every(point => intervals.filter(i => i.featuredFrom && i.featuredUntil && i.featuredFrom.getTime() <= point && i.featuredUntil.getTime() > point).length < 3);
 }
+
+export function priorityHoursSince(at: Date | null) {
+  return at ? Math.max(0, Math.floor((Date.now() - at.getTime()) / 3600000)) : 0;
+}
