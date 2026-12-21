@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PARTNER_LINKS } from "@/lib/partner-links";
+import LaunchPartnerResources from "@/components/launch/LaunchPartnerResources";
 import { PAYHIP } from "@/lib/founder-services";
 import { ArrowRight, Check, FileText, MessageSquare, Users } from "lucide-react";
 import { seoMetadata } from "@/lib/seo";
@@ -81,10 +81,7 @@ export default function LaunchSupportPage() {
           <div className="grid gap-5 md:grid-cols-3">{FOUNDER_TOOLS.filter(tool => tool.group === group).map(tool => <article key={tool.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-coral-300">
             <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.id === "mvp" ? "MVP scope cutter" : tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
           </article>)}</div>
-          {group === "Get ready to launch" && <div className="mt-4 space-y-3 text-sm text-gray-700">
-            <p>Ready to launch? PeerPush is a good first stop for software founders. <a href={PARTNER_LINKS.peerpush} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Launch on PeerPush</a> (affiliate link). <span className="block text-xs">Affiliate link: Anshkosh may earn a commission if you buy a paid launch, at no extra cost to you.</span></p>
-            <p>Need a business email on your own domain? Google Workspace gives you Gmail, Drive and Meet for your team. <a href={PARTNER_LINKS.workspace} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Get Google Workspace</a> (referral link). <span className="block text-xs">Referral link: Anshkosh may earn a reward if you sign up, at no extra cost to you.</span></p>
-          </div>}
+          {group === "Get ready to launch" && <LaunchPartnerResources />}
         </section>)}</div>
       </section>
 
