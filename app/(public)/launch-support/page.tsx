@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PARTNER_LINKS } from "@/lib/partner-links";
+import { PAYHIP } from "@/lib/founder-services";
 import { ArrowRight, Check, FileText, MessageSquare, Users } from "lucide-react";
 import { seoMetadata } from "@/lib/seo";
 import { FOUNDER_TOOLS } from "@/lib/founder-toolkit";
@@ -65,6 +66,12 @@ export default function LaunchSupportPage() {
         <p className="mb-3 text-sm font-semibold text-coral-700">Free founder tools · Available now</p>
         <h2 id="tools-heading" className="scroll-mt-28 font-heading text-3xl font-bold">Small tools. Useful next steps.</h2>
         <p className="mt-4 max-w-2xl text-gray-600">Start anywhere. Your startup details carry across the tools, with drafts saved on this device. Copy and download your results for free.</p>
+        <aside className="mt-6 space-y-2 rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
+          <h3 className="font-semibold">Before you build</h3>
+          <p>Not sure people want your idea yet? Start with one useful conversation. Our free customer interview guide gives you five questions, an invitation script and an evidence note. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a>.</p>
+          <p className="text-xs">Want a full 14-day plan with interview scripts and workbooks? <a href={PAYHIP.founderKit} target="_blank" rel="noopener" className="text-coral-700 underline">See the Founder Kit for India</a> (Rs 299, sold on Payhip).</p>
+          <p className="text-xs">Sold on Payhip</p>
+        </aside>
         <div className="mt-10 space-y-10">{[...new Set(FOUNDER_TOOLS.map(tool => tool.group))].map(group => <section key={group} aria-label={group}>
           <h3 className="mb-4 border-b border-gray-200 pb-3 text-sm font-semibold uppercase tracking-wider text-gray-600">{group}</h3>
           <div className="grid gap-5 md:grid-cols-3">{FOUNDER_TOOLS.filter(tool => tool.group === group).map(tool => <article key={tool.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-coral-300">
