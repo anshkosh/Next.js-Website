@@ -1,5 +1,29 @@
 # Progress
 
+## 18 December 2026 — isolated dependency remediation candidate
+
+Main-based codex/dependency-remediation-20261218 updates four dependency families
+and their lockfile closure. Fresh install, audit (0 findings/0 exceptions),
+zero-warning lint, typecheck,923 unit tests (2 skipped) and14 deployment fixtures
+pass. Next/React/direct dependency declarations and policy unchanged. No Journal
+PR109 changes included. Independent review and full DB/build/browser remain
+pending; no push, merge or release.
+[Candidate and actual checks](docs/reviews/2026-12-18-dependency-remediation.md).
+Codex EOD retains tonight's existing RQT05 readback, target21:33. No wiki writes.
+
+## 28 November 2026 — current-release Journal date candidate prepared
+
+PR #109's old reviewed head conflicts with current main `26dc25dc` in the
+Journal pagination import and progress history. A new isolated
+`codex/journal-release-readiness-20261128` candidate replays only the two date
+commits and preserves both pagination and date imports. Original PR/branch is
+unchanged. Fresh installation, zero-warning lint, typecheck and the dependency
+gate passed; all 14 deployment fixture tests and 927 unit tests passed, with
+two unit skips. Package/lock, pagination, reading-time and bullet styling source
+remain identical to current main. Independent review and fresh browser/DB/build
+CI remain pending; this is not a production release decision. No wiki write.
+[Concrete scope, checks and next owners](docs/reviews/2026-11-28-journal-release-readiness.md).
+
 ## 27 November 2026 — Journal pagination canonicals
 
 The Journal list now derives pagination links and metadata from one normalized
@@ -16,6 +40,26 @@ has zero warnings, TypeScript typecheck passed, and the verifier passes
 `node --check`. The HTTP verifier was not run because no preview server was
 available in this isolated workspace. No production edits or deployment were
 made.
+
+## 23 November 2026 — independent Journal review follow-up
+
+Claude's #1254 CHANGES found the same host-timezone defect in public Journal
+search results. That consumer now uses the shared India-time formatter, and
+the browser regression checks it. Spawned unit checks also verify the actual
+host timezone. The previous head's passing results predate these changes;
+fresh checks and exact-head re-review are pending. No release or wiki write.
+
+## 22 November 2026 — Journal India-time display correction prepared
+
+The delayed operating session implements the reproduced Journal date defect
+after the 22:00 EOD cutoff. Public article, featured and card dates now share
+an explicit Asia/Kolkata formatter. Stored timestamps and UTC metadata remain
+unchanged. Lint, typecheck and dependency gate passed; 17 focused tests and
+917 full-suite tests passed (two skipped). Three host timezones cover 18
+boundary observations. A disposable-DB browser case is prepared; CI build/
+browser acceptance and independent review remain pending. This branch retains
+reviewed PR #108 as a prerequisite and makes no production or wiki change.
+[Scope, evidence and next owners](docs/reviews/2026-11-22-journal-india-dates.md).
 
 ## 21 November 2026 — Effect advisory patch prepared
 
