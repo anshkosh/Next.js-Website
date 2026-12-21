@@ -1,3 +1,5 @@
+export const FOUNDER_CALL_BOOKING = "https://calendly.com/anshkosh/first-10-customers-1-hour-founder-call";
+
 export const PAYHIP = {
   freeGuide: "https://payhip.com/b/eSTjL",
   founderKit: "https://payhip.com/b/Tma2R",
