@@ -1,3 +1,4 @@
+import { countLabel } from "@/lib/count-label";
 import { PAYHIP } from "@/lib/founder-services";
 import { loginHref } from "@/lib/login-return";
 import DashboardModeControl from "@/components/account/DashboardModeControl";
@@ -177,7 +178,7 @@ export default async function DashboardPage() {
         <div className="px-4 py-4 sm:px-6">
           <dt className="text-xs font-semibold uppercase tracking-wider text-gray-600">Signals</dt>
           <dd className="mt-1 font-heading text-2xl font-bold tabular-nums text-gray-900 sm:text-3xl">{totalSignals}</dd>
-          <dd className="mt-0.5 text-xs text-gray-600 tabular-nums">{totalVotes} votes + {totalActivity} activity</dd>
+          <dd className="mt-0.5 text-xs text-gray-600 tabular-nums">{countLabel(totalVotes, "vote")} + {countLabel(totalActivity, 'activity point')}</dd>
         </div>
         <div className="px-4 py-4 sm:px-6">
           <dt className="text-xs font-semibold uppercase tracking-wider text-gray-600">Live</dt>
@@ -240,7 +241,7 @@ export default async function DashboardPage() {
                     <p className="mb-3 truncate text-sm text-gray-600">{startup.tagline}</p>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 tabular-nums">
                       <span className="font-semibold text-gray-800">
-                        {activity === undefined ? `${startup.signalCount} net votes` : `${startup.signalCount + activity} signals · ${startup.signalCount} votes + ${activity} activity`}
+                        {activity === undefined ? `${countLabel(startup.signalCount, "net vote")}` : ` ${countLabel(startup.signalCount + activity, 'signal')} · ${countLabel(startup.signalCount, "vote")} + ${countLabel(activity, 'activity point')}`}
                       </span>
                       <span>{startup.category.name}</span>
                     </p>

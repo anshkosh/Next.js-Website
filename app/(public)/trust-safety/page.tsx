@@ -10,7 +10,7 @@ export const metadata = seoMetadata({
 const sections = [
   { title: "What profile review means", paragraphs: [
     "Startup profiles are reviewed before publication. Founders should explain the problem, their approach, current stage and supporting evidence clearly. They remain responsible for the accuracy of their profile, links, media and updates.",
-    "Publishing review should not be read as identity certification or independent verification of every claim. A published profile does not prove business registration, prototype performance, traction or product-market fit.",
+    "Profile review should not be read as identity certification or independent verification of every claim. A published profile does not prove business registration, prototype performance, traction or product-market fit.",
   ] },
   { title: "Founder progress and evidence", paragraphs: [
     "Progress updates and proof points are supplied by founders. They should distinguish what they plan to do from what they have completed, and explain how results were measured, when the test took place and what its limitations are.",
@@ -32,7 +32,7 @@ const sections = [
     "The pilot supports startup profiles, progress, discovery, feedback and free founder tools. Preorders for listed startups aren't open during the pilot. Optional paid founder services are sold on Payhip and explained on the Pricing page. Investments are not offered. A profile, vote or expression of interest creates no financial obligation or order entitlement.",
   ] },
   { title: "Beta tester requests", paragraphs: [
-    "Beta tester requests share interest with a startup founder; they do not guarantee selection, product access, onboarding, support, or a reward. The founder reviews requests and contacts approved testers directly. Anshkosh does not provide or verify the product being tested, and does not manage access or rewards.",
+    "A beta tester request tells the founder you’re interested. It does not guarantee selection, product access, onboarding, support, or a reward. The founder reviews requests and contacts approved testers directly. Anshkosh does not provide or verify the product being tested, and does not manage access or rewards.",
     "Founders should describe the test and any reward accurately, avoid asking testers to submit sensitive information, and use tester contact details only to review and coordinate that beta opportunity. Tester names and optional notes are shared for review; email addresses are shown to the founder only after approval. The beta signup is currently limited to adults aged 18 or older. See the Beta Tester Consent Notice for details.",
   ] },
 ];

@@ -1,4 +1,5 @@
 import { render } from "@react-email/components";
+import { countLabel } from "@/lib/count-label";
 import WelcomeEmail from "@/components/email/welcome";
 import StartupApprovedEmail from "@/components/email/startup_approved";
 import StartupRejectedEmail from "@/components/email/startup_rejected";
@@ -67,7 +68,7 @@ export function getSubject(template: TemplateName, data: Record<string, unknown>
     case "contact_acknowledgement": return "We received your message — Anshkosh";
     case "startup_approved": return `${data.startupName} has been approved on Anshkosh`;
     case "startup_rejected": return `Update needed: ${data.startupName}`;
-    case "upvote_milestone": return `${data.startupName} reached ${data.milestone} upvotes on Anshkosh`;
+    case "upvote_milestone": return `${data.startupName} reached ${countLabel(Number(data.milestone ?? 100), "upvote")} on Anshkosh`;
     case "new_submission": return `New startup for review: ${data.startupName}`;
     case "contact_inquiry": return `[Contact] ${data.subject} — from ${data.senderName}`;
     case "founder_comment_approved": return `A comment on ${data.startupName} is now public`;

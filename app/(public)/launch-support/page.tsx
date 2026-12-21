@@ -21,7 +21,7 @@ const supportOptions = [
   },
   {
     title: "Help telling your story",
-    status: "Request free support",
+    status: "Request free launch support",
     icon: MessageSquare,
     description: "Ask for help making your profile clearer or suggest your startup for a founder spotlight. We review requests individually; an article or featured placement is not guaranteed.",
     href: "/contact?subject=Free%20launch%20support",
@@ -67,7 +67,7 @@ export default function LaunchSupportPage() {
         <div className="mt-10 space-y-10">{[...new Set(FOUNDER_TOOLS.map(tool => tool.group))].map(group => <section key={group} aria-label={group}>
           <h3 className="mb-4 border-b border-gray-200 pb-3 text-sm font-semibold uppercase tracking-wider text-gray-600">{group}</h3>
           <div className="grid gap-5 md:grid-cols-3">{FOUNDER_TOOLS.filter(tool => tool.group === group).map(tool => <article key={tool.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-coral-300">
-            <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
+            <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.id === "mvp" ? "MVP scope cutter" : tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
           </article>)}</div>
         </section>)}</div>
       </section>
@@ -136,7 +136,7 @@ export default function LaunchSupportPage() {
                 <li key={statement} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-coral-700" /><span>{statement}</span></li>
               ))}
             </ul>
-            <Link href="/trust-safety" className="mt-6 inline-block text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Read our trust and safety standards</Link>
+            <Link href="/trust-safety" className="mt-6 inline-block text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Read our Trust &amp; Safety standards</Link>
           </aside>
         </div>
       </section>

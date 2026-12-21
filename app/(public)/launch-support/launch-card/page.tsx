@@ -32,7 +32,7 @@ export default function LaunchCardPage() {
           <div><dt className="font-semibold">Website</dt><dd className="mt-1 break-words text-gray-600">quotedesk.example/demo</dd></div>
         </dl>
         <p className="leading-relaxed text-gray-600">
-          Use one task your product helps people finish and a destination where they can try it or learn more. Add a logo if you have one. Check the preview on your phone, since long text is shortened to fit.
+          Use one task that your product helps people finish, and a link where people can try it or learn more. Add a logo if you have one. Check the preview on your phone, since long text is shortened to fit.
         </p>
         <h2 className="pt-3 font-heading text-2xl font-bold">Choose a size and share your card</h2>
         <ul className="list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
@@ -42,7 +42,7 @@ export default function LaunchCardPage() {
         </ul>
         <p className="leading-relaxed text-gray-600">
           Prepare the written announcement and asset links with the{" "}
-          <Link href="/launch-support/kit" className={launchLinkStyle}>free Launch Kit</Link>.
+          <Link href="/launch-support/kit" className={launchLinkStyle}>free launch kit</Link>.
         </p>
       </section>
     </LaunchToolLayout>

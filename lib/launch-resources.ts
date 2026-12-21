@@ -14,7 +14,7 @@ export const LAUNCH_CHECKLIST = [
   { id: "problem", group: "Make the case", title: "Explain the problem and who has it", detail: "Use a specific audience and a concrete problem, not a broad market claim." },
   { id: "evidence", group: "Make the case", title: "Separate evidence from assumptions", detail: "State what you tested, with whom, when, and what you still do not know." },
   { id: "profile", group: "Make the case", title: "Review your startup profile", detail: "Check your name, tagline, stage and founder roles. Listing is not proof of validation." },
-  { id: "website", group: "Prepare your materials", title: "Test your website on mobile", detail: "Check links, signup, contact details, HTTPS and what a new visitor can actually use." },
+  { id: "website", group: "Prepare your materials", title: "Test your website on mobile", detail: "Check links, sign-up, contact details, HTTPS and what a new visitor can actually use." },
   { id: "assets", group: "Prepare your materials", title: "Prepare a logo and representative images", detail: "Use images you have permission to share. Label mockups or concepts honestly." },
   { id: "copy", group: "Prepare your materials", title: "Prepare reusable launch copy", detail: "Keep a short pitch, longer description and team introduction ready in your launch kit." },
   { id: "privacy", group: "Choose your channels", title: "Remove private information", detail: "Do not share private phone numbers, credentials, customer data or confidential pitch decks." },

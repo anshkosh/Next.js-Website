@@ -604,7 +604,7 @@ test("public founder search and bidirectional voting share accurate signals acro
   await expect.poll(async () => (await db.startup.findUniqueOrThrow({ where: { id: startupId } })).signalCount).toBe(-1);
   await enter(page, "/leaderboard");
   const row = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: startupName, exact: true }) });
-  await expect(row.getByRole("status")).toContainText("-1 signals");
+  await expect(row.getByRole("status")).toContainText("-1 signal");
   await expect(row.getByRole("button", { name: /Remove downvote/ })).toHaveAttribute("aria-pressed", "true");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

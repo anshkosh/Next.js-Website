@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useCallback } from "react";
 import Link from "next/link";
-import { MessageSquare, ChevronDown, Send, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { MessageSquare, ChevronDown, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import TurnstileWidget from "./TurnstileWidget";
 import { submitComment, fetchApprovedComments, getCommentAvailability } from "@/app/actions/comment.actions";
 import type { PublicComment, PendingComment } from "@/app/actions/comment.actions";
@@ -216,7 +216,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
           <div>
             <label htmlFor="comment-email" className="block text-sm font-medium text-gray-700 mb-1.5">
               Email <span className="text-red-400">*</span>
-              <span className="text-gray-500 font-normal ml-1">(private, never shown)</span>
+              {" "}<span className="text-gray-500 font-normal">(private, never shown)</span>
             </label>
             <input
               id="comment-email"
@@ -295,10 +295,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
               </>
             )}
           </button>
-          <p className="text-xs text-gray-500 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5" />
-            Comments are reviewed before appearing publicly
-          </p>
+
         </div>
         <p className="text-xs leading-relaxed text-gray-500">
           Your name and comment may be published after moderation. Your email stays private. See our{" "}
