@@ -1,9 +1,11 @@
+import { priorityHoursSince } from "@/lib/founder-services";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Eye } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { safeLaunchUrl } from "@/lib/launch-resources";
 import StartupReviewActions from "./StartupReviewActions";
+import { PriorityControl } from "@/components/admin/PaidPlacementControls";
 
 type ModerationStartup = Prisma.StartupGetPayload<{ include: { category: true; founder: { select: { name: true; email: true } } } }>;
 
@@ -14,6 +16,10 @@ export default function ModerationCard({ startup }: { startup: ModerationStartup
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       <div className="p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          {startup.priorityReview && <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Priority · {priorityHoursSince(startup.priorityReviewAt)}h</span>}
+          <PriorityControl id={startup.id} enabled={startup.priorityReview} />
+        </div>
         {startup.wallOptIn && <section className="mb-4 rounded-lg border p-3"><h3 className="font-semibold">Startup Wall opt-in</h3><p className="text-sm text-gray-600">Approving this profile also approves this Wall image.</p>{wallImage && <Image unoptimized referrerPolicy="no-referrer" src={wallImage} alt="Proposed Wall image" width={320} height={320} className="mt-2 max-h-48 object-contain" />}</section>}
         <div className="flex gap-4 items-start">
           {logo ? (

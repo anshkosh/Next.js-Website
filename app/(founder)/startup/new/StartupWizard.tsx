@@ -1,9 +1,10 @@
 "use client";
 
+import { PAYHIP } from "@/lib/founder-services";
+import Link from "next/link";
 import { useHydrated } from "@/components/useHydrated";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { X, Plus, AlertCircle } from "lucide-react";
 import EditableImageUpload from "@/components/startup/EditableImageUpload";
 import GalleryImageEditor from "@/components/startup/GalleryImageEditor";
@@ -38,8 +39,8 @@ const STEP_META = [
 ] as const;
 
 export default function StartupWizard({ userId, initialId, initialStep, initialData }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields> }) {
+  const [submitted, setSubmitted] = useState(false);
   const hydrated = useHydrated();
-  const router = useRouter();
   const [step, setStep] = useState(initialStep);
   const [startupId, setStartupId] = useState<string | null>(initialId);
   const [isSaving, setIsSaving] = useState(false);
@@ -275,11 +276,21 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     } else {
       if (res.notificationPending) alert("Your startup was submitted successfully. Its notification is delayed and will be retried automatically.");
       draft.markSaved();
-      router.push("/dashboard");
+      setSubmitted(true);
+      window.scrollTo({ top: 0 });
     }
     } catch { setErrors({ form: ["We could not confirm submission. Check your dashboard before trying again."] }); }
     finally { setIsSaving(false); }
   };
+
+  if (submitted) return <main className="mx-auto max-w-2xl px-4 py-12">
+    <h1 className="font-heading text-3xl font-bold">Your startup has been submitted</h1>
+    <p className="mt-4 text-gray-700">Your profile is awaiting review. You can follow its status in your dashboard.</p>
+    <p className="mt-4 text-gray-700">Explore the <Link href="/launch-support" className="text-coral-700 underline">free founder tools</Link> while you wait.</p>
+    <p className="mt-4 text-gray-700">Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review (Rs 299, sold on Payhip).</a></p>
+    <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
+    <Link href="/dashboard" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-coral-600 px-5 font-semibold text-white">Go to dashboard</Link>
+  </main>;
 
   return (
     <div className="min-h-screen bg-gray-50">

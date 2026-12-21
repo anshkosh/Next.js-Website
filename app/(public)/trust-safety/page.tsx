@@ -26,10 +26,10 @@ const sections = [
     "Keep discussions respectful and useful. Do not submit harassment, hate speech, spam, deceptive impersonation, fabricated claims or material you do not have permission to share. Content that violates these standards may be rejected or removed.",
   ] },
   { title: "No endorsement or guarantee", paragraphs: [
-    "Publication, featured placement and voting totals are not an endorsement or a guarantee that a startup will succeed or deliver a product. Founders remain responsible for their public commitments. Visitors should assess the evidence and the risks for themselves.",
+    "Publication, featured placement and voting totals are not an endorsement or a guarantee that a startup will succeed or deliver a product. Featured placement can be paid. Paid placements are labelled 'Featured · Paid placement' and never change votes, leaderboard rankings or review decisions. Founders remain responsible for their public commitments. Visitors should assess the evidence and the risks for themselves.",
   ] },
   { title: "Current pilot limits", paragraphs: [
-    "The pilot supports startup profiles, progress, discovery, feedback and free founder tools. Payments and preorders are not open during the pilot. Investments are not offered. A profile, vote or expression of interest creates no financial obligation or order entitlement.",
+    "The pilot supports startup profiles, progress, discovery, feedback and free founder tools. Preorders for listed startups aren't open during the pilot. Optional paid founder services are sold on Payhip and explained on the Pricing page. Investments are not offered. A profile, vote or expression of interest creates no financial obligation or order entitlement.",
   ] },
   { title: "Beta tester requests", paragraphs: [
     "Beta tester requests share interest with a startup founder; they do not guarantee selection, product access, onboarding, support, or a reward. The founder reviews requests and contacts approved testers directly. Anshkosh does not provide or verify the product being tested, and does not manage access or rewards.",

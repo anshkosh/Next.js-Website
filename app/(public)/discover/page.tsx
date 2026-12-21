@@ -1,3 +1,4 @@
+import { paidFeaturedWhere } from "@/lib/founder-services";
 import { publicStartupWhere } from "@/lib/startup-visibility";
 import { startupSearchWhere } from "@/lib/startup-search";
 import { publicStartupCard, publicStartupCardSelect } from "@/lib/public-startup-card";
@@ -83,7 +84,7 @@ export default async function DiscoverPage(props: {
 
   const unfiltered = !categorySlug && !query;
 
-  const [startups, totalCount, categories] = await Promise.all([
+  const [startups, totalCount, categories, featured] = await Promise.all([
     db.startup.findMany({
       where,
       select: publicStartupCardSelect(cookieId),
@@ -96,10 +97,19 @@ export default async function DiscoverPage(props: {
       orderBy: { sortOrder: "asc" },
       select: { id: true, name: true, slug: true, iconName: true },
     }),
+    db.startup.findMany({
+      where: { ...publicStartupWhere, ...paidFeaturedWhere() },
+      select: publicStartupCardSelect(cookieId),
+      orderBy: [{ featuredFrom: "desc" }, { id: "desc" }],
+      take: 3,
+    }),
   ]);
 
   const totalPages = Math.ceil(totalCount / pageSize);
-  const formattedStartups = await withActivitySignals(startups.map(publicStartupCard));
+  const [formattedStartups, featuredCards] = await Promise.all([
+    withActivitySignals(startups.map(publicStartupCard)),
+    withActivitySignals(featured.map(publicStartupCard)),
+  ]);
 
   return (
     <div className="w-full">
@@ -116,6 +126,16 @@ export default async function DiscoverPage(props: {
           <Link href="/startup/new" className="inline-flex min-h-11 items-center rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:border-coral-500 hover:text-coral-700">List your startup</Link>
         </div>
       </section>
+
+      {featuredCards.length > 0 && <section aria-labelledby="featured-title" className="container mx-auto max-w-7xl px-4 pb-8 pt-2">
+        <h2 id="featured-title" className="mb-4 font-heading text-2xl font-bold text-gray-900">Featured</h2>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featuredCards.map(startup => <div key={startup.id}>
+            <p className="mb-2 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Featured · Paid placement</p>
+            <StartupCard startup={startup} />
+          </div>)}
+        </div>
+      </section>}
 
       {/* Main Content */}
       <section aria-labelledby={formattedStartups.length > 0 ? "discover-grid-title" : undefined} className="container mx-auto max-w-7xl px-4 pb-12 pt-2">

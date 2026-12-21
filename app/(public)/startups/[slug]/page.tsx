@@ -22,6 +22,7 @@ import BetaTesterSignup from "@/components/startup/BetaTesterSignup";
 import { viewerSession } from "@/lib/viewer-session";
 import { getActivitySignals } from "@/lib/leaderboard";
 import { fetchOwnPendingComments, getCommentAvailability } from "@/app/actions/comment.actions";
+import { isPaidFeatured } from "@/lib/founder-services";
 import { publicStartup } from "@/lib/public-startup";
 import { pageNumber } from "@/lib/pagination";
 import { PUBLIC_UPDATES_PAGE_SIZE, updatesPageHref } from "@/lib/public-updates";
@@ -258,6 +259,7 @@ export default async function StartupDetailPage(props: {
               <h1 className="text-3xl md:text-4xl font-extrabold font-heading">
                 {startup.name}
               </h1>
+              {isPaidFeatured(startup) && <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-900">Featured · Paid placement</span>}
               <p className="text-white text-lg max-w-2xl">
                 {startup.tagline}
               </p>

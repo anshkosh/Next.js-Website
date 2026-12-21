@@ -23,9 +23,7 @@ export default async function ModerationPage() {
         },
       },
     },
-    orderBy: {
-      createdAt: "asc", // Oldest first for queue
-    },
+    orderBy: [{ priorityReview: "desc" }, { priorityReviewAt: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
   });
 
   return (

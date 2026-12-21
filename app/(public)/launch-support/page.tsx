@@ -87,6 +87,7 @@ export default function LaunchSupportPage() {
             </article>
           ))}
         </div>
+        <Link href="/pricing" className="mt-5 inline-block font-semibold text-coral-700 underline">Pricing</Link>
       </section>
 
       <section aria-labelledby="steps-heading" className="border-y border-gray-200 bg-gray-50">
@@ -130,7 +131,7 @@ export default function LaunchSupportPage() {
               {[
                 "Startup approval, votes, and validation evidence cannot be bought.",
                 "Editorial features are selected on merit, not guaranteed by a request.",
-                "Any future paid offer will be optional and explained separately. Existing requests will not turn into paid subscriptions.",
+                "Paid offers are optional and explained on the Pricing page. Existing requests will not turn into paid subscriptions.",
               ].map((statement) => (
                 <li key={statement} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-coral-700" /><span>{statement}</span></li>
               ))}

@@ -20,7 +20,7 @@ it.each(["abc", "0", "-1", "10001", "9007199254740993"])("never sends malformed 
   await DiscoverPage({ searchParams: Promise.resolve({ page }) });
   expect(mock.startups.mock.calls[0][0]).toMatchObject({ skip: 0, take: 24 });
   await AdminStartupsPage({ searchParams: Promise.resolve({ page }) });
-  expect(mock.startups.mock.calls[1][0]).toMatchObject({ skip: 0, take: 20 });
+  expect(mock.startups.mock.calls.find(([q]) => q.take === 20)?.[0]).toMatchObject({ skip: 0, take: 20 });
 });
 it("fills Discover rows and paginates every matching startup exactly once", async () => {
   const rows = Array.from({ length: 49 }, (_, index) => ({
@@ -29,7 +29,7 @@ it("fills Discover rows and paginates every matching startup exactly once", asyn
     upvoteCount: 0, downvoteCount: 0, updateCount: 0,
     category: { name: "Technology", iconName: null },
   }));
-  mock.startups.mockImplementation(async ({ skip, take }) => rows.slice(skip, skip + take));
+  mock.startups.mockImplementation(async ({ skip, take }) => take === 3 ? [] : rows.slice(skip, skip + take));
   mock.count.mockResolvedValue(rows.length);
   const seen: string[] = [];
 
@@ -47,7 +47,7 @@ it("fills Discover rows and paginates every matching startup exactly once", asyn
       expect(ids[20]).toBe(rows[(page - 1) * 24 + 20].id);
     }
     seen.push(...ids);
-    expect(mock.startups.mock.lastCall?.[0]).toMatchObject({
+    expect(mock.startups.mock.calls.filter(([q]) => q.take === 24).at(-1)?.[0]).toMatchObject({
       skip: (page - 1) * 24, take: 24,
       where: { status: "LIVE", founder: { founderMode: true }, category: { slug: "technology" } },
     });
@@ -80,6 +80,6 @@ it("sorts Discover by the chosen option and keeps featured startups in the unfil
   expect(mock.startups.mock.calls[0][0]).toMatchObject({ orderBy: [{ createdAt: "desc" }] });
   expect(mock.startups.mock.calls[0][0].where.id).toBeUndefined();
   await DiscoverPage({ searchParams: Promise.resolve({ q: "startup", sort: "unknown" }) });
-  expect(mock.startups.mock.calls[1][0].orderBy).toEqual([{ signalCount: "desc" }, { createdAt: "desc" }]);
-  expect(mock.startups.mock.calls[1][0].where.id).toBeUndefined();
+  expect(mock.startups.mock.calls.filter(([q]) => q.take === 24)[1][0].orderBy).toEqual([{ signalCount: "desc" }, { createdAt: "desc" }]);
+  expect(mock.startups.mock.calls.filter(([q]) => q.take === 24)[1][0].where.id).toBeUndefined();
 });

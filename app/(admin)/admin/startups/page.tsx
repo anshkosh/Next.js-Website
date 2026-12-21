@@ -5,6 +5,8 @@ import { suspendStartup, unsuspendStartup } from "@/app/actions/admin.actions";
 import Link from "next/link";
 import Image from "next/image";
 import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
+import { FeatureControls } from "@/components/admin/PaidPlacementControls";
+import { paidFeaturedWhere } from "@/lib/founder-services";
 import StartupsClientFilters from "./StartupsClientFilters";
 import { requireStaffPage } from "@/lib/staff-session";
 import { pageNumber, pageHref, searchText } from "@/lib/pagination";
@@ -59,6 +61,7 @@ export default async function AdminStartupsPage(props: {
     db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } })
   ]);
 
+  const featuredCount = await db.startup.count({ where: { status: "LIVE", ...paidFeaturedWhere() } });
   const totalPages = Math.ceil(totalCount / take);
 
   const getStatusBadge = (status: string) => {
@@ -79,6 +82,7 @@ export default async function AdminStartupsPage(props: {
         <span className="text-sm text-gray-500">{totalCount} startups found</span>
       </div>
 
+      <p className="text-sm text-gray-600">Currently featured for paid placement: {featuredCount} / 3</p>
       <StartupsClientFilters categories={categories} />
 
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
@@ -135,6 +139,10 @@ export default async function AdminStartupsPage(props: {
                   <TableCell>{startup.founder?.name || "Unknown"}</TableCell>
                   <TableCell>{startup.createdAt.toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
+                    {isAdmin && startup.status === "LIVE" && <details className="mb-2 text-left">
+                      <summary className="cursor-pointer text-sm font-medium">Paid placement</summary>
+                      <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />
+                    </details>}
                     <div className="flex justify-end gap-2">
                       {startup.status === "PENDING_REVIEW" ? (
                         <Link href={`/admin/moderation/${startup.id}`} prefetch={false} aria-label={`Review full submission for ${startup.name}`} className="rounded-md bg-coral-50 px-2.5 py-1.5 font-medium text-coral-800 hover:bg-coral-100">

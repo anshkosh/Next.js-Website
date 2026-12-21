@@ -5,7 +5,7 @@ export const faqData = [
   },
   {
     question: "Is listing my startup free?",
-    answer: "Yes. Creating and submitting a startup profile is free during early access. You need an account, and the profile is reviewed before publication. Free listing does not guarantee featured placement or a founder article.",
+    answer: "Yes. Listing is free and stays free. Optional paid services, such as priority review and featured placement, are explained on the Pricing page.",
   },
   {
     question: "What happens after I submit?",
@@ -17,7 +17,7 @@ export const faqData = [
   },
   {
     question: "What can I do during the pilot?",
-    answer: "Explore published startup profiles, upvote or downvote startup profiles, and give feedback. Founders can create an account, submit a startup for review, and publish progress updates. Everyone can use the free founder tools. Payments and preorders are not open during the pilot.",
+    answer: "Explore published startup profiles, upvote or downvote startup profiles, and give feedback. Founders can create an account, submit a startup for review, and publish progress updates. Everyone can use the free founder tools. Preorders for listed startups aren't open during the pilot. Listing is free; optional paid founder services are on the Pricing page.",
   },
   {
     question: "What can a founder validate?",
@@ -33,7 +33,7 @@ export const faqData = [
   },
   {
     question: "Can I place a preorder now?",
-    answer: "No. During the pilot, you can explore startup profiles, vote, and give feedback. Payments and preorders are not open. A vote or message shares your opinion; it is not an order or commitment.",
+    answer: "Not yet. Preorders for listed startups aren't open during the pilot.",
   },
   {
     question: "Is public validation the same as investing?",

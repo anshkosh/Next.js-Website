@@ -20,6 +20,8 @@ export async function approveStartup(id: string) {
       where: { id, status: "PENDING_REVIEW" },
       data: {
         status: "LIVE",
+        priorityReview: false,
+        priorityReviewAt: null,
         reviewedBy: session.user.id,
         reviewedAt: new Date(),
       },
@@ -68,6 +70,8 @@ export async function rejectStartup(formData: FormData) {
       where: { id, status: "PENDING_REVIEW" },
       data: {
         status: "REJECTED",
+        priorityReview: false,
+        priorityReviewAt: null,
         adminNotes,
         reviewedBy: session.user.id,
         reviewedAt: new Date(),

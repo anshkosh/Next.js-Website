@@ -154,6 +154,10 @@ model Startup {
   adminNotes    String?
   reviewedBy    String?
   reviewedAt    DateTime?
+  featuredFrom DateTime? @map("featured_from")
+  featuredUntil DateTime? @map("featured_until")
+  priorityReview Boolean @default(false) @map("priority_review")
+  priorityReviewAt DateTime? @map("priority_review_at")
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -183,6 +187,7 @@ model Startup {
   @@index([founderId])
   @@index([categoryId])
   @@index([status])
+  @@index([featuredUntil])
   @@index([upvoteCount(sort: Desc)])
   @@index([signalCount(sort: Desc)])
   @@index([searchVector], type: Gin)
