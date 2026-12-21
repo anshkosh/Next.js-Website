@@ -5,6 +5,8 @@ import { ArrowRight, Check, FileText, MessageSquare, Users } from "lucide-react"
 import { seoMetadata } from "@/lib/seo";
 import { FOUNDER_TOOLS } from "@/lib/founder-toolkit";
 import PublicPageIntro from "@/components/layout/PublicPageIntro";
+import LaunchJourneyNav from "@/components/launch/LaunchJourneyNav";
+import { LAUNCH_STAGES } from "@/lib/launch-journey";
 
 export const metadata = seoMetadata({
   title: "Launch Support & Free Founder Toolkit — Anshkosh",
@@ -62,6 +64,7 @@ export default function LaunchSupportPage() {
           </div>
       </PublicPageIntro>
 
+      <LaunchJourneyNav />
       <section aria-labelledby="tools-heading" className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 md:pb-20">
         <p className="mb-3 text-sm font-semibold text-coral-700">Free founder tools · Available now</p>
         <h2 id="tools-heading" className="scroll-mt-28 font-heading text-3xl font-bold">Small tools. Useful next steps.</h2>
@@ -72,8 +75,9 @@ export default function LaunchSupportPage() {
           <p className="text-xs">Want a full 14-day plan with interview scripts and workbooks? <a href={PAYHIP.founderKit} target="_blank" rel="noopener" className="text-coral-700 underline">See the Founder Kit for India</a> (Rs 299, sold on Payhip).</p>
           <p className="text-xs">Sold on Payhip</p>
         </aside>
-        <div className="mt-10 space-y-10">{[...new Set(FOUNDER_TOOLS.map(tool => tool.group))].map(group => <section key={group} aria-label={group}>
-          <h3 className="mb-4 border-b border-gray-200 pb-3 text-sm font-semibold uppercase tracking-wider text-gray-600">{group}</h3>
+        <div className="mt-10 space-y-10">{LAUNCH_STAGES.map(({ group, id, title, description }, index) => <section key={group} id={id} aria-label={title} className="scroll-mt-28">
+          <h3 className="font-heading text-2xl font-bold">{index + 1}. {title}</h3>
+          <p className="mb-4 mt-1 border-b border-gray-200 pb-3 text-sm text-gray-600">{description}</p>
           <div className="grid gap-5 md:grid-cols-3">{FOUNDER_TOOLS.filter(tool => tool.group === group).map(tool => <article key={tool.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-coral-300">
             <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.id === "mvp" ? "MVP scope cutter" : tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
           </article>)}</div>
