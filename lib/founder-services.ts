@@ -1,0 +1,21 @@
+export const PAYHIP = {
+  store: "https://payhip.com/anshkosh",
+  priorityReview: "https://payhip.com/b/7Jv9d",
+  featuredWeek: "https://payhip.com/b/Dp8F2",
+  launchBundle: "https://payhip.com/b/g5MGy",
+} as const;
+
+export function isPaidFeatured(startup: { featuredFrom: Date | null; featuredUntil: Date | null }, now = new Date()) {
+  return Boolean(startup.featuredFrom && startup.featuredUntil &&
+    startup.featuredFrom <= now && startup.featuredUntil > now);
+}
+
+export function paidFeaturedWhere(now = new Date()) {
+  return { featuredFrom: { lte: now }, featuredUntil: { gt: now } };
+}
+
+// Check every interval boundary so future reservations cannot exceed capacity.
+export function hasFeatureCapacity(intervals: { featuredFrom: Date | null; featuredUntil: Date | null }[], from: Date, until: Date) {
+  const points = [from.getTime(), ...intervals.flatMap(i => i.featuredFrom && i.featuredFrom > from && i.featuredFrom < until ? [i.featuredFrom.getTime()] : [])];
+  return points.every(point => intervals.filter(i => i.featuredFrom && i.featuredUntil && i.featuredFrom.getTime() <= point && i.featuredUntil.getTime() > point).length < 3);
+}

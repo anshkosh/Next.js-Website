@@ -2,6 +2,7 @@ import type { Prisma, Startup } from "@prisma/client";
 
 export function publicStartupCardSelect(cookieId?: string) {
   return {
+    featuredFrom: true, featuredUntil: true,
     id: true, slug: true, name: true, tagline: true, logoUrl: true, problemStatement: true,
     upvoteCount: true, downvoteCount: true, updateCount: true, metadata: true,
     updates: { where: { status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 1, select: { title: true, createdAt: true } },

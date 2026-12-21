@@ -17,6 +17,7 @@ const columns = [
     links: [
       { label: "List your startup", href: "/startup/new" },
       { label: "Free Launch Support", href: "/launch-support" },
+      { label: "Pricing", href: "/pricing" },
       { label: "FAQ", href: "/faq" },
     ],
   },
@@ -78,7 +79,7 @@ export default function Footer() {
         {/* Right padding keeps this text clear of the floating Contact and back-to-top buttons. */}
         <div className="mt-10 flex flex-col gap-3 border-t border-gray-200 pt-6 text-xs text-gray-600 sm:flex-row sm:items-center sm:justify-between md:pr-40">
           <p>© 2026 Anshkosh. All rights reserved. · <a href="mailto:hello@anshkosh.com" className="underline-offset-2 hover:text-coral-700 hover:underline">hello@anshkosh.com</a> · India</p>
-          <p>This platform is an early-access pilot. Payments and preorders are not open during the pilot.</p>
+          <p>This platform is an early-access pilot. Listing is free. Optional paid founder services are sold on Payhip; see <Link href="/pricing" className="underline">Pricing</Link>.</p>
         </div>
       </div>
     </footer>

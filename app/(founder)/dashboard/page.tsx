@@ -1,3 +1,4 @@
+import { PAYHIP } from "@/lib/founder-services";
 import { loginHref } from "@/lib/login-return";
 import DashboardModeControl from "@/components/account/DashboardModeControl";
 
@@ -185,6 +186,10 @@ export default async function DashboardPage() {
       </dl>
 
       <DashboardOverview notices={notices} nextStep={nextStep} />
+      {startups.filter(startup => startup.status === "LIVE").map(startup => <p key={startup.id} className="mb-4 text-sm text-gray-700">
+        Put {startup.name} at the top of Discover for 7 days with a <a href={PAYHIP.featuredWeek} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Featured Week (Rs 499, sold on Payhip)</a>.
+        <span className="mt-1 block text-xs text-gray-600">Sold on Payhip</span>
+      </p>)}
 
       <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
