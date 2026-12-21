@@ -1,3 +1,4 @@
+import { PARTNER_LINKS } from "./partner-links";
 import { absoluteUrl } from "./seo";
 
 // Editorial starter catalogue. Sources are the directories' own public pages,
@@ -7,6 +8,7 @@ export const LAUNCH_DIRECTORIES = [
   { name: "SaaSHub", audience: "Software & SaaS", cost: "Check current pricing", stage: "Released products", url: "https://www.saashub.com/services/submit", source: "https://www.saashub.com/services/submit", requirements: "Released software with an English website and its own domain. Waiting-list pages, agencies and free-hosting subdomains are not accepted.", prepare: "Product URL, relevant categories and comparable products. Domain-email verification helps establish ownership." },
   { name: "ListMySaaS", audience: "Software & SaaS", cost: "Conditional free / paid", stage: "Live SaaS", url: "https://listmysaas.xyz/submit", source: "https://listmysaas.xyz/submit", requirements: "Free listings currently require their badge and a Domain Rating of at least 10. Paid options have different requirements; check before submitting.", prepare: "Website, name, tagline, description, category, pricing and images." },
   { name: "BetaList", audience: "Internet startups", cost: "Paid", stage: "Pre-launch / recently launched", url: "https://betalist.com/submit", source: "https://betalist.com/support", requirements: "Currently paid-only. Requires an original startup, clear value proposition and its own domain; free-hosting subdomains are not accepted.", prepare: "Startup website, clear description and launch stage. Sign in to view current plans." },
+  { name: "PeerPush", audience: "Software & SaaS", cost: "Has a free option", stage: "Released products", url: PARTNER_LINKS.peerpush, source: "https://peerpush.com/submit", requirements: "Software products with their own website. A free launch waits in a queue. Paid launches go live immediately and start at $45, according to PeerPush pricing checked 21 December 2026.", prepare: "Product URL, name, a one-line tagline, a short description and a logo. Confirm the current fields on the submission page." },
   { name: "TechBaseDirectory", audience: "Tech products", cost: "Paid", stage: "Products ready to list", url: "https://techbasedirectory.com/submit-product", source: "https://techbasedirectory.com/submit-product", requirements: "An account is required. Creating a draft is free, but publishing currently requires a paid package.", prepare: "Product URL, reviewed description and images. Review their package terms before paying." },
 ] as const;
 

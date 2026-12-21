@@ -34,7 +34,7 @@ describe("free launch tools", () => {
     expect(page.textContent).toContain("quotedesk.example/demo");
     expect(page.textContent).toContain("1080 × 1080");
     expect(page.textContent).toContain("1200 × 630");
-    expect(page.querySelector('section[aria-labelledby="launch-card-example"] a[href="/launch-support/kit"]')?.textContent).toContain("Launch Kit");
+    expect(page.querySelector('section[aria-labelledby="launch-card-example"] a[href="/launch-support/kit"]')?.textContent).toContain("launch kit");
     expect(launchCardMetadata.alternates?.canonical).toBe("https://www.anshkosh.com/launch-support/launch-card");
   });
   it("labels dropdowns without including their option text", async () => {
@@ -45,8 +45,9 @@ describe("free launch tools", () => {
     expect(document.getElementById(select.getAttribute("aria-describedby")!)?.textContent).toBe("Choose a size");
   });
   it("provides source-backed directory eligibility without pretending paid listings are free", () => {
-    expect(LAUNCH_DIRECTORIES).toHaveLength(5);
-    expect(new Set(LAUNCH_DIRECTORIES.map(item => item.name)).size).toBe(5);
+    expect(LAUNCH_DIRECTORIES).toHaveLength(6);
+    expect(new Set(LAUNCH_DIRECTORIES.map(item => item.name)).size).toBe(6);
+    expect(LAUNCH_DIRECTORIES.find(item => item.name === "PeerPush")?.url).toBe("https://peerpush.com/?atp=anshkosh");
     for (const item of LAUNCH_DIRECTORIES) { expect(new URL(item.source).protocol).toBe("https:"); expect(item.requirements).toBeTruthy(); }
     expect(LAUNCH_DIRECTORIES.find(item => item.name === "BetaList")?.cost).toBe("Paid");
     expect(LAUNCH_DIRECTORIES.find(item => item.name === "TechBaseDirectory")?.cost).toBe("Paid");
@@ -56,12 +57,12 @@ describe("free launch tools", () => {
     await mount(<DirectoryCatalogue />);
     const audience = container.querySelectorAll("select")[0];
     await act(async () => { audience.value = "Software & SaaS"; audience.dispatchEvent(new Event("change", { bubbles: true })); });
-    expect(container.querySelectorAll("article")).toHaveLength(2);
+    expect(container.querySelectorAll("article")).toHaveLength(3);
     const cost = container.querySelectorAll("select")[1];
     await act(async () => { cost.value = "Paid"; cost.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(container.textContent).toContain("No matching directories yet");
     await act(async () => (container.querySelector("button") as HTMLButtonElement).click());
-    expect(container.querySelectorAll("article")).toHaveLength(5);
+    expect(container.querySelectorAll("article")).toHaveLength(6);
   });
   it("validates checklist storage rather than trusting malformed or unknown IDs", () => {
     expect(new Set(LAUNCH_CHECKLIST.map(item => item.id)).size).toBe(LAUNCH_CHECKLIST.length);
