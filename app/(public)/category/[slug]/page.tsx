@@ -1,3 +1,4 @@
+import { countLabel } from "@/lib/count-label";
 import { publicStartupWhere } from "@/lib/startup-visibility";
 import { publicStartupCard, publicStartupCardSelect } from "@/lib/public-startup-card";
 import { withActivitySignals } from "@/lib/leaderboard";
@@ -66,7 +67,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
           <p className="text-gray-600 max-w-2xl mx-auto mb-4">{category.description}</p>
         )}
         <p className="text-sm font-medium text-coral-500 bg-coral-50 inline-block px-3 py-1 rounded-full">
-          {startups.length} {startups.length === 1 ? 'Startup' : 'Startups'}
+          {countLabel(startups.length, 'startup')}
         </p>
       </div>
 

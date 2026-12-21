@@ -53,7 +53,7 @@ export default function AboutPage() {
               Use them without an account. Drafts stay in your browser on this device, and you can copy or download your results to keep working elsewhere.
             </p>
             <Link href="/launch-support" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-coral-700 underline underline-offset-4">
-              Explore the free founder tools <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              Explore Launch Support <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </section>
           <section aria-labelledby="about-trust">
@@ -62,7 +62,7 @@ export default function AboutPage() {
               Clear claims, evidence where it exists, and openness about what is still uncertain make a startup easier to understand. That is the kind of sharing we want to encourage here.
             </p>
             <p className="mt-4">
-              A published profile or a show of interest does not prove that an idea will work. Our review process supports responsible publishing; founders remain responsible for their claims. You can read more in our <Link href="/trust-safety" className="text-coral-700 underline underline-offset-4">trust and safety standards</Link>.
+              A published profile or a show of interest does not prove that an idea will work. Our review process supports responsible publishing; founders remain responsible for their claims. You can read more in our <Link href="/trust-safety" className="text-coral-700 underline underline-offset-4">Trust &amp; Safety standards</Link>.
             </p>
           </section>
           <section aria-labelledby="about-pilot">
@@ -76,7 +76,7 @@ export default function AboutPage() {
           </section>
         </div>
         <div className="mt-10 border-t border-gray-200 pt-8">
-          <h2 className="font-heading text-2xl font-bold text-gray-900">Give people a clear view of what you’re building.</h2>
+          <h2 className="font-heading text-2xl font-bold text-gray-900">Give people a clear view of what you’re building</h2>
           <Link href="/startup/new" className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral-600 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-coral-700 active:bg-coral-800">
             Create your free startup profile <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </Link>

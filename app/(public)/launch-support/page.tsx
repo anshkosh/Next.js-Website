@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PARTNER_LINKS } from "@/lib/partner-links";
+import { PAYHIP } from "@/lib/founder-services";
 import { ArrowRight, Check, FileText, MessageSquare, Users } from "lucide-react";
 import { seoMetadata } from "@/lib/seo";
 import { FOUNDER_TOOLS } from "@/lib/founder-toolkit";
@@ -21,7 +23,7 @@ const supportOptions = [
   },
   {
     title: "Help telling your story",
-    status: "Request free support",
+    status: "Request free launch support",
     icon: MessageSquare,
     description: "Ask for help making your profile clearer or suggest your startup for a founder spotlight. We review requests individually; an article or featured placement is not guaranteed.",
     href: "/contact?subject=Free%20launch%20support",
@@ -64,11 +66,21 @@ export default function LaunchSupportPage() {
         <p className="mb-3 text-sm font-semibold text-coral-700">Free founder tools · Available now</p>
         <h2 id="tools-heading" className="scroll-mt-28 font-heading text-3xl font-bold">Small tools. Useful next steps.</h2>
         <p className="mt-4 max-w-2xl text-gray-600">Start anywhere. Your startup details carry across the tools, with drafts saved on this device. Copy and download your results for free.</p>
+        <aside className="mt-6 space-y-2 rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
+          <h3 className="font-semibold">Before you build</h3>
+          <p>Not sure people want your idea yet? Start with one useful conversation. Our free customer interview guide gives you five questions, an invitation script and an evidence note. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a>.</p>
+          <p className="text-xs">Want a full 14-day plan with interview scripts and workbooks? <a href={PAYHIP.founderKit} target="_blank" rel="noopener" className="text-coral-700 underline">See the Founder Kit for India</a> (Rs 299, sold on Payhip).</p>
+          <p className="text-xs">Sold on Payhip</p>
+        </aside>
         <div className="mt-10 space-y-10">{[...new Set(FOUNDER_TOOLS.map(tool => tool.group))].map(group => <section key={group} aria-label={group}>
           <h3 className="mb-4 border-b border-gray-200 pb-3 text-sm font-semibold uppercase tracking-wider text-gray-600">{group}</h3>
           <div className="grid gap-5 md:grid-cols-3">{FOUNDER_TOOLS.filter(tool => tool.group === group).map(tool => <article key={tool.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-coral-300">
-            <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
+            <p className="mb-3 text-xs font-semibold text-coral-700">{tool.result}</p><h4 className="font-heading text-2xl font-bold">{tool.title}</h4><p className="mb-6 mt-3 text-sm leading-relaxed text-gray-600">{tool.description}</p><Link href={`/launch-support/${tool.id}`} className="mt-auto inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Open {tool.id === "mvp" ? "MVP scope cutter" : tool.title.toLowerCase()} <ArrowRight aria-hidden="true" size={15} /></Link>
           </article>)}</div>
+          {group === "Get ready to launch" && <div className="mt-4 space-y-3 text-sm text-gray-700">
+            <p>Ready to launch? PeerPush is a good first stop for software founders. <a href={PARTNER_LINKS.peerpush} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Launch on PeerPush</a> (affiliate link). <span className="block text-xs">Affiliate link: Anshkosh may earn a commission if you buy a paid launch, at no extra cost to you.</span></p>
+            <p>Need a business email on your own domain? Google Workspace gives you Gmail, Drive and Meet for your team. <a href={PARTNER_LINKS.workspace} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Get Google Workspace</a> (referral link). <span className="block text-xs">Referral link: Anshkosh may earn a reward if you sign up, at no extra cost to you.</span></p>
+          </div>}
         </section>)}</div>
       </section>
 
@@ -136,7 +148,7 @@ export default function LaunchSupportPage() {
                 <li key={statement} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-coral-700" /><span>{statement}</span></li>
               ))}
             </ul>
-            <Link href="/trust-safety" className="mt-6 inline-block text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Read our trust and safety standards</Link>
+            <Link href="/trust-safety" className="mt-6 inline-block text-sm font-semibold text-coral-700 underline underline-offset-4 hover:text-coral-900">Read our Trust &amp; Safety standards</Link>
           </aside>
         </div>
       </section>

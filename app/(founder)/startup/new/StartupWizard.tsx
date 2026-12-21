@@ -287,6 +287,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     <h1 className="font-heading text-3xl font-bold">Your startup has been submitted</h1>
     <p className="mt-4 text-gray-700">Your profile is awaiting review. You can follow its status in your dashboard.</p>
     <p className="mt-4 text-gray-700">Explore the <Link href="/launch-support" className="text-coral-700 underline">free founder tools</Link> while you wait.</p>
+    <p className="mt-4 text-gray-700">While we review your profile: if you&apos;re still testing your idea, our free customer interview guide can help you collect early evidence. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a> (opens Payhip).</p>
     <p className="mt-4 text-gray-700">Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review (Rs 299, sold on Payhip).</a></p>
     <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
     <Link href="/dashboard" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-coral-600 px-5 font-semibold text-white">Go to dashboard</Link>

@@ -1,4 +1,6 @@
 export const PAYHIP = {
+  freeGuide: "https://payhip.com/b/eSTjL",
+  founderKit: "https://payhip.com/b/Tma2R",
   store: "https://payhip.com/anshkosh",
   priorityReview: "https://payhip.com/b/7Jv9d",
   featuredWeek: "https://payhip.com/b/Dp8F2",

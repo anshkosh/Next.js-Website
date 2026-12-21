@@ -105,10 +105,7 @@ function LeftPanel() {
         </div>
       </div>
 
-      {/* Bottom note */}
-      <p className="mt-6 text-xs leading-relaxed text-white/90">
-        {CONTACT_RESPONSE_TARGET}
-      </p>
+
     </div>
   );
 }
@@ -131,12 +128,12 @@ function SubjectChips({
             name="contact-subject"
             value={s}
             checked={value === s}
-            aria-label={`Subject: ${s}`}
+            aria-label={`Subject: ${s === 'Free launch support' ? 'Free Launch Support' : s}`}
             onChange={() => onChange(s)}
             className="peer sr-only"
           />
           <span className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-coral-300 hover:text-coral-700 peer-checked:border-coral-600 peer-checked:bg-coral-600 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral-700">
-            {s}
+            {s === 'Free launch support' ? 'Free Launch Support' : s}
           </span>
         </label>
       ))}

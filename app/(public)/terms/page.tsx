@@ -26,7 +26,7 @@ const sections = [
     title: "Beta tester requests",
     paragraphs: [
       "A beta tester request is an expression of interest, not a promise of selection or access. Requests are currently limited to people aged 18 or older. Anshkosh shares your name and optional note with the selected startup’s founder for review. If the founder approves your request, Anshkosh shares your email address with that founder so they can contact you.",
-      "The founder decides whether to accept a request and is responsible for contacting approved testers and arranging product access, onboarding, support, and any reward stated on the startup page. Anshkosh does not provide the product being tested, guarantee a reward, or manage the founder’s beta program. Applicants should review the separate Beta Tester Consent Notice before submitting a request.",
+      "The founder decides whether to approve a request and is responsible for contacting approved testers and arranging product access, onboarding, support, and any reward stated on the startup page. Anshkosh does not provide the product being tested, guarantee a reward, or manage the founder’s beta program. Applicants should review the separate Beta Tester Consent Notice before submitting a request.",
       "Founders must describe the beta opportunity and any reward accurately, use tester details only to review and coordinate that opportunity, keep contact details private, and remove records they no longer need. A reward does not create a payment or preorder through Anshkosh.",
     ],
   },

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { PAYHIP } from "@/lib/founder-services";
 
 const columns = [
   {
@@ -18,6 +19,7 @@ const columns = [
       { label: "List your startup", href: "/startup/new" },
       { label: "Free Launch Support", href: "/launch-support" },
       { label: "Pricing", href: "/pricing" },
+      { label: "Founder kits", href: PAYHIP.store },
       { label: "FAQ", href: "/faq" },
     ],
   },
@@ -68,7 +70,10 @@ export default function Footer() {
                 </h2>
                 <ul className="mt-3 text-sm">
                   {column.links.map(link => (
-                    <li key={link.href}><Link href={link.href} className={linkClass}>{link.label}</Link></li>
+                    <li key={link.href}>{link.label === "Founder kits" ? <>
+                      <a href={link.href} target="_blank" rel="noopener" className={linkClass}>{link.label}</a>
+                      <span className="block text-xs text-gray-600">Sold on Payhip</span>
+                    </> : <Link href={link.href} className={linkClass}>{link.label}</Link>}</li>
                   ))}
                 </ul>
               </nav>
