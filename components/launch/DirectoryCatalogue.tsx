@@ -23,6 +23,11 @@ export default function DirectoryCatalogue() {
         <p className="mt-2">Some links in this catalogue are affiliate links. Anshkosh may earn a commission at no extra cost to you. It doesn&apos;t change which directories we list or how we describe them.</p>
         <p className="mt-2 font-medium">Other official pages checked 2 October 2026. Recheck the source before submitting.</p>
       </aside>
+      <aside className="mb-6 rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-700">
+        Rather not submit to each directory yourself? Submitator submits your product to many directories for a one-time fee.{" "}
+        <a href={PARTNER_LINKS.submitator} target="_blank" rel="sponsored noopener" className={launchLinkStyle}>Try Submitator</a> (affiliate link).
+        <p className="mt-2 text-xs text-gray-600">Affiliate link: Anshkosh may earn a commission if you buy, at no extra cost to you.</p>
+      </aside>
       <section aria-labelledby="offline-channels" className="mb-6 rounded-xl border border-gray-200 bg-white p-5"><h2 id="offline-channels" className="font-heading text-xl font-bold">Building a local, hardware or offline business?</h2><p className="mt-2 text-sm leading-relaxed text-gray-600">This starter catalogue focuses on software and tech products. Choose relevant local trade groups, customer communities, retailers or pilot partners instead of applying to unsuitable directories. Check each group’s permission and posting rules. You can record these outreach targets in the tracker without a website URL.</p></section>
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         <label className="text-sm font-semibold">Search directories<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, audience or requirement" className="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3 font-normal" /></label>

@@ -72,6 +72,7 @@ export default function LaunchSupportPage() {
           </article>)}</div>
           {group === "Get ready to launch" && <div className="mt-4 space-y-3 text-sm text-gray-700">
             <p>Ready to launch? PeerPush is a good first stop for software founders. <a href={PARTNER_LINKS.peerpush} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Launch on PeerPush</a> (affiliate link). <span className="block text-xs">Affiliate link: Anshkosh may earn a commission if you buy a paid launch, at no extra cost to you.</span></p>
+            <p>Need a business email on your own domain? Google Workspace gives you Gmail, Drive and Meet for your team. <a href={PARTNER_LINKS.workspace} target="_blank" rel="sponsored noopener" className="font-semibold text-coral-700 underline">Get Google Workspace</a> (referral link). <span className="block text-xs">Referral link: Anshkosh may earn a reward if you sign up, at no extra cost to you.</span></p>
           </div>}
         </section>)}</div>
       </section>
