@@ -67,6 +67,12 @@
     "seed": "tsx prisma/seed.ts"
   },
   "overrides": {
+    "@react-email/components": {
+      "@react-email/render": "2.3.2"
+    },
+    "htmlparser2@10": {
+      "domutils": "4.1.2"
+    },
     "deepmerge-ts": "^8.0.2",
     "fflate": "0.7.5",
     "minimatch": "11.0.17",

@@ -75,6 +75,10 @@ export default function AboutPage() {
             </p>
           </section>
         </div>
+        <section className="mt-10 text-gray-600">
+          <h2 className="mb-3 font-heading text-2xl font-bold text-gray-900">Investors and partners</h2>
+          <p>If you&apos;d like to talk about Anshkosh, a partnership, or startups you&apos;ve found here, <Link href="/contact?subject=Investors" className="text-coral-700 underline underline-offset-4">get in touch</Link>.</p>
+        </section>
         <div className="mt-10 border-t border-gray-200 pt-8">
           <h2 className="font-heading text-2xl font-bold text-gray-900">Give people a clear view of what you’re building</h2>
           <Link href="/startup/new" className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral-600 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-coral-700 active:bg-coral-800">

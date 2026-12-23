@@ -30,7 +30,15 @@ it("marks the containing section on nested routes without matching a similar pre
   expect(host.querySelector('[aria-current="page"]')).toBeNull();
   route.pathname = "/category/saas";
   await act(async () => root.render(<NavigationLinks />));
-  expect(host.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/discover");
+  const discover = host.querySelector<HTMLButtonElement>('[aria-controls="discover-navigation"]')!;
+  act(() => discover.click());
+  expect(host.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/categories");
+  const active = host.querySelector<HTMLAnchorElement>('[aria-current="page"]')!;
+  active.focus();
+  act(() => active.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(document.activeElement).toBe(discover);
+  expect(discover.getAttribute("aria-expanded")).toBe("false");
+  act(() => discover.click());
   route.pathname = "/startup-wall";
   await act(async () => root.render(<NavigationLinks />));
   expect(host.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/startup-wall");

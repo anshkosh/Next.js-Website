@@ -7,6 +7,22 @@ export async function storeNotification(tx: Prisma.TransactionClient, queue: "em
   return tx.notificationOutbox.create({ data: { queue, name, payload }, select: { id: true } });
 }
 
+export async function storeSubmissionNotifications(tx: Prisma.TransactionClient, submission: {
+  startupName: string; founderName: string; founderEmail: string; category: string;
+}) {
+  const { startupName, founderName, founderEmail, category } = submission;
+  const admin = await storeNotification(tx, "notification", "new_submission", { startupName, founderName, category });
+  const founder = await storeNotification(tx, "email", "startup_submitted", {
+    template: "startup_submitted", to: founderEmail, data: { startupName },
+  });
+  return [admin.id, founder.id];
+}
+
+export async function deliverSubmissionNotifications(ids: string[]) {
+  const results = await Promise.all(ids.map(id => deliverNotification(id)));
+  return results.every(Boolean);
+}
+
 export async function deliverNotification(id: string): Promise<boolean> {
   try {
     return await db.$transaction(async tx => {

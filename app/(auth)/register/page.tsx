@@ -56,7 +56,7 @@ function RegisterForm() {
         email,
         password,
         founderMode,
-        callbackURL: verificationLoginHref(next),
+        callbackURL: verificationLoginHref(founderMode ? "/startup/new" : next),
       });
 
       if (error) {

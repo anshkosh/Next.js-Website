@@ -3,6 +3,7 @@ import { countLabel } from "@/lib/count-label";
 import WelcomeEmail from "@/components/email/welcome";
 import StartupApprovedEmail from "@/components/email/startup_approved";
 import StartupRejectedEmail from "@/components/email/startup_rejected";
+import StartupSubmittedEmail from "@/components/email/startup_submitted";
 import UpvoteMilestoneEmail from "@/components/email/upvote_milestone";
 import NewSubmissionEmail from "@/components/email/new_submission";
 import ContactInquiryEmail from "@/components/email/contact_inquiry";
@@ -12,7 +13,7 @@ import FounderCommentApprovedEmail from "@/components/email/founder_comment_appr
 import AccountSecurityEmail from "@/components/email/account_security";
 import ContactAcknowledgementEmail from "@/components/email/contact_acknowledgement";
 
-export type TemplateName = "welcome" | "startup_approved" | "startup_rejected" | "upvote_milestone" | "new_submission" | "contact_inquiry" | "newsletter_confirmation" | "founder_comment_approved" | "password_reset" | "email_change" | "account_export_code" | "account_deletion_code" | "contact_acknowledgement";
+export type TemplateName = "welcome" | "startup_approved" | "startup_rejected" | "startup_submitted" | "upvote_milestone" | "new_submission" | "contact_inquiry" | "newsletter_confirmation" | "founder_comment_approved" | "password_reset" | "email_change" | "account_export_code" | "account_deletion_code" | "contact_acknowledgement";
 
 export async function renderEmailTemplate(template: TemplateName, data: Record<string, unknown>): Promise<string> {
   switch (template) {
@@ -36,6 +37,8 @@ export async function renderEmailTemplate(template: TemplateName, data: Record<s
       return render(React.createElement(StartupApprovedEmail, data));
     case "startup_rejected":
       return render(React.createElement(StartupRejectedEmail, data));
+    case "startup_submitted":
+      return render(React.createElement(StartupSubmittedEmail, data));
     case "upvote_milestone":
       return render(React.createElement(UpvoteMilestoneEmail, data));
     case "new_submission":
@@ -68,7 +71,9 @@ export function getSubject(template: TemplateName, data: Record<string, unknown>
     case "contact_acknowledgement": return "We received your message — Anshkosh";
     case "startup_approved": return `${data.startupName} has been approved on Anshkosh`;
     case "startup_rejected": return `Update needed: ${data.startupName}`;
-    case "upvote_milestone": return `${data.startupName} reached ${countLabel(Number(data.milestone ?? 100), "upvote")} on Anshkosh`;
+    case "startup_submitted": return `We've received ${data.startupName}`;
+    case "upvote_milestone":
+      return Number(data.milestone) === 1 ? `${data.startupName} got its first upvote on Anshkosh` : `${data.startupName} reached ${countLabel(Number(data.milestone ?? 100), "upvote")} on Anshkosh`;
     case "new_submission": return `New startup for review: ${data.startupName}`;
     case "contact_inquiry": return `[Contact] ${data.subject} — from ${data.senderName}`;
     case "founder_comment_approved": return `A comment on ${data.startupName} is now public`;
