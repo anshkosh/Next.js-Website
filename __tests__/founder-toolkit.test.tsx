@@ -1,3 +1,5 @@
+import { vi as settingsVi } from "vitest";
+settingsVi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -108,7 +110,7 @@ describe("founder toolkit workflows", () => {
   it("keeps sentence-style approaches out of the by-clause", () => {
     const pitch = buildPitch(readFounder(JSON.stringify({ name: "CreatorLedger", audience: "creators", outcome: "manage invoices", approach: "Each deal becomes a card. Track its progress." })));
     expect(pitch?.oneLine).toBe("CreatorLedger helps creators manage invoices.");
-    expect(pitch?.introduction).toContain("How it works: Each deal becomes a card. Track its progress.");
+    expect(pitch?.introduction).toContain("How it works: each deal becomes a card. Track its progress.");
   });
 
   it("shares startup details between the pitch builder and kit and restores them on a new visit", async () => {
@@ -195,8 +197,8 @@ describe("founder toolkit workflows", () => {
     expect(create.mock.calls[0][0].type).toBe("text/csv;charset=utf-8");
     await act(async () => vi.advanceTimersByTime(1000)); expect(revoke).toHaveBeenCalledWith("blob:test");
   });
-  it("links every tool from the hub and gives each new page one heading and an active navigation link", () => {
-    const hub = new DOMParser().parseFromString(renderToStaticMarkup(<SupportPage />), "text/html");
+  it("links every tool from the hub and gives each new page one heading and an active navigation link", async () => {
+    const hub = new DOMParser().parseFromString(renderToStaticMarkup(await SupportPage()), "text/html");
     for (const tool of FOUNDER_TOOLS) expect(hub.querySelector(`a[href="/launch-support/${tool.id}"]`)).not.toBeNull();
     for (const Page of [PitchPage, MvpPage, ValidationPage, RunwayPage, TrackerPage, CardPage]) {
       const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Page />), "text/html");

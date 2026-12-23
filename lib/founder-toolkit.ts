@@ -51,7 +51,7 @@ export function buildPitch(details: FounderDetails) {
   const clean = (value: string) => value.trim().replace(/\s+/g, " ").replace(/[.!?\s]+$/, "");
   const phrase = (value: string) => clean(value).replace(/^[A-Z](?=[a-z])/, first => first.toLowerCase());
   const name = details.name.trim(); const audience = phrase(details.audience);
-  const problem = clean(details.problem); const approach = clean(details.approach);
+  const problem = clean(details.problem); const approach = phrase(details.approach);
   const outcome = phrase(details.outcome);
   if (!name || !audience || !approach || !outcome) return null;
   const promise = `${name} helps ${audience} ${outcome}`;
@@ -121,7 +121,8 @@ export function calculateRunway(data: RunwayDraft) {
   const [cash, expenses, revenue] = entries.map(Number); const adjustment = Number(data.adjustment);
   if ([cash, expenses, revenue].some(value => !Number.isFinite(value) || value < 0 || value > 1e12) ||
     !Number.isFinite(adjustment) || adjustment < -50 || adjustment > 50) {
-    return { error: "Use amounts from 0 to 1,000,000,000,000 and an expense change between −50% and +50%." } as const;
+    const invalid = [cash, expenses, revenue].findIndex(value => !Number.isFinite(value) || value < 0 || value > 1e12);
+    return { error: invalid >= 0 ? `${["Cash available", "Monthly expenses", "Monthly revenue"][invalid]} must be between 0 and 10,00,00,00,00,000.` : "Expense change must be between −50% and +50%." } as const;
   }
   const cashPaise = Math.round(cash * 100); const revenuePaise = Math.round(revenue * 100);
   const expensePaise = Math.round(expenses * (1 + adjustment / 100) * 100);
