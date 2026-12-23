@@ -29,17 +29,19 @@ export default function StartupReview({
     }[]
   >([]);
   const [teamError, setTeamError] = useState(false);
+  const [teamLoading, setTeamLoading] = useState(true);
   useEffect(() => {
     let alive = true;
     const controller = new AbortController();
     fetchStartupFounders(startupId, controller.signal)
       .then((result) => {
         if (!alive) return;
+        setTeamLoading(false);
         setTeam(result.data || []);
         setTeamError(Boolean(result.error));
       })
       .catch(() => {
-        if (alive) setTeamError(true);
+        if (alive) { setTeamLoading(false); setTeamError(true); }
       });
     return () => {
       alive = false;
@@ -104,7 +106,7 @@ export default function StartupReview({
               <div key={label}>
                 <dt className="text-xs font-semibold text-gray-600">{label}</dt>
                 <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-900">
-                  {value || "Not provided"}
+                  {value || (label === "Category" ? "Category unavailable" : "Not provided")}
                 </dd>
               </div>
             ))}
@@ -140,7 +142,7 @@ export default function StartupReview({
             Edit
           </button>
         </div>
-        {teamError ? (
+        {teamLoading ? <p role="status">Loading team…</p> : teamError ? (
           <p role="alert" className="text-sm text-red-700">
             Could not load the team. Return to Founders &amp; team to check it.
           </p>

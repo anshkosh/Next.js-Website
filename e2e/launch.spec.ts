@@ -487,7 +487,9 @@ test("signup, real verification token, login, photo editing, private deck and st
   // Verify the persisted result before expecting navigation through a cold
   // dashboard compilation. A button click alone does not establish a save.
   await expect.poll(async () => (await db.startup.findFirst({ where: { founder: { email } } }))?.status, { timeout: 15000 }).toBe("PENDING_REVIEW");
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
+  await expect(page.getByRole("link", { name: "Go to dashboard" })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("link", { name: "Go to dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
   const record = await db.startup.findFirstOrThrow({ where: { founder: { email } } });
   startupId = record.id; slug = record.slug;
   expect(record.status).toBe("PENDING_REVIEW"); expect(record.prototypeStatus).toBe("Preparing a pilot");

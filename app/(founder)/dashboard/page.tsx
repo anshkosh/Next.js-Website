@@ -115,7 +115,7 @@ export default async function DashboardPage() {
   });
   const notices: DashboardNotice[] = startups.flatMap(startup => {
     if (startup.revision?.status === "REJECTED" || startup.status === "REJECTED") return [{ id: startup.id, title: `${startup.name}: changes need attention`, detail: startup.revision?.notes || startup.adminNotes || "Review the feedback and resubmit your startup.", href: `/startup/${startup.id}/edit` }];
-    if (startup.status === "PENDING_REVIEW" || startup.revision?.status === "PENDING_REVIEW") return [{ id: startup.id, title: `${startup.name}: under review`, detail: "Your submission is awaiting a review.", href: `/startup/${startup.id}/edit` }];
+    if (startup.status === "PENDING_REVIEW" || startup.revision?.status === "PENDING_REVIEW") return [{ id: startup.id, title: `${startup.name}: under review`, detail: "Editing opens again after review.", href: "/dashboard#your-startups" }];
     if (startup.status === "SUSPENDED") return [{ id: startup.id, title: `${startup.name}: listing suspended`, detail: "Contact us for help with your listing.", href: "/contact" }];
     return [];
   });
@@ -142,7 +142,7 @@ export default async function DashboardPage() {
     }),
   ]);
   const needsJournal = !latestJournal || latestJournal.updatedAt < journalDueSince;
-  const nextStep = draftStartup ? { title: `Finish ${draftStartup.name}`, detail: "Complete your draft and send it for review.", href: `/startup/${draftStartup.id}/edit`, label: "Continue draft" }
+  const nextStep = draftStartup ? { title: `Finish ${draftStartup.name}`, detail: "Complete your draft and send it for review.", href: `/startup/new?draft=${draftStartup.id}`, label: "Continue draft" }
     : incomplete ? { title: "Help people understand your startup", detail: "Add your logo, the problem you solve, and your solution to your profile.", href: `/startup/${liveStartup.id}/edit`, label: "Complete profile" }
     : needsJournal ? { title: "Capture a lesson from your journey", detail: "What worked, what surprised you, and what will you try next? Keep it private or submit a journal story to share.", href: "/dashboard/journal", label: "Write in your journal" }
     : liveStartup && !latestUpdate ? { title: liveStartup.updateCount === 0 ? "Share your first startup update" : "Share what you’re working on", detail: "Tell people about a product improvement, a customer insight, or what you plan to try next.", href: `/startup/${liveStartup.id}/updates`, label: "Write an update" }
@@ -154,6 +154,7 @@ export default async function DashboardPage() {
 
   const actionClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors hover:border-coral-300 hover:text-coral-700";
   const countClass = "rounded-full bg-gray-100 px-1.5 text-xs font-semibold tabular-nums text-gray-700";
+  const freeReviewTiming = await getSettingValue("free_review_timing", "Free review timing to be confirmed") || "Free review timing to be confirmed";
   const needsReviewNote = startups.some(startup => startup.status !== "LIVE" || startup.revision);
 
   return (
@@ -192,16 +193,16 @@ export default async function DashboardPage() {
         <span className="mt-1 block text-xs text-gray-600">Sold on Payhip</span>
       </p>)}
       {startups.filter(startup => startup.status === "PENDING_REVIEW").map(startup => <div key={startup.id} className="mb-4 text-sm text-gray-700">
-        <p>Free review is included for {startup.name}. <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview})</a></p>
+        <p>{freeReviewTiming} · Free review is included for {startup.name}. <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview})</a></p>
         <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
         <p className="mt-1">{PRIORITY_REVIEW_TRUST_LINE}</p>
       </div>)}
 
       <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-heading text-xl font-bold text-gray-900">Your startups</h2>
+          <h2 id="your-startups" className="font-heading text-xl font-bold text-gray-900">Your startups</h2>
           <p className="mt-0.5 text-sm text-gray-600">
-            {totalStartups} of {maxStartups} startup slot{maxStartups !== 1 ? "s" : ""} used
+            {totalStartups} of {maxStartups} startup slot{maxStartups !== 1 ? "s" : ""} used. Each account can submit up to {maxStartups} startup{maxStartups !== 1 ? "s" : ""}.
           </p>
         </div>
         {!isAtLimit && <Link href="/startup/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-coral-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral-700"><Plus size={16} aria-hidden="true" /> Submit a new startup</Link>}
@@ -292,7 +293,7 @@ export default async function DashboardPage() {
                     <div className="space-y-2">
                       <p className="text-sm text-gray-600">Continue editing your draft.</p>
                       <div className="grid grid-cols-2 gap-2">
-                        <Link href={`/startup/${startup.id}/edit`} className={actionClass}>
+                        <Link href={`/startup/new?draft=${startup.id}`} className={actionClass}>
                           <Edit2 size={14} aria-hidden="true" /> Edit
                         </Link>
                         <SubmitReviewButton startupId={startup.id} />
@@ -304,7 +305,7 @@ export default async function DashboardPage() {
                     <div className="space-y-2">
                       <p className="flex items-start gap-2 rounded-xl bg-yellow-50 px-3 py-2.5 text-sm text-yellow-900">
                         <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-                        Under review. We’ll email you when it’s approved.
+                        Under review. Editing opens again after review. We’ll email you when a decision is ready.
                       </p>
                       {startup._count.comments > 0 && (
                         <Link href={`/startup/${startup.id}/discussion`} className={`${actionClass} w-full`}>

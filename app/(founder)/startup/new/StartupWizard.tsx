@@ -38,8 +38,10 @@ const STEP_META = [
   { label: "Review & Submit",  minutes: 1,  pill: "almost done 🎉" },
 ] as const;
 
-export default function StartupWizard({ userId, initialId, initialStep, initialData }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields> }) {
+export default function StartupWizard({ userId, initialId, initialStep, initialData, freeReviewTiming, initialCategories }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields>; freeReviewTiming: string; initialCategories: { id: string; name: string; iconName: string | null }[] }) {
   const [submitted, setSubmitted] = useState(false);
+  const [editingReview, setEditingReview] = useState(false);
+  const [visited, setVisited] = useState(initialStep);
   const hydrated = useHydrated();
   const [step, setStep] = useState(initialStep);
   const [startupId, setStartupId] = useState<string | null>(initialId);
@@ -48,21 +50,8 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
   const isMediaBusy = Object.values(mediaBusy).some(Boolean);
   const setUploadBusy = (key: string, busy: boolean) => setMediaBusy(previous => previous[key] === busy ? previous : { ...previous, [key]: busy });
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [categories, setCategories] = useState<
-    { id: string; name: string; iconName: string | null }[]
-  >([]);
-
-  const years = Array.from(
-    { length: 75 },
-    (_, i) => new Date().getFullYear() - i,
-  );
-
-  useEffect(() => {
-    fetch("/api/categories")
-      .then((res) => res.json())
-      .then((data) => setCategories(data))
-      .catch((err) => console.error("Failed to load categories", err));
-  }, []);
+  const categories = initialCategories;
+  const years = Array.from({ length: 75 }, (_, i) => new Date().getFullYear() - i);
 
   const [formData, setFormData] = useState(initialData);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
@@ -81,7 +70,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
   }, [startupId, step]);
 
   function changeStep(next: number, id = startupId) {
-    setErrors({}); setStep(next);
+    setErrors({}); setStep(next); setVisited(previous => Math.max(previous, next));
     if (id) {
       const url = new URL(window.location.href);
       url.searchParams.set("draft", id); url.searchParams.set("step", String(next));
@@ -244,7 +233,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
       if (!id) { setErrors({ form: ["We could not confirm your draft. Please try again."] }); return false; }
       setStartupId(id);
       draft.markSaved({ formData: snapshot });
-      setLastSaved(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+      setLastSaved(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) + " IST");
       changeStep(nextStep, id);
       if (nextStep === 6) setReviewVersion(version => version + 1);
       return true;
@@ -274,7 +263,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
       setErrors({ form: [res.error] });
       setIsSaving(false);
     } else {
-      if (res.notificationPending) alert("Your startup was submitted successfully. Its notification is delayed and will be retried automatically.");
+
       draft.markSaved();
       setSubmitted(true);
       window.scrollTo({ top: 0 });
@@ -284,11 +273,11 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
   };
 
   if (submitted) return <main className="mx-auto max-w-2xl px-4 py-12">
-    <h1 className="font-heading text-3xl font-bold">Your startup has been submitted</h1>
-    <p className="mt-4 text-gray-700">Your profile is awaiting review. You can follow its status in your dashboard.</p>
+    <h1 className="font-heading text-3xl font-bold">Submitted</h1>
+    <p className="mt-4 text-gray-700">Your profile is awaiting manual review. We’ll email your account address when a decision is ready. Follow its status in your dashboard.</p>
     <p className="mt-4 text-gray-700">Explore the <Link href="/launch-support" className="text-coral-700 underline">free founder tools</Link> while you wait.</p>
     <p className="mt-4 text-gray-700">While we review your profile: if you&apos;re still testing your idea, our free customer interview guide can help you collect early evidence. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a> (opens Payhip).</p>
-    <p className="mt-4 text-gray-700">Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview}).</a></p>
+    <p className="mt-4 text-gray-700">{freeReviewTiming}. Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview}).</a></p>
     <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
     <p className="mt-1 text-sm text-gray-700">{PRIORITY_REVIEW_TRUST_LINE}</p>
     <p className="mt-4 text-gray-700">Want help getting your first customers? <a href={FOUNDER_CALL_BOOKING} target="_blank" rel="noopener" className="text-coral-700 underline">Book a free 1-hour founder call</a> (free until {FOUNDER_CALL_END_DATE}).</p>
@@ -318,7 +307,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
       <div className="flex items-center mb-2">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <React.Fragment key={i}>
-            <div
+            <button type="button" aria-label={`Go to step ${i}: ${STEP_META[i-1].label}`} disabled={!startupId || i > visited || isSaving || isMediaBusy} onClick={() => { if (step === 6 && i < 6) setEditingReview(true); changeStep(i); }}
               className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors duration-300 ${
                 step >= i
                   ? "bg-coral-600 border-coral-600 text-white"
@@ -326,7 +315,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               }`}
             >
               {i}
-            </div>
+            </button>
             {i < 6 && (
               <div
                 className={`flex-1 h-0.5 transition-colors duration-300 ${
@@ -339,7 +328,8 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
       </div>
 
       {/* Time remaining pill — shown on steps 2–5 */}
-      {step >= 2 && step <= 5 && (() => {
+      {editingReview && step < 6 && <p className="mb-3 text-sm text-gray-600">Editing from review</p>}
+      {!editingReview && step >= 2 && step <= 5 && (() => {
         const remaining = STEP_META.slice(step - 1).reduce((sum, s) => sum + s.minutes, 0);
         return (
           <p className="text-right text-xs text-gray-500 mb-6">
@@ -452,7 +442,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Startup Logo
+                Startup Logo <span className="text-red-700">* (required)</span>
               </label>
 
               <EditableImageUpload kind="logo" label="Startup logo" value={formData.logoUrl} onChange={url => setFormData(previous => ({ ...previous, logoUrl: url }))} onBusyChange={busy => setUploadBusy("logo", busy)} />
@@ -815,9 +805,9 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               <h2 className="text-xl font-bold font-heading">Step 6: Review &amp; Submit</h2>
               <span className="text-xs font-semibold text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0 ml-3">{STEP_META[5].pill}</span>
             </div>
-            <StartupReview data={formData} startupId={startupId!} category={categories.find(category => category.id === formData.categoryId)?.name || ""} version={reviewVersion} onEdit={changeStep} />
+            <StartupReview data={formData} startupId={startupId!} category={categories.find(category => category.id === formData.categoryId)?.name || ""} version={reviewVersion} onEdit={next => { setEditingReview(true); changeStep(next); }} />
             <aside className="rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
-              <p>Free review is included. Want a decision within 2 working days? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review costs {FOUNDER_SERVICE_PRICES.priorityReview}</a>.</p>
+              <p>{freeReviewTiming}. Want a decision within 2 working days? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review costs {FOUNDER_SERVICE_PRICES.priorityReview}</a>.</p>
               <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
               <p className="mt-2">{PRIORITY_REVIEW_TRUST_LINE}</p>
             </aside>
@@ -840,7 +830,8 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
           )}
         </div>
 
-        {/* Navigation buttons — flex-wrap safe for small screens */}
+        {editingReview && step < 6 && <button type="button" disabled={isSaving || isMediaBusy} onClick={async () => { if (validateStep() && await saveDraft(6)) setEditingReview(false); }} className="my-3 min-h-11 font-semibold text-coral-700 underline">Back to review</button>}
+        {/* Navigation buttons */}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <button
             onClick={() => changeStep(Math.max(step - 1, 1))}
@@ -861,7 +852,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             {step < 6 ? (
               <button
                 onClick={handleNext}
-                disabled={isSaving || isMediaBusy}
+                disabled={isSaving || isMediaBusy || (step === 2 && !formData.logoUrl)}
                 className="px-6 py-2.5 bg-coral-600 text-white rounded-xl text-sm font-semibold hover:bg-coral-700 disabled:opacity-50 transition-colors shadow-sm"
               >
                 {isSaving ? "Saving…" : "Next"}
@@ -869,7 +860,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             ) : (
               <button
                 onClick={handleSubmitReview}
-                disabled={isSaving || isMediaBusy}
+                disabled={isSaving || isMediaBusy || (step === 2 && !formData.logoUrl)}
                 className="px-6 py-2.5 bg-coral-600 text-white rounded-xl text-sm font-semibold hover:bg-coral-700 disabled:opacity-50 transition-colors shadow-sm"
               >
                 {isSaving ? "Submitting…" : "Submit for Review"}

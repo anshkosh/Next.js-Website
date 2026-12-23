@@ -18,6 +18,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     user: { findUnique: state.profile },
     startup: { findFirst: state.find, count: state.count },
+    category: { findMany: async () => [] },
   },
 }));
 vi.mock("@/app/actions/settings.actions", () => ({
@@ -50,7 +51,7 @@ it("rehydrates the existing owned draft without redirecting a just-saved wizard 
       ],
     },
   });
-  const page = await NewStartupPage({ searchParams: Promise.resolve({}) });
+  const page = await NewStartupPage({ searchParams: Promise.resolve({ draft: "draft" }) });
   expect(page.props).toMatchObject({
     initialId: "draft",
     initialData: {
@@ -59,7 +60,7 @@ it("rehydrates the existing owned draft without redirecting a just-saved wizard 
     },
   });
   expect(state.find).toHaveBeenCalledWith(
-    expect.objectContaining({ where: { founderId: "owner", status: "DRAFT" } }),
+    expect.objectContaining({ where: { id: "draft", founderId: "owner", status: "DRAFT" } }),
   );
 });
 it("keeps the step and refuses foreign or missing drafts", async () => {
@@ -77,9 +78,8 @@ it("keeps the step and refuses foreign or missing drafts", async () => {
     where: { id: "draft", founderId: "owner", status: "DRAFT" },
   });
   state.find.mockResolvedValue(null);
-  await expect(
-    NewStartupPage({ searchParams: Promise.resolve({ draft: "foreign" }) }),
-  ).rejects.toThrow("redirect:/dashboard");
+  const missing = await NewStartupPage({ searchParams: Promise.resolve({ draft: "foreign" }) });
+  expect(renderToStaticMarkup(missing)).toContain("That draft");
 });
 it("explains an exhausted allowance before showing a new submission form", async () => {
   state.find.mockResolvedValue(null);

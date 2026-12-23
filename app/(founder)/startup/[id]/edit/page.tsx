@@ -31,6 +31,7 @@ export default async function EditStartupPage(props: { params: Promise<{ id: str
     redirect("/dashboard");
   }
 
+  if (startup.status === "PENDING_REVIEW") return <div className="mx-auto max-w-2xl p-8"><h1 className="text-2xl font-bold">Editing opens again after review</h1><p className="mt-3">Your submission is awaiting a decision.</p><a href="/dashboard" className="mt-4 inline-block underline">Go to dashboard</a></div>;
   if (startup.status !== "DRAFT" && startup.status !== "REJECTED" && startup.status !== "LIVE") {
     redirect("/dashboard");
   }

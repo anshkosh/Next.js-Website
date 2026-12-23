@@ -106,6 +106,14 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
   };
 
   return (
+    <>
+      <section className="space-y-2 rounded-xl border p-4">
+        <label htmlFor="free-review-timing" className="font-semibold">Free review timing</label>
+        <input id="free-review-timing" className="block w-full rounded border p-2" maxLength={100} value={settings.free_review_timing || ""} onChange={e => setSettings(prev => ({ ...prev, free_review_timing: e.target.value }))} placeholder="Set the review time shown to founders" />
+        <button type="button" className="rounded bg-coral-600 px-4 py-2 text-white" disabled={isSaving.free_review_timing} onClick={() => handleSave("free_review_timing", settings.free_review_timing || "")}>Save timing</button>
+        {messages.free_review_timing?.text && <p role="status">{messages.free_review_timing.text}</p>}
+      </section>
+
     <div className="space-y-8">
       {/* Maintenance Mode */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
@@ -295,5 +303,6 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
         )}
       </div>
     </div>
+    </>
   );
 }

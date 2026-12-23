@@ -1,3 +1,4 @@
+vi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,9 +16,9 @@ it("renders all answers without interaction and uses H2 question headings", () =
   faqData.forEach(({ answer }, index) => expect(panels[index].textContent).toBe(answer));
 });
 
-it("matches structured data to the full visible FAQ answer set", () => {
+it("matches structured data to the full visible FAQ answer set", async () => {
   const container = document.createElement("div");
-  container.innerHTML = renderToStaticMarkup(<FAQPage />);
+  container.innerHTML = renderToStaticMarkup(await FAQPage());
   const schema = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
   expect(schema.mainEntity).toEqual(faqData.map(({ question, answer }) => ({
     "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },

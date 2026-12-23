@@ -19,6 +19,8 @@ import RunwayPage from "../app/(public)/launch-support/runway/page";
 import TrackerPage from "../app/(public)/launch-support/tracker/page";
 import CardPage from "../app/(public)/launch-support/launch-card/page";
 
+vi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
+
 const account = vi.hoisted(() => ({ id: null as string | null, pending: false }));
 vi.mock("@/lib/auth-client", () => ({ authClient: { useSession: () => ({ data: account.id ? { user: { id: account.id } } : null, isPending: account.pending }) } }));
 
@@ -195,8 +197,8 @@ describe("founder toolkit workflows", () => {
     expect(create.mock.calls[0][0].type).toBe("text/csv;charset=utf-8");
     await act(async () => vi.advanceTimersByTime(1000)); expect(revoke).toHaveBeenCalledWith("blob:test");
   });
-  it("links every tool from the hub and gives each new page one heading and an active navigation link", () => {
-    const hub = new DOMParser().parseFromString(renderToStaticMarkup(<SupportPage />), "text/html");
+  it("links every tool from the hub and gives each new page one heading and an active navigation link", async () => {
+    const hub = new DOMParser().parseFromString(renderToStaticMarkup(await SupportPage()), "text/html");
     for (const tool of FOUNDER_TOOLS) expect(hub.querySelector(`a[href="/launch-support/${tool.id}"]`)).not.toBeNull();
     for (const Page of [PitchPage, MvpPage, ValidationPage, RunwayPage, TrackerPage, CardPage]) {
       const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Page />), "text/html");
