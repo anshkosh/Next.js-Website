@@ -1,5 +1,5 @@
 import { countLabel } from "@/lib/count-label";
-import { Text } from "@react-email/components";
+import { Link, Text } from "@react-email/components";
 import EmailLayout, { EmailAction } from "./layout";
 import { getBaseUrl, text } from "./shared";
 
@@ -8,6 +8,7 @@ export const UpvoteMilestoneEmail = ({ startupName = "Your startup", milestone =
     title={`${countLabel(milestone, "upvote")} for ${startupName}.`} reason="You received this because vote milestone alerts are enabled for your account." preferences>
     <Text style={text}>Your startup profile has reached <strong>{countLabel(milestone, "upvote")}</strong> on Anshkosh.</Text>
     <Text style={text}>Keep sharing progress and inviting useful feedback. Votes reflect community participation; they do not verify demand or product-market fit.</Text>
+    {milestone === 1 && <Text style={text}>Share your profile and <Link href={`${getBaseUrl()}/dashboard`}>post an update</Link> to keep people following your progress.</Text>}
     <EmailAction href={`${getBaseUrl()}/startups/${encodeURIComponent(slug)}`}>View your listing</EmailAction>
   </EmailLayout>
 );

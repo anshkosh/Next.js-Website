@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import Image from "next/image";
 import UpvoteButton from "@/components/upvote/UpvoteButton";
+import ProfileShare from "@/components/startup/ProfileShare";
 import Link from "next/link";
 import FoundersSection from "@/components/startup/FoundersSection";
 import MediaGallery from "@/components/startup/MediaGallery";
@@ -231,7 +232,7 @@ export default async function StartupDetailPage(props: {
   ];
 
   return (
-    <main className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20">
       {/* Premium Hero Header */}
       <div className="w-full bg-coral-600 text-white pt-16 pb-12">
         <div className="container mx-auto px-4 max-w-5xl flex flex-col lg:flex-row justify-between gap-8 items-start lg:items-center">
@@ -306,6 +307,7 @@ export default async function StartupDetailPage(props: {
             >
               Visit Website
             </a>
+            <ProfileShare url={absoluteUrl(`/startups/${encodeURIComponent(startup.slug)}`)} name={startup.name} tagline={startup.tagline} />
             <div className="w-full sm:w-auto bg-white rounded-[14px] shadow-sm overflow-hidden flex items-center justify-center p-0.5">
               <UpvoteButton
                 startupId={startup.id}
@@ -410,6 +412,7 @@ export default async function StartupDetailPage(props: {
           categoryId={startup.categoryId}
           categorySlug={startup.category.slug}
           city={city}
+          isOwner={session?.user.id === startup.founderId}
         />
       </div>
 
@@ -419,6 +422,6 @@ export default async function StartupDetailPage(props: {
           __html: JSON.stringify(startupOrganizationSchema(startup)).replace(/</g, "\\u003c"),
         }}
       />
-    </main>
+    </div>
   );
 }

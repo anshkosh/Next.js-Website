@@ -54,12 +54,14 @@ export default async function RelatedStartupLinks({
   categoryId,
   categorySlug,
   city,
+  isOwner = false,
 }: {
   startupId: string;
   startupSlug: string;
   categoryId: string;
   categorySlug: string;
   city?: string;
+  isOwner?: boolean;
 }) {
   const [related, article] = await Promise.all([
     db.startup.findMany({
@@ -83,6 +85,7 @@ export default async function RelatedStartupLinks({
   return (
     <section aria-labelledby="keep-exploring" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
       <h2 id="keep-exploring" className="mb-4 font-heading text-2xl font-bold text-gray-900">Keep exploring</h2>
+      {!isOwner && <p className="mb-4 text-sm text-gray-700">Building something too? <Link href="/startup/new" className="font-semibold text-coral-700 underline">List your startup for free.</Link></p>}
       {related.length > 0 && (
         <div className="mb-4">
           <h3 className="font-semibold text-gray-900">Related startups</h3>

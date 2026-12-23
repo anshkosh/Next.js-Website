@@ -3,7 +3,7 @@ import type { TemplateName } from "./templates";
 
 export async function emailPreferenceAllows(template: TemplateName, to: string) {
   const preference = template === "upvote_milestone" ? "notifyVoteMilestones"
-    : ["startup_approved", "startup_rejected"].includes(template) ? "notifyStartupReviews"
+    : ["startup_approved", "startup_rejected", "startup_submitted"].includes(template) ? "notifyStartupReviews"
     : template === "founder_comment_approved" ? "notifyCommentActivity" : null;
   // Verification, recovery, contact and staff moderation messages are essential.
   if (!preference) return true;

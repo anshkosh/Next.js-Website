@@ -41,7 +41,8 @@ describe("canonical URL policy", () => {
     const { default: sitemap } = await import("../app/sitemap");
     const { default: robots } = await import("../app/robots");
     const entries = await sitemap();
-    expect(entries).toHaveLength(23);
+    expect(entries).toHaveLength(24);
+    expect(entries.find(entry => entry.url === absoluteUrl("/pricing"))).toMatchObject({ changeFrequency: "monthly", priority: 0.6 });
     expect(entries.some(entry => entry.url === absoluteUrl("/startup-wall"))).toBe(true);
     expect(entries.some(entry => entry.url === absoluteUrl("/leaderboard"))).toBe(true);
     expect(readFileSync("public/llms.txt", "utf8")).toContain(absoluteUrl("/leaderboard"));
@@ -70,7 +71,7 @@ describe("canonical URL policy", () => {
     queries.journalPost.mockResolvedValue([{ slug: "published-story", updatedAt }]);
     const { default: sitemap } = await import("../app/sitemap");
     const entries = await sitemap();
-    expect(entries).toHaveLength(34);
+    expect(entries).toHaveLength(35);
     expect(queries.category).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["tech"] } } }));
     expect(entries.some(entry => entry.url === absoluteUrl("/category/technology"))).toBe(true);
     expect(entries.some(entry => entry.url === absoluteUrl("/category/gaming"))).toBe(false);

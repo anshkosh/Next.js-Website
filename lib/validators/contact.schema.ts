@@ -4,6 +4,7 @@ export const CONTACT_SUBJECTS = [
   "General",
   "Free launch support",
   "Partnership",
+  "Investors",
   "Press",
   "Bug Report",
   "Other",

@@ -1,5 +1,5 @@
 import { countLabel } from "@/lib/count-label";
-import { PAYHIP } from "@/lib/founder-services";
+import { PAYHIP, FOUNDER_SERVICE_PRICES, PRIORITY_REVIEW_TRUST_LINE } from "@/lib/founder-services";
 import { loginHref } from "@/lib/login-return";
 import DashboardModeControl from "@/components/account/DashboardModeControl";
 
@@ -188,9 +188,14 @@ export default async function DashboardPage() {
 
       <DashboardOverview notices={notices} nextStep={nextStep} />
       {startups.filter(startup => startup.status === "LIVE").map(startup => <p key={startup.id} className="mb-4 text-sm text-gray-700">
-        Put {startup.name} at the top of Discover for 7 days with a <a href={PAYHIP.featuredWeek} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Featured Week (Rs 499, sold on Payhip)</a>.
+        Put {startup.name} at the top of Discover for 7 days with a <a href={PAYHIP.featuredWeek} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Featured Week ({FOUNDER_SERVICE_PRICES.featuredWeek}, sold on Payhip)</a>.
         <span className="mt-1 block text-xs text-gray-600">Sold on Payhip</span>
       </p>)}
+      {startups.filter(startup => startup.status === "PENDING_REVIEW").map(startup => <div key={startup.id} className="mb-4 text-sm text-gray-700">
+        <p>Free review is included for {startup.name}. <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview})</a></p>
+        <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
+        <p className="mt-1">{PRIORITY_REVIEW_TRUST_LINE}</p>
+      </div>)}
 
       <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>

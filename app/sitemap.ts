@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/trust-safety`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/pricing`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/launch-support`, changeFrequency: "monthly", priority: 0.5 },
     ...FOUNDER_TOOLS.map(tool => ({ url: `${SITE_URL}/launch-support/${tool.id}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${SITE_URL}/categories`, changeFrequency: "monthly", priority: 0.5 },

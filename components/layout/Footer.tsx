@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { PAYHIP } from "@/lib/founder-services";
+import NewsletterSignup from "@/components/marketing/NewsletterSignup";
 
 const columns = [
   {
@@ -60,6 +61,7 @@ export default function Footer() {
             <p className="max-w-xs text-sm leading-relaxed text-gray-600">
               Explore Indian startups. See what founders are building.
             </p>
+            <NewsletterSignup />
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:contents">
