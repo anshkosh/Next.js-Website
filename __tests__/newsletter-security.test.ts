@@ -16,6 +16,7 @@ beforeEach(() => {
   vi.clearAllMocks(); vi.stubEnv("DATABASE_URL", "test-only-not-connected");
   mock.rate.mockResolvedValue(true); mock.captcha.mockResolvedValue(true); mock.find.mockResolvedValue(null);
   mock.create.mockResolvedValue({ id: "verification" }); mock.queue.mockResolvedValue({}); mock.remove.mockResolvedValue({ count: 1 });
+  mock.upsert.mockResolvedValue({ id: "subscriber" }); mock.update.mockResolvedValue({ count: 1 });
 });
 afterEach(() => vi.unstubAllEnvs());
 it.each(["person@example.test", { email: "bad", consent: true, token: "captcha" }, { email: "person@example.test", consent: false, token: "captcha" }])("rejects invalid/unconsented requests before writes", async input => {
@@ -61,7 +62,9 @@ it("makes confirmation retries idempotent, but does not reactivate a withdrawn a
   expect(await confirmNewsletter(token)).toHaveProperty("error"); expect(mock.upsert).not.toHaveBeenCalled();
 });
 it("withdraws consent using only the secret link and excludes unconfirmed/withdrawn recipients", async () => {
+  mock.find.mockResolvedValueOnce({ id: "subscriber", email: "person@example.test" });
   expect(await unsubscribeNewsletter(token)).toEqual({ success: true });
-  expect(mock.update).toHaveBeenCalledWith({ where: { unsubscribeTokenHash: newsletterHash(token), unsubscribedAt: null }, data: { unsubscribedAt: expect.any(Date) } });
+  expect(mock.find).toHaveBeenCalledWith({ where: { unsubscribeTokenHash: newsletterHash(token), unsubscribedAt: null }, select: { id: true, email: true } });
+  expect(mock.update).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ email: "person@example.test", unsubscribedAt: null }), data: expect.objectContaining({ unsubscribedAt: expect.any(Date), brevoSyncState: "pending_remove" }) }));
   expect(activeNewsletterWhere).toEqual({ confirmedAt: { not: null }, unsubscribedAt: null });
 });

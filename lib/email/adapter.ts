@@ -10,9 +10,17 @@ interface SendEmailParams {
 export async function sendEmail(params: SendEmailParams): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
   const fromEmail = process.env.EMAIL_FROM || "noreply@anshkosh.com";
+  return sendWithBrevo(params, apiKey, fromEmail);
+}
+
+export async function sendNewsletterConfirmation(params: SendEmailParams): Promise<void> {
+  return sendWithBrevo(params, process.env.BREVO_MARKETING_API_KEY, "newsletter@marketing.anshkosh.com");
+}
+
+async function sendWithBrevo(params: SendEmailParams, apiKey: string | undefined, fromEmail: string): Promise<void> {
 
   if (!apiKey) {
-    throw new Error("BREVO_API_KEY is not configured in environment variables.");
+    throw new Error("Brevo sending configuration unavailable.");
   }
 
   // Loopback-only capture after validating the disposable test environment.

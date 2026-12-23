@@ -4,3 +4,4 @@ export const activeNewsletterWhere = { confirmedAt: { not: null }, unsubscribedA
 export const newsletterToken = /^[0-9a-f]{64}$/;
 export const newsletterHash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const NEWSLETTER_CONSENT_VERSION = "2026-10-18-newsletter-v1";
+export const NEWSLETTER_FOUNDER_CONSENT_VERSION = "2026-12-23-founder-signal-v1";
