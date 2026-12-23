@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import Image from "next/image";
 import UpvoteButton from "@/components/upvote/UpvoteButton";
+import ProfileShare from "@/components/startup/ProfileShare";
 import Link from "next/link";
 import FoundersSection from "@/components/startup/FoundersSection";
 import MediaGallery from "@/components/startup/MediaGallery";
@@ -306,6 +307,7 @@ export default async function StartupDetailPage(props: {
             >
               Visit Website
             </a>
+            <ProfileShare url={absoluteUrl(`/startups/${encodeURIComponent(startup.slug)}`)} name={startup.name} tagline={startup.tagline} />
             <div className="w-full sm:w-auto bg-white rounded-[14px] shadow-sm overflow-hidden flex items-center justify-center p-0.5">
               <UpvoteButton
                 startupId={startup.id}
@@ -410,6 +412,7 @@ export default async function StartupDetailPage(props: {
           categoryId={startup.categoryId}
           categorySlug={startup.category.slug}
           city={city}
+          isOwner={session?.user.id === startup.founderId}
         />
       </div>
 

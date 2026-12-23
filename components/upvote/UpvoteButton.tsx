@@ -6,6 +6,7 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 import { toggleVote } from "@/app/actions/upvote.actions";
 import { signalCount, voteTransition, type VoteDirection } from "@/lib/voting";
 import PopNumber from "@/components/motion/PopNumber";
+import VoteNewsletterPrompt, { claimVoteNewsletterPrompt } from "@/components/marketing/VoteNewsletterPrompt";
 
 function compactCount(value: number) {
   return Math.abs(value) >= 1000
@@ -28,6 +29,7 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
     setSaved({ upvoteCount: initialCount, downvoteCount: initialDownvotes, vote: incomingVote });
   }
   const [error, setError] = useState<string | null>(null);
+  const [showNewsletter, setShowNewsletter] = useState(false);
   const errorId = useId();
   const [optimistic, addOptimistic] = useOptimistic(saved, (state, direction: -1 | 1) => {
     const { next, upvoteDelta, downvoteDelta } = voteTransition(state.vote, direction);
@@ -41,7 +43,10 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
       addOptimistic(direction);
       try {
         const result = await toggleVote(startupId, direction);
-        if (result.success) setSaved({ vote: result.vote, upvoteCount: result.upvoteCount, downvoteCount: result.downvoteCount });
+        if (result.success) {
+          setSaved({ vote: result.vote, upvoteCount: result.upvoteCount, downvoteCount: result.downvoteCount });
+          if (direction === 1 && result.vote === 1 && claimVoteNewsletterPrompt()) setShowNewsletter(true);
+        }
         else setError(result.error || "Your vote could not be saved. Please try again.");
       } catch { setError("Your vote could not be saved. Please try again."); }
     });
@@ -68,6 +73,7 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
       </div>
       <span aria-hidden="true" className="text-center text-[11px] leading-tight text-gray-600">{activitySignals === undefined ? "Net votes" : `${countLabel(signalCount(optimistic), 'vote')} + ${countLabel(activitySignals, 'activity point')}`}</span>
       {error && <p id={errorId} role="alert" className="text-center text-xs leading-relaxed text-red-600">{error}</p>}
+      {showNewsletter && <VoteNewsletterPrompt onDismiss={() => setShowNewsletter(false)} />}
     </div>
   );
 }
