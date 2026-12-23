@@ -100,7 +100,7 @@ export default function LaunchSupportPage() {
             </article>
           ))}
         </div>
-        <Link href="/pricing" className="mt-5 inline-block font-semibold text-coral-700 underline">Pricing</Link>
+        <p className="mt-5 text-gray-700">Want a faster review or more reach? See Priority Review, Featured Week and the free founder call on <Link href="/pricing" className="font-semibold text-coral-700 underline">Pricing</Link>.</p>
       </section>
 
       <section aria-labelledby="steps-heading" className="border-y border-gray-200 bg-gray-50">
