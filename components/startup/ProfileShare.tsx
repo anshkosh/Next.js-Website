@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 
 export default function ProfileShare({ url, name, tagline }: { url: string; name: string; tagline: string }) {
@@ -8,6 +8,15 @@ export default function ProfileShare({ url, name, tagline }: { url: string; name
   const [message, setMessage] = useState("");
   const [fallback, setFallback] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
   const text = `${name} on Anshkosh: ${tagline}`;
   const query = (values: Record<string, string>) => new URLSearchParams(values).toString();
   async function share() {
@@ -21,7 +30,7 @@ export default function ProfileShare({ url, name, tagline }: { url: string; name
     try { await navigator.clipboard.writeText(url); setMessage("Link copied"); setFallback(false); }
     catch { setFallback(true); setMessage("Select and copy the link below."); }
   }
-  return <div className="relative text-gray-900" onKeyDown={event => {
+  return <div ref={container} className={`relative text-gray-900 ${open ? "z-45" : ""}`} onKeyDown={event => {
     if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); toggle.current?.focus(); }
   }}>
     <button ref={toggle} type="button" onClick={share} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-semibold text-coral-700 shadow-sm">
