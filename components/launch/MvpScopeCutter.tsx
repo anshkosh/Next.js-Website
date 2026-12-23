@@ -10,6 +10,7 @@ export default function MvpScopeCutter() {
   const { data, update, clear, storageError } = useBrowserDraft("anshkosh-mvp-v1", readMvp);
   const { data: founder } = useBrowserDraft(FOUNDER_KEY, readFounder);
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
   const buckets = ["Build first", "Handle manually", "Save for later"] as const;
   const exportText = `${founder.name || "Startup"} — MVP plan\n\nProblem: ${founder.problem || "Not recorded"}\nSuccess criterion: ${data.success || "Not recorded"}\n\n` +
     buckets.map(bucket => `${bucket}\n${data.features.filter(feature => featureBucket(feature) === bucket).map(feature => `• ${feature.name}`).join("\n") || "None yet"}`).join("\n\n");
@@ -21,9 +22,12 @@ export default function MvpScopeCutter() {
         <h2 id="mvp-plan" className="font-heading text-2xl font-bold">What must your first version prove?</h2>
         <FounderFields include={["name", "problem"]} />
         <Field label="What result would make this test worthwhile?"><textarea className={inputStyle} rows={3} maxLength={2000} value={data.success} onChange={event => update({ success: event.target.value })} placeholder="e.g. Three teams complete a real lunch order without our help" /></Field>
-        <form onSubmit={event => { event.preventDefault(); if (!name.trim() || data.features.length >= 40) return; update(previous => ({ ...previous, features: [...previous.features, { id: crypto.randomUUID(), name: name.trim(), promise: false, essential: false, manual: false }] })); setName(""); }}>
-          <Field label="Add a planned feature"><input className={inputStyle} maxLength={160} value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Shared lunch order list" /></Field>
+        <form onSubmit={event => { event.preventDefault(); if (!name.trim() || data.features.length >= 40) return;
+          if (data.features.some(feature => feature.name.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase())) { setError("This feature is already on your list."); return; }
+          setError(""); update(previous => ({ ...previous, features: [...previous.features, { id: crypto.randomUUID(), name: name.trim(), promise: false, essential: false, manual: false }] })); setName(""); }}>
+          <Field label="Add a planned feature"><input className={inputStyle} maxLength={160} value={name} onChange={event => { setName(event.target.value); setError(""); }} placeholder="e.g. Shared lunch order list" /></Field>
           <button disabled={!name.trim() || data.features.length >= 40} className={`${primaryButton} mt-3`}>Add feature</button>
+          {error && <p role="alert" className="text-red-700">{error}</p>}
           <p className="mt-2 text-xs text-gray-600">{data.features.length}/40 features. Start with a short list.</p>
         </form>
         <div className="space-y-4">{data.features.map(feature => <fieldset key={feature.id} className="rounded-xl border border-gray-200 p-4">
@@ -33,7 +37,7 @@ export default function MvpScopeCutter() {
         </fieldset>)}</div>
         <ClearDraft onClear={clear} />
       </section>
-      <section aria-labelledby="mvp-results" className="min-w-0 rounded-2xl border border-coral-200 bg-coral-50 p-5 sm:p-7 lg:sticky lg:top-28">
+      <section aria-labelledby="mvp-results" className="min-w-0 rounded-2xl border border-coral-200 bg-coral-50 p-5 sm:p-7 ">
         <h2 id="mvp-results" className="font-heading text-3xl font-bold">Less to build. More to learn.</h2>
         <p className="mt-3 text-sm leading-relaxed text-gray-600">Your answers decide the groups. Keep features that test the promise or enable the core task; do suitable work manually for the pilot.</p>
         {buckets.map(bucket => <div key={bucket} className="mt-6"><h3 className="font-semibold text-coral-800">{bucket}</h3><ul className="mt-2 space-y-2 text-sm">{data.features.filter(feature => featureBucket(feature) === bucket).map(feature => <li key={feature.id} className="break-words rounded-lg bg-white p-3">{feature.name}</li>)}</ul>{!data.features.some(feature => featureBucket(feature) === bucket) && <p className="mt-2 text-sm text-gray-500">No features here yet.</p>}</div>)}

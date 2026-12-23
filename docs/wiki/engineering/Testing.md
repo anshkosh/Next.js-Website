@@ -146,3 +146,6 @@ curl -s https://www.anshkosh.com/.well-known/release.json   # expected commit
 curl -s https://www.anshkosh.com/api/cron/health            # status ok, db connected
 curl -sI https://anshkosh.com/                              # 301 to www
 ```
+
+
+Launch tools validate duplicate MVP features, pitch website URLs and runway range names. Check the tools at desktop and narrow viewport widths when changing their layouts.

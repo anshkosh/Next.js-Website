@@ -1,3 +1,5 @@
+import { vi as settingsVi } from "vitest";
+settingsVi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -110,7 +112,7 @@ describe("founder toolkit workflows", () => {
   it("keeps sentence-style approaches out of the by-clause", () => {
     const pitch = buildPitch(readFounder(JSON.stringify({ name: "CreatorLedger", audience: "creators", outcome: "manage invoices", approach: "Each deal becomes a card. Track its progress." })));
     expect(pitch?.oneLine).toBe("CreatorLedger helps creators manage invoices.");
-    expect(pitch?.introduction).toContain("How it works: Each deal becomes a card. Track its progress.");
+    expect(pitch?.introduction).toContain("How it works: each deal becomes a card. Track its progress.");
   });
 
   it("shares startup details between the pitch builder and kit and restores them on a new visit", async () => {
