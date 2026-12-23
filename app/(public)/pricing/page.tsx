@@ -1,13 +1,13 @@
-import { FOUNDER_CALL_BOOKING, PAYHIP } from "@/lib/founder-services";
+import { FOUNDER_CALL_BOOKING, FOUNDER_CALL_END_DATE, FOUNDER_SERVICE_PRICES, PRIORITY_REVIEW_TRUST_LINE, PAYHIP } from "@/lib/founder-services";
 import { seoMetadata } from "@/lib/seo";
 
 export const metadata = seoMetadata({ title: "Founder Services Pricing — Anshkosh", description: "Free startup listings and optional paid founder services.", path: "/pricing" });
 
 const offers = [
-  { title: "Priority Review", price: "Rs 299", description: "Your profile reviewed within 2 working days. Same standards as every free submission: paying changes how fast we look, never what we decide.", button: "Get priority review", url: PAYHIP.priorityReview, note: "Sold on Payhip" },
-  { title: "Featured Week", price: "Rs 499", description: "7 days in the Featured row at the top of Discover, plus one social post about your startup. For published profiles.", button: "Feature your startup", url: PAYHIP.featuredWeek, note: "Sold on Payhip" },
+  { title: "Priority Review", price: FOUNDER_SERVICE_PRICES.priorityReview, description: `Your profile reviewed within 2 working days. ${PRIORITY_REVIEW_TRUST_LINE}`, button: "Get priority review", url: PAYHIP.priorityReview, note: "Sold on Payhip" },
+  { title: "Featured Week", price: FOUNDER_SERVICE_PRICES.featuredWeek, description: "7 days in the Featured row at the top of Discover, plus one social post about your startup. For published profiles.", button: "Feature your startup", url: PAYHIP.featuredWeek, note: "Sold on Payhip" },
   { title: "Launch Bundle", price: "Rs 799", description: "Founder Kit + Pilot Pack + one Featured Week. Save Rs 498.", button: "Get the bundle", url: PAYHIP.launchBundle, note: "Sold on Payhip" },
-  { title: "Free founder call", price: "Free during the pilot, until 1 February 2027", description: "One hour with Rinu to plan your first 10 customers: who to sell to first, which channels to try, and a first outreach message. Includes a one-page plan after the call. 3 calls a week.", button: "Book a free call", url: FOUNDER_CALL_BOOKING, note: "Booked on Calendly" },
+  { title: "Free founder call", price: `Free during the pilot, until ${FOUNDER_CALL_END_DATE}`, description: "One hour with Rinu to plan your first 10 customers: who to sell to first, which channels to try, and a first outreach message. Includes a one-page plan after the call. 3 calls a week.", button: "Book a free call", url: FOUNDER_CALL_BOOKING, note: "Booked on Calendly" },
 ];
 
 export default function PricingPage() {
