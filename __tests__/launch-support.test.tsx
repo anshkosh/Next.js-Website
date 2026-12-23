@@ -1,3 +1,4 @@
+vi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import LaunchSupportPage, { metadata } from "../app/(public)/launch-support/page";
@@ -18,8 +19,8 @@ describe("free early-access launch support", () => {
     }
   });
 
-  it("renders one H1, free support, and working internal calls to action", () => {
-    const document = new DOMParser().parseFromString(renderToStaticMarkup(<LaunchSupportPage />), "text/html");
+  it("renders one H1, free support, and working internal calls to action", async () => {
+    const document = new DOMParser().parseFromString(renderToStaticMarkup(await LaunchSupportPage()), "text/html");
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(document.querySelector("h1")?.textContent).toContain("Anshkosh");
     expect(document.body.textContent).toContain("A free founder toolkit");
@@ -33,8 +34,8 @@ describe("free early-access launch support", () => {
     expect(document.body.textContent).not.toMatch(/₹|\$\d|buy now/i);
   });
 
-  it("keeps future outreach separate from available services and avoids ranking promises", () => {
-    const html = renderToStaticMarkup(<LaunchSupportPage />);
+  it("keeps future outreach separate from available services and avoids ranking promises", async () => {
+    const html = renderToStaticMarkup(await LaunchSupportPage());
     expect(html).toContain("Planned — not available yet");
     expect(html).toContain("We do not promise directory acceptance, backlinks, indexing, search rankings, traffic, or funding.");
     expect(html).toContain("Startup approval, votes, and validation evidence cannot be bought.");

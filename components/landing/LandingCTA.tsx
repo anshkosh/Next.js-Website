@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import validationArtwork from "@/public/images/why-anshkosh-validation-provided.png";
 
-export default function LandingCTA() {
+export default function LandingCTA({ canList = true }: { canList?: boolean }) {
   return (
     <section aria-labelledby="next-step-title" className="relative isolate overflow-hidden border-y border-gray-200 bg-[#FAF8F5] py-20 md:py-28">
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -23,9 +23,9 @@ export default function LandingCTA() {
             <Link href="/discover" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral-600 px-6 py-3 font-semibold text-white hover:bg-coral-700">
               Discover startups <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-            <Link href="/startup/new" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:border-coral-500 hover:text-coral-700">
+            {canList && <Link href="/startup/new" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:border-coral-500 hover:text-coral-700">
               List your startup
-            </Link>
+            </Link>}
             <Link href="/launch-support" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:border-coral-500 hover:text-coral-700">Explore free tools</Link>
           </div>
         </div>

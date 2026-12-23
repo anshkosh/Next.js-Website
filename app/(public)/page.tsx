@@ -1,3 +1,7 @@
+import { viewerSession } from "@/lib/viewer-session";
+import { db } from "@/lib/db";
+
+import { getSettingValue } from "@/app/actions/settings.actions";
 import { PILOT_DESCRIPTION, seoMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { RankingRowsLoading } from "@/components/layout/PublicListLoading";
@@ -18,9 +22,13 @@ export const metadata = seoMetadata({
 });
 
 export default async function HomePage() {
+  const session = await viewerSession();
+  const limit = process.env.DATABASE_URL ? Math.max(1, Number(await getSettingValue("max_startups_per_user", "1")) || 1) : 1;
+  const used = session?.user ? await db.startup.count({ where: { founderId: session.user.id } }) : 0;
+  const canList = used < limit;
   return (
     <div className="w-full">
-      <LandingHero />
+      <LandingHero canList={canList} />
       <LandingFounderStory />
       <Suspense fallback={<RankingRowsLoading />}>
         <TopRankedStartups />
@@ -28,7 +36,7 @@ export default async function HomePage() {
       <LandingParticipation />
       <LandingMission />
       <LandingFAQTeaser />
-      <LandingCTA />
+      <LandingCTA canList={canList} />
       <LandingFeaturedOn />
     </div>
   );

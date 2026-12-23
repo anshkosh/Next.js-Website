@@ -47,7 +47,7 @@ export default async function NewStartupPage({
         where: { id: draftId, founderId: session.user.id, status: "DRAFT" },
       })
     : null;
-  if (draftId && !draft) redirect("/dashboard");
+  if (draftId && !draft) return <div className="mx-auto max-w-2xl px-4 py-12"><h1 className="text-2xl font-bold">That draft doesn’t exist</h1><Link href="/dashboard" className="mt-4 inline-block underline">Go to dashboard</Link></div>;
   if (!draft) {
     const limit = Math.max(
       1,
@@ -61,6 +61,7 @@ export default async function NewStartupPage({
         where: { founderId: session.user.id, status: "DRAFT" },
         orderBy: { updatedAt: "desc" },
       });
+      if (existingDraft) return <div className="mx-auto max-w-2xl px-4 py-12"><h1 className="text-2xl font-bold">You already have a draft</h1><Link className="mt-4 inline-block text-coral-700 underline" href={`/startup/new?draft=${existingDraft.id}`}>Continue it here</Link></div>;
       draft = existingDraft;
       if (!draft)
         return (
@@ -82,9 +83,12 @@ export default async function NewStartupPage({
         );
     }
   }
+  const categories = await db.category.findMany({ select: { id: true, name: true, iconName: true }, orderBy: { sortOrder: "asc" } });
   return (
     <StartupWizard
       userId={session.user.id}
+      initialCategories={categories}
+      freeReviewTiming={(await getSettingValue("free_review_timing", "Free review timing to be confirmed")) || "Free review timing to be confirmed"}
       initialId={draft?.id ?? null}
       initialStep={draft ? wizardStep(params.step) : 1}
       initialData={wizardFields(draft)}

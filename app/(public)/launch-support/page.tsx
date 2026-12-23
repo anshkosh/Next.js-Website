@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+import { getSettingValue } from "@/app/actions/settings.actions";
 import Link from "next/link";
 import LaunchPartnerResources from "@/components/launch/LaunchPartnerResources";
 import { PAYHIP } from "@/lib/founder-services";
@@ -47,7 +49,8 @@ const steps = [
   { title: "Tell us what you need", description: "Send your profile link and the help you are looking for. We will discuss what is possible before any work starts." },
 ];
 
-export default function LaunchSupportPage() {
+export default async function LaunchSupportPage() {
+  const timing = await getSettingValue("free_review_timing", "Free review timing to be confirmed") || "Free review timing to be confirmed";
   return (
     <div className="bg-white text-gray-900">
       <PublicPageIntro title="Your next step, with Anshkosh." description="Test your idea. Decide what to build. Make your launch materials. A free founder toolkit to help you move from a rough idea to a clear next step.">
@@ -100,7 +103,7 @@ export default function LaunchSupportPage() {
             </article>
           ))}
         </div>
-        <p className="mt-5 text-gray-700">Want a faster review or more reach? See Priority Review, Featured Week and the free founder call on <Link href="/pricing" className="font-semibold text-coral-700 underline">Pricing</Link>.</p>
+        <p className="mt-5 text-gray-700">{timing}. Want a faster review or more reach? See Priority Review, Featured Week and the free founder call on <Link href="/pricing" className="font-semibold text-coral-700 underline">Pricing</Link>.</p>
       </section>
 
       <section aria-labelledby="steps-heading" className="border-y border-gray-200 bg-gray-50">
