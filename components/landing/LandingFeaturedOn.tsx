@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { FEATURED_LISTINGS } from "@/lib/featured-listings";
-import FeaturedMarquee from "./FeaturedMarquee";
 
-const TRACK = [...FEATURED_LISTINGS, ...FEATURED_LISTINGS];
+
+const TRACK = FEATURED_LISTINGS;
 
 export default function LandingFeaturedOn() {
   return (
@@ -13,12 +13,12 @@ export default function LandingFeaturedOn() {
             Featured on &amp; listed in
           </h2>
         </div>
-        <FeaturedMarquee>
-          <ul className="flex w-max">
+        <div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TRACK.map((listing, index) => {
               const copy = index >= FEATURED_LISTINGS.length;
               return (
-                <li key={`${listing.id}-${index}`} aria-hidden={copy || undefined} className={`w-[22rem] shrink-0 pr-4${copy ? " featured-marquee-copy" : ""}`}>
+                <li key={`${listing.id}-${index}`} aria-hidden={copy || undefined} className="min-w-0">
                   <a
                     href={listing.href}
                     target="_blank"
@@ -45,7 +45,7 @@ export default function LandingFeaturedOn() {
               );
             })}
           </ul>
-        </FeaturedMarquee>
+        </div>
       </div>
     </section>
   );

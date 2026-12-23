@@ -31,7 +31,7 @@ export default function MobileNav({ authenticated }: { authenticated: boolean })
   }, [open]);
 
   return (
-    <div ref={container} className="lg:hidden" onKeyDown={event => {
+    <div ref={container} className="xl:hidden" onKeyDown={event => {
       if (event.key === "Escape" && open) {
         event.preventDefault();
         setOpen(false);
@@ -55,7 +55,7 @@ export default function MobileNav({ authenticated }: { authenticated: boolean })
       {open && (
         <nav id="mobile-navigation" aria-label="Mobile navigation" className={`t-dropdown${shown ? " is-open" : ""} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-gray-200 bg-[#FAF8F5] px-4 py-4 shadow-soft`}>
           <div className="flex flex-col gap-1">
-            <NavigationLinks mobile onNavigate={() => setOpen(false)} />
+            <NavigationLinks mobile authenticated={authenticated} onNavigate={() => setOpen(false)} />
             {!authenticated && <Link href="/register" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 font-semibold text-coral-700">Sign up</Link>}
             <Link href={authenticated ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-gray-900 px-3 py-3 text-center font-medium text-white hover:bg-gray-800">
               {authenticated ? "Dashboard" : "Log in"}

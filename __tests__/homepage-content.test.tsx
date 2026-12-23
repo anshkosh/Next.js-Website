@@ -7,6 +7,7 @@ import LandingFounderStory from "../components/landing/LandingFounderStory";
 const queries = vi.hoisted(() => ({ featured: vi.fn(), leaderboard: vi.fn(), cookies: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: {
   featuredStartup: { findMany: queries.featured },
+  startup: { findMany: async () => [] },
 } }));
 vi.mock("next/headers", () => ({ cookies: queries.cookies }));
 vi.mock("@/lib/leaderboard", () => ({ getLeaderboard: queries.leaderboard, withActivitySignals: async <T,>(startups: T[]) => startups }));

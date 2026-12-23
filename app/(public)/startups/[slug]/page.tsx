@@ -228,7 +228,7 @@ export default async function StartupDetailPage(props: {
     { id: "section-updates", label: "Updates", count: startup._count.updates },
     { id: "section-founder-journal", label: "Founder Journal" },
     ...(startup.betaTesterProgram?.enabled ? [{ id: "section-beta-testers", label: "Beta testers" }] : []),
-    { id: "section-questions", label: "Questions", count: totalApprovedCount },
+    { id: "section-questions", label: "Discussion", count: totalApprovedCount },
   ];
 
   return (

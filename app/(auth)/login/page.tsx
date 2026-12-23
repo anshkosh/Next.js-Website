@@ -1,4 +1,5 @@
 "use client";
+import { isStartupSubmissionPath } from "@/lib/login-return";
 
 import { Suspense, useState } from "react";
 import { ADMIN_TWO_FACTOR_PATH, VERIFICATION_REQUIRED_MESSAGE, authClient } from "@/lib/auth-client";
@@ -84,7 +85,7 @@ function LoginForm() {
           Welcome back
         </h1>
         <p className="mt-2 text-center text-sm text-gray-600">
-          Sign in to explore startups and join your community
+          {isStartupSubmissionPath(next) ? "Sign in to submit your startup" : "Sign in to explore startups and join your community"}
         </p>
       </div>
 

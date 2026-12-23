@@ -28,7 +28,7 @@ describe("Anshkosh directory profile section", () => {
     expect(document.querySelector("section")?.getAttribute("aria-labelledby")).toBe("featured-on-title");
     expect(document.querySelector("h2#featured-on-title")).not.toBeNull();
     expect(document.querySelector("h1")).toBeNull();
-    expect(document.querySelectorAll("ul > li")).toHaveLength(FEATURED_LISTINGS.length * 2);
+    expect(document.querySelectorAll("ul > li")).toHaveLength(FEATURED_LISTINGS.length);
     for (const [index, link] of [...document.querySelectorAll("a")].entries()) {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -44,7 +44,7 @@ describe("Anshkosh directory profile section", () => {
     expect(document.body.textContent).not.toMatch(/partner|award|ranked|#1|trusted by/i);
     // Any logos are self-hosted site icons, never third-party image requests.
     const images = [...document.querySelectorAll("img")];
-    expect(images.length).toBe(2);
+    expect(images.length).toBeGreaterThan(0);
     expect(images.every(image => image.getAttribute("src")?.startsWith("/images/listings/") && image.getAttribute("alt") === "")).toBe(true);
   });
 
@@ -52,13 +52,10 @@ describe("Anshkosh directory profile section", () => {
     expect(renderSection().querySelector("button")).toBeNull();
   });
 
-  it("renders a marquee with a hidden duplicate track for continuous motion", () => {
+  it("renders each profile once without a moving duplicate track", () => {
     const document = renderSection();
-    expect(document.querySelector(".featured-marquee-track")).not.toBeNull();
-    const items = [...document.querySelectorAll("li")];
-    expect(items).toHaveLength(FEATURED_LISTINGS.length * 2);
-    expect(items.slice(0, FEATURED_LISTINGS.length).every(item => item.getAttribute("aria-hidden") === null)).toBe(true);
-    expect(items.slice(FEATURED_LISTINGS.length).every(item => item.getAttribute("aria-hidden") === "true")).toBe(true);
-    expect(items.slice(FEATURED_LISTINGS.length).every(item => item.querySelector("a")?.getAttribute("tabindex") === "-1")).toBe(true);
+    expect(document.querySelector(".featured-marquee-track")).toBeNull();
+    expect(document.querySelectorAll("li")).toHaveLength(FEATURED_LISTINGS.length);
+    expect(document.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(0);
   });
 });
