@@ -24,6 +24,12 @@ it("offers encoded sharing links and announces a copied canonical URL", async ()
   await act(async () => host.querySelectorAll("button")[1].click());
   expect(writeText).toHaveBeenCalledWith(url);
   expect(host.querySelector('[role="status"]')?.textContent).toBe("Link copied");
+  await act(async () => document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+  expect(host.querySelectorAll("a")).toHaveLength(0);
+  await act(async () => host.querySelector("button")!.click());
+  await act(async () => host.querySelector("button")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(host.querySelectorAll("a")).toHaveLength(0);
+  expect(document.activeElement).toBe(host.querySelector("button"));
   await act(async () => root.unmount());
 });
 

@@ -291,7 +291,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     <p className="mt-4 text-gray-700">Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview}).</a></p>
     <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
     <p className="mt-1 text-sm text-gray-700">{PRIORITY_REVIEW_TRUST_LINE}</p>
-    <p className="mt-4 text-gray-700">Want help getting your first customers? <a href={FOUNDER_CALL_BOOKING} target="_blank" rel="noopener" className="text-coral-700 underline">Book a free 1-hour founder call</a> (free until {FOUNDER_CALL_END_DATE}, booked on Calendly).</p>
+    <p className="mt-4 text-gray-700">Want help getting your first customers? <a href={FOUNDER_CALL_BOOKING} target="_blank" rel="noopener" className="text-coral-700 underline">Book a free 1-hour founder call</a> (free until {FOUNDER_CALL_END_DATE}).</p>
     <p className="mt-1 text-xs text-gray-600">Booked on Calendly</p>
     <Link href="/dashboard" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-coral-600 px-5 font-semibold text-white">Go to dashboard</Link>
   </main>;
