@@ -619,6 +619,10 @@ model NewsletterSubscriber {
   unsubscribedAt DateTime?
   unsubscribeTokenHash String? @unique
   consentVersion String?
+  brevoSyncState String?
+  brevoSyncAttempts Int @default(0)
+  brevoNextAttemptAt DateTime?
+  @@index([brevoSyncState, brevoNextAttemptAt], map: "NewsletterSubscriber_brevo_sync_idx")
 }
 
 // Internal server-only delivery intent, committed with the business mutation.

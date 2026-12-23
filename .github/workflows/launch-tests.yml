@@ -36,6 +36,8 @@ jobs:
       BETTER_AUTH_URL: http://127.0.0.1:3100
       BETTER_AUTH_SECRET: isolated-e2e-secret-not-for-production-2026
       BREVO_API_KEY: test-only-no-external-delivery
+      BREVO_MARKETING_API_KEY: test-only-no-external-delivery
+      BREVO_NEWSLETTER_LIST_ID: "3"
       EMAIL_FROM: testing@example.test
       R2_ACCESS_KEY_ID: testing
       R2_SECRET_ACCESS_KEY: testing
