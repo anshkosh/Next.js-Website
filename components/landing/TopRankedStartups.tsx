@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -11,7 +12,10 @@ export default async function TopRankedStartups() {
     ? (await cookies()).get("anshkosh_vid")?.value
     : undefined;
   const { entries } = await getLeaderboard(1, cookieId, false, HOMEPAGE_STARTUP_COUNT);
-  const topStartups = entries.slice(0, HOMEPAGE_STARTUP_COUNT);
+  const dates = entries.length ? await db.startup.findMany({ where: { id: { in: entries.map(entry => entry.id) } }, select: { id: true, createdAt: true } }) : [];
+  const created = new Map(dates.map(row => [row.id, row.createdAt.getTime()]));
+  const topStartups = [...entries].sort((a, b) => b.leaderboardScore - a.leaderboardScore || (created.get(b.id) || 0) - (created.get(a.id) || 0) || a.id.localeCompare(b.id))
+    .slice(0, HOMEPAGE_STARTUP_COUNT).map((entry, index) => ({ ...entry, rank: index + 1 }));
 
   if (topStartups.length === 0) return null;
 

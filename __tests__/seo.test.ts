@@ -72,7 +72,7 @@ describe("canonical URL policy", () => {
     const { default: sitemap } = await import("../app/sitemap");
     const entries = await sitemap();
     expect(entries).toHaveLength(35);
-    expect(queries.category).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["tech"] } } }));
+    expect(queries.category).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["tech", "games"] } } }));
     expect(entries.some(entry => entry.url === absoluteUrl("/category/technology"))).toBe(true);
     expect(entries.some(entry => entry.url === absoluteUrl("/category/gaming"))).toBe(false);
     expect(entries.some(entry => entry.url === absoluteUrl("/startups/gaming-0"))).toBe(true);

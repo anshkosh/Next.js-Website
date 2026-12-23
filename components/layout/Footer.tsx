@@ -1,3 +1,4 @@
+import { viewerSession } from "@/lib/viewer-session";
 import Link from "next/link";
 import Image from "next/image";
 import { PAYHIP } from "@/lib/founder-services";
@@ -45,10 +46,11 @@ const columns = [
 // Tall enough to tap on phones, tighter on desktop where a pointer is precise.
 const linkClass = "inline-flex min-h-10 items-center text-gray-700 transition-colors hover:text-coral-700 lg:min-h-8";
 
-export default function Footer() {
+export default async function Footer() {
+  const session = await viewerSession();
   return (
     <footer className="mt-auto w-full border-t border-gray-200 bg-gray-50">
-      <div className="container mx-auto max-w-7xl px-4 py-12">
+      <div className="container mx-auto max-w-7xl px-4 pt-12 pb-24">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] lg:gap-8">
           <div className="space-y-4">
             <Link href="/" aria-label="Anshkosh home" className="inline-flex items-center gap-2">
@@ -61,7 +63,7 @@ export default function Footer() {
             <p className="max-w-xs text-sm leading-relaxed text-gray-600">
               Explore Indian startups. See what founders are building.
             </p>
-            <NewsletterSignup />
+            <NewsletterSignup initialEmail={session?.user.email || ""} />
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:contents">

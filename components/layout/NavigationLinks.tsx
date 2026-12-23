@@ -19,7 +19,7 @@ const links = [
   { label: "Contact", href: "/contact" },
 ];
 
-export default function NavigationLinks({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
+export default function NavigationLinks({ mobile = false, authenticated = false, onNavigate }: { mobile?: boolean; authenticated?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -39,6 +39,7 @@ export default function NavigationLinks({ mobile = false, onNavigate }: { mobile
   const desktopClass = (current: boolean) => `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 font-medium transition-colors ${current ? "border-coral-600 text-coral-700" : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900"}`;
   const mobileClass = (current: boolean) => `rounded-xl px-3 py-3 font-medium transition-colors ${current ? "bg-coral-50 text-coral-700" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
   return <>
+    {authenticated && [{ label: "Dashboard", href: "/dashboard" }, { label: "Founder Journal", href: "/dashboard/journal" }].map(({ label, href }) => <Link key={href} href={href} onClick={onNavigate} className={mobile ? mobileClass(Boolean(matches(href))) : desktopClass(Boolean(matches(href)))}>{label}</Link>)}
     {mobile ? <div className="flex flex-col">
       <span className="px-3 py-3 font-medium text-gray-700">Discover</span>
       {discover.map(({ label, href }) => <Link key={href} href={href} onClick={onNavigate} aria-current={matches(href) ? "page" : undefined} className={`ml-4 ${mobileClass(Boolean(matches(href)))}`}>{label}</Link>)}

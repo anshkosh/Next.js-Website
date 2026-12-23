@@ -8,7 +8,7 @@ import { founderEntryPath } from "@/lib/founder-journal-seo";
 // Visibility and startup status changes must not leave withdrawn titles cached.
 export const dynamic = "force-dynamic";
 
-const MIN_PUBLIC_STARTUPS_PER_CATEGORY = 5;
+const MIN_PUBLIC_STARTUPS_PER_CATEGORY = 1;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [

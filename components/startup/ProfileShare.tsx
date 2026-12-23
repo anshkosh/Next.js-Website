@@ -19,6 +19,11 @@ export default function ProfileShare({ url, name, tagline }: { url: string; name
   }, [open]);
   const text = `${name} on Anshkosh: ${tagline}`;
   const query = (values: Record<string, string>) => new URLSearchParams(values).toString();
+  useEffect(() => {
+    if (message !== "Link copied") return;
+    const timer = window.setTimeout(() => setMessage(""), 2500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
   async function share() {
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: name, text, url }); return; }
@@ -46,6 +51,6 @@ export default function ProfileShare({ url, name, tagline }: { url: string; name
       {fallback && <input aria-label="Profile link" readOnly value={url} onFocus={event => event.currentTarget.select()} className="w-full rounded border p-2 text-sm" />}
     </div>}
     <span role="status" className="sr-only">{message}</span>
-    {message === "Link copied" && <span aria-hidden="true" className="absolute right-0 top-full whitespace-nowrap rounded bg-white px-2 text-xs text-gray-700">Link copied</span>}
+    {message === "Link copied" && <span aria-hidden="true" className="absolute right-0 top-full z-50 whitespace-nowrap rounded bg-gray-900 px-3 py-2 text-xs text-white shadow-lg">Link copied</span>}
   </div>;
 }

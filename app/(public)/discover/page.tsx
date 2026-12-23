@@ -1,3 +1,4 @@
+import SearchPage from "@/components/search/SearchResultsPage";
 import { paidFeaturedWhere } from "@/lib/founder-services";
 import { publicStartupWhere } from "@/lib/startup-visibility";
 import { startupSearchWhere } from "@/lib/startup-search";
@@ -17,7 +18,7 @@ import PublicPageIntro from "@/components/layout/PublicPageIntro";
 export const dynamic = "force-dynamic";
 
 const SORTS = [
-  { value: "votes", label: "Most votes", orderBy: [{ signalCount: "desc" }, { createdAt: "desc" }] },
+  { value: "votes", label: "Most signals", orderBy: [{ signalCount: "desc" }, { createdAt: "desc" }] },
   { value: "newest", label: "Newest", orderBy: [{ createdAt: "desc" }] },
   { value: "updated", label: "Recently updated", orderBy: [{ updatedAt: "desc" }] },
 ] as const satisfies { value: string; label: string; orderBy: Prisma.StartupOrderByWithRelationInput[] }[];
@@ -39,6 +40,7 @@ export default async function DiscoverPage(props: {
   const searchParams = await props.searchParams;
   const categorySlug = searchText(searchParams?.category, 100);
   const query = searchText(searchParams?.q);
+  if (query && !categorySlug && !searchParams?.page && !searchParams?.sort) return SearchPage({ discover: true, searchParams: Promise.resolve({ q: query }) });
   const page = pageNumber(searchParams?.page);
   const sort = SORTS.find(option => option.value === searchParams?.sort) ?? SORTS[0];
   // Links keep the default sort out of the URL.
@@ -137,6 +139,7 @@ export default async function DiscoverPage(props: {
         </div>
       </section>}
 
+      {query && <p className="container mx-auto mb-4 max-w-7xl px-4 text-gray-700">Results for &quot;{query}&quot; <Link href="/discover" className="ml-2 font-semibold text-coral-700 underline">Clear</Link></p>}
       {/* Main Content */}
       <section aria-labelledby={formattedStartups.length > 0 ? "discover-grid-title" : undefined} className="container mx-auto max-w-7xl px-4 pb-12 pt-2">
         {formattedStartups.length > 0 && (

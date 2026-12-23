@@ -101,3 +101,6 @@ result of later releases. Record the actual deployment date and compare complete
 28-day page windows. Track raw counts alongside CTR. The source currently has no
 configured analytics collector, so download and profile outbound-click reporting
 requires a measurement integration before those conversions can be reported.
+
+
+Discover queries and search share a results view. Signed-in navigation includes Dashboard, Pricing and Founder Journal. Voting uses the Signals label, and newsletter prompts use The Anshkosh Signal copy.
