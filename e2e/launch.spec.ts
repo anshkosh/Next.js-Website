@@ -530,7 +530,7 @@ test("admin approves, edits remain unpublished, recovery survives refresh, revis
   ownerPage.on("dialog", dialog => dialog.accept()); await ownerPage.reload(); await reveal(ownerPage);
   await ownerPage.getByRole("button", { name: "Restore unfinished changes" }).click();
   await expect(ownerPage.locator('[name="tagline"]')).toHaveValue("Updated pilot evidence from real customer feedback");
-  await ownerPage.getByRole("button", { name: "Review changes", exact: true }).click(); await expect(ownerPage.getByRole("heading", { name: "Review your changes" })).toBeVisible(); await ownerPage.getByRole("button", { name: "Confirm and save changes", exact: true }).click(); await expect(ownerPage).toHaveURL(/\/dashboard/);
+  await ownerPage.getByRole("button", { name: "Review changes", exact: true }).click(); await expect(ownerPage.getByRole("heading", { name: "Review your changes" })).toBeVisible(); await ownerPage.getByRole("button", { name: "Confirm and save changes", exact: true }).click(); await expect(ownerPage.getByRole("status").filter({ hasText: "Saved. Your changes have been submitted." })).toBeVisible(); await expect(ownerPage).toHaveURL(/\/startup\/[^/]+\/edit/);
   const published = await db.startup.findUniqueOrThrow({ where: { id: startupId } });
   expect(published.status).toBe("LIVE"); expect(published.tagline).toBe(originalTagline);
   const metadata = published.metadata as { pitchDeckUrl: string };
