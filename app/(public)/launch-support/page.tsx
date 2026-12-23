@@ -72,7 +72,7 @@ export default function LaunchSupportPage() {
         <aside className="mt-6 space-y-2 rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
           <h3 className="font-semibold">Before you build</h3>
           <p>Not sure people want your idea yet? Start with one useful conversation. Our free customer interview guide gives you five questions, an invitation script and an evidence note. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a>.</p>
-          <p className="text-xs">Want a full 14-day plan with interview scripts and workbooks? <a href={PAYHIP.founderKit} target="_blank" rel="noopener" className="text-coral-700 underline">See the Founder Kit for India</a> (Rs 299, sold on Payhip).</p>
+          <p className="text-xs">Want a full 14-day plan with interview scripts and workbooks? <a href={PAYHIP.founderKit} target="_blank" rel="noopener" className="text-coral-700 underline">See the Founder Kit for India</a> (Rs 299).</p>
           <p className="text-xs">Sold on Payhip</p>
         </aside>
         <div className="mt-10 space-y-10">{LAUNCH_STAGES.map(({ group, id, title, description }, index) => <section key={group} id={id} aria-label={title} className="scroll-mt-28">

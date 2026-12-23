@@ -11,7 +11,7 @@ const offers = [
 ];
 
 export default function PricingPage() {
-  return <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  return <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
     <h1 className="font-heading text-4xl font-bold">Founder services pricing</h1>
     <p className="mt-4 max-w-2xl text-gray-700">Listing your startup on Anshkosh is free and stays free. If you want to move faster or reach more people, these optional services help.</p>
     <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">{offers.map(offer => <article key={offer.title} className="flex flex-col rounded-2xl border border-gray-200 p-6">
@@ -22,7 +22,7 @@ export default function PricingPage() {
       <p className="mt-2 text-xs text-gray-600">{offer.note}</p>
     </article>)}</div>
     <section className="mt-12 max-w-3xl"><h2 className="font-heading text-2xl font-bold">How paid placement works</h2>
-      <p className="mt-3 text-gray-700">Featured startups are marked &apos;Featured · Paid placement&apos;. Featuring doesn&apos;t change votes, the leaderboard or review decisions, and it isn&apos;t an endorsement. After you buy, email <a className="underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> with your order number and we&apos;ll confirm the details. Refund terms are on each product page.</p>
+      <p className="mt-3 text-gray-700">Featured startups are marked &apos;Featured · Paid placement&apos;. Featuring doesn&apos;t change votes, the leaderboard or review decisions, and it isn&apos;t an endorsement. After you buy, email <a className="underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> and we&apos;ll confirm the details. Refund terms are on each product page.</p>
     </section>
-  </main>;
+  </div>;
 }

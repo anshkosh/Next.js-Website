@@ -231,7 +231,7 @@ export default async function StartupDetailPage(props: {
   ];
 
   return (
-    <main className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20">
       {/* Premium Hero Header */}
       <div className="w-full bg-coral-600 text-white pt-16 pb-12">
         <div className="container mx-auto px-4 max-w-5xl flex flex-col lg:flex-row justify-between gap-8 items-start lg:items-center">
@@ -419,6 +419,6 @@ export default async function StartupDetailPage(props: {
           __html: JSON.stringify(startupOrganizationSchema(startup)).replace(/</g, "\\u003c"),
         }}
       />
-    </main>
+    </div>
   );
 }

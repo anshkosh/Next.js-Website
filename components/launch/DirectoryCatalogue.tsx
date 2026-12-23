@@ -25,7 +25,7 @@ export default function DirectoryCatalogue() {
       </aside>
       <aside className="mb-6 rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-700">
         Rather not submit to each directory yourself? Submitator submits your product to many directories for a one-time fee.{" "}
-        <a href={PARTNER_LINKS.submitator} target="_blank" rel="sponsored noopener" className={launchLinkStyle}>Try Submitator</a> (affiliate link).
+        <a href={PARTNER_LINKS.submitator} target="_blank" rel="sponsored noopener" className={launchLinkStyle}>Try Submitator</a>.
         <p className="mt-2 text-xs text-gray-600">Affiliate link: Anshkosh may earn a commission if you buy, at no extra cost to you.</p>
       </aside>
       <section aria-labelledby="offline-channels" className="mb-6 rounded-xl border border-gray-200 bg-white p-5"><h2 id="offline-channels" className="font-heading text-xl font-bold">Building a local, hardware or offline business?</h2><p className="mt-2 text-sm leading-relaxed text-gray-600">This starter catalogue focuses on software and tech products. Choose relevant local trade groups, customer communities, retailers or pilot partners instead of applying to unsuitable directories. Check each group’s permission and posting rules. You can record these outreach targets in the tracker without a website URL.</p></section>
