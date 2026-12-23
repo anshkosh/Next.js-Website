@@ -5,6 +5,9 @@ export const STARTUP_STAGES = [
   "Pilot running",
   "Launched and serving customers",
   "Growing or expanding",
+ ] as const;
+
+export const LEGACY_STARTUP_STAGES = [
   "Working Software Prototype (Functional Beta)",
   "Physical Prototype / Hardware Sample Built",
   "Production-Ready V1 (Preparing Pilot Run)",

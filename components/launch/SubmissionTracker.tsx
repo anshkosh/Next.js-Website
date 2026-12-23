@@ -1,4 +1,5 @@
 "use client";
+import LocalDateInput from "@/components/ui/LocalDateInput";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -21,7 +22,7 @@ export default function SubmissionTracker() {
     <p className="mb-6 text-sm text-gray-600">Update statuses yourself after submitting through each directory’s official website. Follow-up dates are for your reference; this tool does not send reminders or submissions.</p>
     <div className="grid items-start gap-5 lg:grid-cols-2">{data.rows.map(row => <section key={row.id} aria-labelledby={`tracker-${row.id}`} className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 id={`tracker-${row.id}`} className="break-words font-heading text-2xl font-bold">{row.name}</h2>{externalUrl(row.url) && <a href={externalUrl(row.url)} target="_blank" rel="noopener noreferrer" className={launchLinkStyle}>Open directory ↗</a>}</div>
       <div className="mt-5 grid gap-5 sm:grid-cols-2"><Field label={`${row.name} status`}><select value={row.status} onChange={event => change(row.id, { status: event.target.value as Submission["status"] })} className={inputStyle}>{SUBMISSION_STATUSES.map(value => <option key={value}>{value}</option>)}</select></Field>
-        <Field label={`${row.name} follow-up date`}><input type="date" value={row.followUp} onChange={event => change(row.id, { followUp: event.target.value })} className={inputStyle} /></Field>
+        <Field label={`${row.name} follow-up date`}><LocalDateInput value={row.followUp} onChange={value => change(row.id, { followUp: value })} className={inputStyle} /></Field>
         <div className="sm:col-span-2"><Field label={`${row.name} published listing URL`}><input type="url" maxLength={2048} placeholder="https://…" value={row.listingUrl} onChange={event => change(row.id, { listingUrl: event.target.value })} className={inputStyle} /></Field>{row.listingUrl && !externalUrl(row.listingUrl) && <p className="mt-2 text-xs text-red-700">Use a complete http or https URL.</p>}{externalUrl(row.listingUrl) && <a href={externalUrl(row.listingUrl)} target="_blank" rel="noopener noreferrer" className={`${launchLinkStyle} mt-2 inline-block`}>View listing ↗</a>}</div>
         <div className="sm:col-span-2"><Field label={`${row.name} notes`}><textarea maxLength={2000} rows={3} value={row.notes} onChange={event => change(row.id, { notes: event.target.value })} className={inputStyle} placeholder="Submission details, response or next action" /></Field></div>
       </div><button type="button" aria-label={`Remove ${row.name} from tracker`} onClick={() => update(previous => ({ rows: previous.rows.filter(item => item.id !== row.id) }))} className="mt-4 text-xs text-gray-600 underline underline-offset-4">Remove directory</button>

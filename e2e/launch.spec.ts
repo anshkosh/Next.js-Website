@@ -532,7 +532,7 @@ test("admin approves, edits remain unpublished, recovery survives refresh, revis
   ownerPage.on("dialog", dialog => dialog.accept()); await ownerPage.reload(); await reveal(ownerPage);
   await ownerPage.getByRole("button", { name: "Restore unfinished changes" }).click();
   await expect(ownerPage.locator('[name="tagline"]')).toHaveValue("Updated pilot evidence from real customer feedback");
-  await ownerPage.getByRole("button", { name: "Review changes", exact: true }).click(); await expect(ownerPage.getByRole("heading", { name: "Review your changes" })).toBeVisible(); await ownerPage.getByRole("button", { name: "Confirm and save changes", exact: true }).click(); await expect(ownerPage).toHaveURL(/\/dashboard/);
+  await ownerPage.getByRole("button", { name: "Review changes", exact: true }).click(); await expect(ownerPage.getByRole("heading", { name: "Review your changes" })).toBeVisible(); await ownerPage.getByRole("button", { name: "Confirm and save changes", exact: true }).click(); await expect(ownerPage.getByRole("status").filter({ hasText: "Saved. Your changes have been submitted." })).toBeVisible(); await expect(ownerPage).toHaveURL(/\/startup\/[^/]+\/edit/);
   const published = await db.startup.findUniqueOrThrow({ where: { id: startupId } });
   expect(published.status).toBe("LIVE"); expect(published.tagline).toBe(originalTagline);
   const metadata = published.metadata as { pitchDeckUrl: string };
@@ -1113,7 +1113,7 @@ test("expanded profile, optional emails and verified sign-in changes persist", {
   await enter(page, "/settings");
   await expect(page.getByRole("switch", { name: /Founder mode/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Change password", exact: true })).toHaveAttribute("href", "#change-password");
-  await page.getByLabel("Date of birth", { exact: false }).fill("1996-02-29");
+  await page.getByLabel("Date of birth", { exact: false }).fill("29/02/1996");
   await uploadPhoto(page, "Upload profile photo");
   await page.getByLabel("Bio", { exact: true }).fill("A member interested in useful early-stage products.");
   await page.getByLabel("Location", { exact: true }).fill("Hyderabad");
@@ -1128,7 +1128,7 @@ test("expanded profile, optional emails and verified sign-in changes persist", {
   await page.reload();
   const saved = await db.user.findUniqueOrThrow({ where: { id: member.id } });
   expect(saved).toMatchObject({ bio: "A member interested in useful early-stage products.", location: "Hyderabad", websiteUrl: "https://example.test/member", dateOfBirth: "1996-02-29", notifyStartupReviews: false, notifyVoteMilestones: false });
-  await expect(page.getByLabel("Date of birth", { exact: false })).toHaveValue("1996-02-29");
+  await expect(page.getByLabel("Date of birth", { exact: false })).toHaveValue("29/02/1996");
   expect(saved.image).toMatch(/^\/api\/uploads\/serve\/founders\//);
   await expect(page.getByLabel("Bio", { exact: true })).toHaveValue(saved.bio);
   await expect(page.getByRole("checkbox", { name: /Vote milestones/ })).not.toBeChecked();

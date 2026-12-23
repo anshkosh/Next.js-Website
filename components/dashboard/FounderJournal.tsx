@@ -1,4 +1,5 @@
 "use client";
+import LocalDateInput from "@/components/ui/LocalDateInput";
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -6,7 +7,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Globe, LockKeyhole } from "lucide-react";
 import { saveFounderEntry, deleteFounderEntry } from "@/app/actions/founder-journal.actions";
-import { JOURNAL_PROMPTS, founderEntrySchema, founderEntryError } from "@/lib/founder-journal";
+import { JOURNAL_PROMPTS, founderEntrySchema } from "@/lib/founder-journal";
 import { journalDeltaSchema, journalPlainText, plainTextDelta } from "@/lib/journal-rich-text";
 import JournalRichContent from "@/components/journal/JournalRichContent";
 import { founderEntryPath } from "@/lib/founder-journal-seo";
@@ -33,6 +34,7 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
   const [dirty, setDirty] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
   const [preview, setPreview] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
 
   function change(update: Partial<Draft>) {
     setDraft(previous => ({ ...previous, ...update }));
-    setDirty(true); setError(""); setStatus(""); setPreview(false);
+    setDirty(true); setError(""); setFieldErrors({}); setStatus(""); setPreview(false);
   }
   function reset() {
     setDraft({ ...empty }); setEditing(null); setDirty(false); setPreview(false); setError("");
@@ -64,13 +66,18 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
   function save() {
     if (uploading) return;
     const parsed = founderEntrySchema.safeParse({ ...draft, startupId: draft.startupId || null });
-    if (!parsed.success) { setError(founderEntryError(parsed.error)); return; }
+    if (!parsed.success) {
+      setFieldErrors(Object.fromEntries(parsed.error.issues.map(issue => [String(issue.path[0]), issue.message])));
+      const first = String(parsed.error.issues[0]?.path[0]);
+      document.getElementById("entry-" + first)?.scrollIntoView({ block: "center" });
+      return;
+    }
     startTransition(async () => {
       try {
         const result = await saveFounderEntry(editing, parsed.data);
         if (result.error) { setError(result.error); return; }
         const wasPublic = draft.visibility === "PUBLIC";
-        reset(); setStatus(wasPublic ? "Submitted for review. Your approved version, if any, stays live until the replacement is approved and published." : "Private entry saved. Only you can view it. Any pending review or schedule has been cancelled.");
+        reset(); setStatus(wasPublic ? "Submitted for review. Your approved version, if any, stays live until the replacement is approved and published." : `Private entry saved. Only you can view it.${"cancelledReview" in result && result.cancelledReview ? " Any pending review or schedule has been cancelled." : ""}`);
         router.refresh();
       } catch { setError("Could not save your entry. Your text is still here; please try again."); }
     });
@@ -119,10 +126,10 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
               change({ body: journalPlainText(contentJson), contentJson });
             }}>Add prompts to my entry</button>
           </aside>}
-          <label className="block text-sm font-semibold">Title
-            <input id="entry-title" required maxLength={180} value={draft.title} onChange={event => change({ title: event.target.value })} className={field} placeholder="What is on your mind?" />
+          <label className="block text-sm font-semibold">Title *
+            <input id="entry-title" required maxLength={180} value={draft.title} onChange={event => change({ title: event.target.value })} className={field} placeholder="What is on your mind?" aria-invalid={!!fieldErrors.title} />{fieldErrors.title && <span role="alert" className="text-red-700">{fieldErrors.title}</span>}
           </label>
-          <div><p className="mb-3 text-sm font-semibold">Your entry</p>
+          <div id="entry-body"><p className="mb-3 text-sm font-semibold">Your entry *</p>{fieldErrors.body && <p role="alert" className="text-red-700">{fieldErrors.body}</p>}
             <QuillEditor value={draft.contentJson ?? plainTextDelta(draft.body)} ariaLabel="Your entry" readOnly={pending || uploading} imageUploadUrl="/api/uploads/founder-journal" onUploadStateChange={setUploading} placeholder="Ideas, decisions, progress, or a lesson worth keeping…" onChange={(delta, _html, text) => {
               const parsed = journalDeltaSchema.safeParse(delta);
               change({ body: parsed.success ? journalPlainText(parsed.data) : text.trim(), contentJson: delta });
@@ -151,7 +158,7 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
             </select>
           </label>
           {draft.visibility === "PUBLIC" && <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-blue-900"><p>{canPublish ? `Public entries for ${selected.name} require review. After approval, the entry and milestone can appear on your startup page, its shareable page, and in search results. An existing approved version stays live while edits are reviewed. Making an entry private withdraws it immediately; old copies or search results may remain for a while.` : "You need a live startup to share publicly. You can write and save private entries before your startup goes live."}</p>
-            <label className="block font-semibold">Preferred publication time (IST, optional)<input type="datetime-local" value={draft.scheduledFor ?? ""} onChange={event => change({ scheduledFor: event.target.value })} className={field} /></label>
+            <label className="block font-semibold">Preferred publication time (IST, optional)<LocalDateInput withTime value={draft.scheduledFor ?? ""} onChange={value => change({ scheduledFor: value })} className={field} /></label>
             <p className="text-xs">Leave blank to publish after approval. Times use India Standard Time (UTC+05:30). If your requested time passes before approval, a reviewer will return the entry so you can choose a new time. Publication is checked every minute and may be delayed by outages.</p>
           </div>}
           <div className="flex flex-wrap gap-3">

@@ -138,3 +138,6 @@ on request and require confirmation for deletion.
 The phone cookie notice is in document flow below content, so it cannot cover
 forms. See the [complete QA disposition](../engineering/Jerry-QA-2026-10-22.md)
 for both source reports, confirmed fixes and intentional product behavior.
+
+
+Founder forms show field-level validation and retain edits after saving. Website inputs normalize missing schemes and Google redirect links. Date entry uses DD/MM/YYYY. Private journal revisions can cancel a pending review while preserving the published version.

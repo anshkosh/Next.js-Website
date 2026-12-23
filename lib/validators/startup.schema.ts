@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { startupIdSchema } from "./id.schema";
 import { pitchDeckUrlSchema } from "./pitch-deck.schema";
-import { STARTUP_STAGES } from "../startup-stages";
+import { STARTUP_STAGES, LEGACY_STARTUP_STAGES } from "../startup-stages";
 
 export const createStartupSchema = z.object({
   name: z.string().min(2).max(100),
@@ -37,7 +37,7 @@ export const createStartupSchema = z.object({
     .optional()
     .or(z.literal("")),
   prototypeStatus: z
-    .enum(STARTUP_STAGES)
+    .enum([...STARTUP_STAGES, ...LEGACY_STARTUP_STAGES])
     .optional()
     .or(z.literal("")),
   tractionEvidence: z
