@@ -684,7 +684,9 @@ test("homepage opens directly and navigation remains usable without entry overla
   await expect(page.getByRole("complementary", { name: "Site status" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Search the site", exact: true })).toHaveCount(0);
   await reveal(page);
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Discover", exact: true }).click();
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  await navigation.getByRole("button", { name: "Discover", exact: true }).click();
+  await navigation.getByRole("link", { name: "All startups", exact: true }).click();
   await expect(page).toHaveURL(/\/discover$/);
   await expect(page.getByRole("dialog", { name: "Explore the Anshkosh pilot." })).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Site status" })).toHaveCount(0);
