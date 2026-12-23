@@ -38,7 +38,7 @@ export async function saveFounderEntry(id: string | null, input: unknown) {
     const result = await db.$transaction(async (tx) => {
       if (id) await lockFounderEntry(tx, id);
       const existing = id ? await tx.founderJournalEntry.findFirst({
-        where: { id, authorId: session.user.id }, include: { startup: { select: { slug: true } } },
+        where: { id, authorId: session.user.id }, include: { startup: { select: { slug: true } }, revision: true },
       }) : null;
       if (id && !existing) return { error: "Entry not found." };
       const entry = parsed.data;
@@ -77,11 +77,11 @@ export async function saveFounderEntry(id: string | null, input: unknown) {
       } else {
         await tx.founderJournalEntry.create({ data: { ...data, authorId: session.user.id } });
       }
-      return { success: true, slugs: [existing?.startup?.slug, startup?.slug] };
+      return { success: true, cancelledReview: entry.visibility === "PRIVATE" && Boolean(existing?.revision), slugs: [existing?.startup?.slug, startup?.slug] };
     });
     if (result.error) return { error: result.error };
     invalidate(result.slugs ?? []);
-    return { success: true };
+    return { success: true, ...(result.cancelledReview ? { cancelledReview: true } : {}) };
   } catch (error) {
     if (error instanceof Error && /Choose a .*publication|Choose a valid date|Choose a future/.test(error.message)) return { error: error.message };
     // Journal text may be sensitive: never put input or query payloads in logs.

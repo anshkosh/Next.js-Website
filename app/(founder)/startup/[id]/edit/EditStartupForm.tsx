@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { normalizeWebsite } from "@/lib/website-input";
 import { X, Plus, AlertCircle, Zap } from "lucide-react";
 import StartupWallControls from "@/components/startup/StartupWallControls";
 import EditableImageUpload from "@/components/startup/EditableImageUpload";
 import GalleryImageEditor from "@/components/startup/GalleryImageEditor";
 import PitchDeckUpload from "@/components/startup/PitchDeckUpload";
+import ReviewTeam from "@/components/startup/ReviewTeam";
 import FounderManager from "@/components/startup/FounderManager";
 import IconSelect from "@/components/startup/IconSelect";
 import { updateStartup } from "@/app/actions/startup.actions";
 import { updateStartupSchema } from "@/lib/validators/startup.schema";
 import Link from "next/link";
-import { STARTUP_STAGES } from "@/lib/startup-stages";
+import { STARTUP_STAGES, LEGACY_STARTUP_STAGES } from "@/lib/startup-stages";
 import { useDraftRecovery } from "@/components/startup/useDraftRecovery";
 import DraftRecoveryNotice from "@/components/startup/DraftRecoveryNotice";
 import type { Startup } from "@prisma/client";
@@ -26,7 +27,7 @@ const availableIcons = [
 ];
 
 export default function EditStartupForm({ initialData, userId, categories }: { categories: { id: string; name: string; iconName: string | null }[]; initialData: Partial<Startup> & Pick<Startup, "id" | "status"> & { revisionStatus?: string; revisionNotes?: string | null }; userId: string }) {
-  const router = useRouter();
+  const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [mediaBusy, setMediaBusy] = useState<Record<string, boolean>>({});
@@ -66,7 +67,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
   }, [errors, scrollToFirstError]);
 
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: currentYear - 1970 + 1 }, (_, i) => currentYear - i);
+  const years = Array.from({ length: 75 }, (_, i) => currentYear - i);
 
   const metadata = startupMetadataFields(initialData.metadata);
 
@@ -122,12 +123,18 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
 
     const dataToValidate = {
       ...formData,
+      websiteUrl: normalizeWebsite(formData.websiteUrl),
       foundedYear: formData.foundedYear
         ? parseInt(formData.foundedYear, 10)
         : undefined,
     };
 
     const manualErrors: Record<string, string[]> = {};
+    for (const key of ["name", "tagline", "description", "websiteUrl", "categoryId", "logoUrl", "problemStatement", "solutionStatement", "targetAudience", "prototypeStatus"] as const) {
+      if (!formData[key]?.trim()) manualErrors[key] = [`${startupFieldLabel(key)} is required.`];
+    }
+    if (formData.problemStatement && formData.problemStatement.length < 100) manualErrors.problemStatement = ["Enter at least 100 characters."];
+    if (formData.solutionStatement && formData.solutionStatement.length < 100) manualErrors.solutionStatement = ["Enter at least 100 characters."];
     if (!formData.city) {
       manualErrors.city = ["City is required"];
     }
@@ -138,6 +145,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
     if (Object.keys(manualErrors).length > 0) {
       setReviewing(false);
       setErrors(manualErrors);
+      setTimeout(scrollToFirstError, 50);
       setIsSaving(false);
       const firstKey = Object.keys(manualErrors)[0];
       setTimeout(() => {
@@ -167,6 +175,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
       const fieldErrors = startupFieldErrors(result.error.issues);
       setReviewing(false);
       setErrors(fieldErrors);
+      setTimeout(scrollToFirstError, 50);
       setIsSaving(false);
       return;
     }
@@ -185,7 +194,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
       } else if (key === "pitchDeckUrl" || key === "logoUrl") {
         data.append(key, value as string);
       } else if (value) {
-        data.append(key, value as string);
+        data.append(key, key === "websiteUrl" ? normalizeWebsite(value as string) : value as string);
       }
     });
 
@@ -207,21 +216,19 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
       }
     } else {
       draft.markSaved();
-      router.push("/dashboard");
+      setSaved(true); setReviewing(false); window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
     }
   };
 
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6"
     >
+      {saved && <p role="status" className="rounded-lg bg-green-50 p-3 text-green-800">Saved. Your changes have been submitted.</p>}
       <DraftRecoveryNotice draft={draft} />
-      <StartupWallControls startupId={initialData.id} optedIn={formData.wallOptIn} imageUrl={formData.wallImageUrl} logoUrl={formData.logoUrl} galleryImages={formData.galleryImages}
-        onChange={(wallOptIn, wallImageUrl) => setFormData(previous => ({ ...previous, wallOptIn, wallImageUrl }))}
-        onBusyChange={busy => setUploadBusy("wall", busy)} />
-      {errors.wallImageUrl && <p role="alert" className="text-red-500 text-sm">{errors.wallImageUrl[0]}</p>}
-      {reviewing && <section aria-labelledby="review-heading" className="space-y-5"><h2 id="review-heading" className="font-heading text-2xl font-bold">Review your changes</h2><p className="text-sm text-gray-600">Check your proposed profile before saving. Your current public profile stays live while changes are reviewed.</p><dl className="space-y-4">{[["Name", formData.name], ["Category", categories.find(item => item.id === formData.categoryId)?.name || formData.categoryId], ["Founder", formData.founderName], ["Tagline", formData.tagline], ["Description", formData.description], ["Website", formData.websiteUrl], ["Problem", formData.problemStatement], ["Solution", formData.solutionStatement], ["Audience", formData.targetAudience], ["Stage", formData.prototypeStatus], ["Evidence", formData.tractionEvidence], ["City", formData.city], ["Founded", formData.foundedYear], ["Logo", formData.logoUrl], ["Startup Wall", formData.wallOptIn ? "Opt in (moderator approval required)" : "Opted out"], ["Wall creative", formData.wallImageUrl || "Use startup logo"], ["Video", formData.videoUrl], ["Pitch deck", formData.pitchDeckUrl], ["Pitch deck visibility", formData.pitchDeckVisibility], ["X / Twitter", formData.twitterUrl], ["LinkedIn", formData.linkedinUrl], ["Features", formData.features.map(item => `${item.title}: ${item.description}`).join("; ")], ["Gallery", `${formData.galleryImages.length} images`]].map(([label, value]) => <div key={label}><dt className="text-sm font-semibold">{label}</dt><dd className="whitespace-pre-wrap break-words text-sm text-gray-700">{value || "Not provided"}</dd></div>)}</dl><button type="button" onClick={() => setReviewing(false)} className="min-h-11 font-semibold text-coral-700 underline">Back to editing</button></section>}
+      {reviewing && <section aria-labelledby="review-heading" className="space-y-5"><h2 id="review-heading" className="font-heading text-2xl font-bold">Review your changes</h2><p className="text-sm text-gray-600">Check your proposed profile before saving. {initialData.status === "LIVE" ? "Your current public profile stays live while changes are reviewed." : "Your unpublished profile will be reviewed before publication."}</p><ReviewTeam startupId={initialData.id} /><dl className="space-y-4">{[["Name", formData.name], ["Category", categories.find(item => item.id === formData.categoryId)?.name || formData.categoryId], ["Founder", formData.founderName], ["Tagline", formData.tagline], ["Description", formData.description], ["Website", formData.websiteUrl], ["Problem", formData.problemStatement], ["Solution", formData.solutionStatement], ["Audience", formData.targetAudience], ["Stage", formData.prototypeStatus], ["Evidence", formData.tractionEvidence], ["City", formData.city], ["Founded", formData.foundedYear], ["Logo", formData.logoUrl], ["Startup Wall", formData.wallOptIn ? "Opt in (moderator approval required)" : "Opted out"], ["Wall creative", formData.wallImageUrl || "Use startup logo"], ["Video", formData.videoUrl], ["Pitch deck", formData.pitchDeckUrl], ["Pitch deck visibility", formData.pitchDeckVisibility], ["X / Twitter", formData.twitterUrl], ["LinkedIn", formData.linkedinUrl], ["Features", formData.features.map(item => `${item.title}: ${item.description}`).join("; ")], ["Gallery", `${formData.galleryImages.length} images`]].map(([label, value]) => <div key={label}><dt className="text-sm font-semibold">{label}</dt><dd className="whitespace-pre-wrap break-words text-sm text-gray-700">{value || "Not provided"}</dd></div>)}</dl><button type="button" onClick={() => setReviewing(false)} className="min-h-11 font-semibold text-coral-700 underline">Back to editing</button></section>}
       <div hidden={reviewing}>
       {initialData.revisionStatus && <p role="status" className="rounded-lg bg-gray-50 p-3 text-sm">{initialData.revisionStatus === "REJECTED" ? `Changes need attention: ${initialData.revisionNotes || "Please revise and resubmit."}` : "Your proposed changes are awaiting review. The published profile remains live."}</p>}
       {initialData.status === "LIVE" && (
@@ -327,7 +334,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Startup Logo
+          Startup Logo <span className="text-red-700">* (required)</span>
         </label>
 
         <EditableImageUpload kind="logo" label="Startup logo" value={formData.logoUrl} onChange={url => setFormData(previous => ({ ...previous, logoUrl: url }))} onBusyChange={busy => setUploadBusy("logo", busy)} />
@@ -413,12 +420,12 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
               The Problem <span className="text-red-500">*</span>
             </label>
             <span className={`text-xs ${
-              formData.problemStatement.length > 0 && formData.problemStatement.length < 100
+              true
                 ? "text-red-500 font-medium"
                 : "text-gray-500"
             }`}>
               {formData.problemStatement.length}/800
-              {formData.problemStatement.length > 0 && formData.problemStatement.length < 100 && " (min 100)"}
+              {" (min 100)"}
             </span>
           </div>
           <textarea
@@ -444,12 +451,12 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
               Solution & Value Proposition <span className="text-red-500">*</span>
             </label>
             <span className={`text-xs ${
-              formData.solutionStatement.length > 0 && formData.solutionStatement.length < 100
+              true
                 ? "text-red-500 font-medium"
                 : "text-gray-500"
             }`}>
               {formData.solutionStatement.length}/1000
-              {formData.solutionStatement.length > 0 && formData.solutionStatement.length < 100 && " (min 100)"}
+              {" (min 100)"}
             </span>
           </div>
           <textarea
@@ -506,7 +513,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
             }`}
           >
             <option value="">Select your current build stage</option>
-            {STARTUP_STAGES.map(stage => <option key={stage} value={stage}>{stage}</option>)}
+            {[...STARTUP_STAGES, ...LEGACY_STARTUP_STAGES.filter(stage => stage === formData.prototypeStatus)].map(stage => <option key={stage} value={stage}>{stage}</option>)}
           </select>
           {errors.prototypeStatus && (
             <p className="text-red-500 text-xs mt-1">{errors.prototypeStatus[0]}</p>
@@ -565,7 +572,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
       </div>
 
       <GalleryImageEditor images={formData.galleryImages} onChange={images => setFormData(previous => ({ ...previous, galleryImages: images }))} onBusyChange={busy => setUploadBusy("gallery", busy)} />
-      <PitchDeckUpload value={formData.pitchDeckUrl} visibility={formData.pitchDeckVisibility} onVisibilityChange={visibility => setFormData(previous => ({ ...previous, pitchDeckVisibility: visibility }))} onChange={url => setFormData(previous => ({ ...previous, pitchDeckUrl: url }))} onBusyChange={busy => setUploadBusy("deck", busy)} />
+      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3"><PitchDeckUpload value={formData.pitchDeckUrl} visibility={formData.pitchDeckVisibility} onVisibilityChange={visibility => setFormData(previous => ({ ...previous, pitchDeckVisibility: visibility }))} onChange={url => setFormData(previous => ({ ...previous, pitchDeckUrl: url }))} onBusyChange={busy => setUploadBusy("deck", busy)} /></div>
       {/* Key Features Builder */}
       <div className="pt-6 border-t border-gray-100">
         <div className="flex items-center justify-between mb-4">
@@ -685,6 +692,11 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
       )}
 
       </div>
+      {initialData.status === "LIVE" && initialData.wallAdminPlacement === true && <div hidden={reviewing}>      <StartupWallControls startupId={initialData.id} optedIn={formData.wallOptIn} imageUrl={formData.wallImageUrl} logoUrl={formData.logoUrl} galleryImages={formData.galleryImages}
+        onChange={(wallOptIn, wallImageUrl) => setFormData(previous => ({ ...previous, wallOptIn, wallImageUrl }))}
+        onBusyChange={busy => setUploadBusy("wall", busy)} />
+      {errors.wallImageUrl && <p role="alert" className="text-red-500 text-sm">{errors.wallImageUrl[0]}</p>}
+</div>}
       {Object.keys(errors).length > 0 && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium flex items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-2.5">
@@ -693,7 +705,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
               {errors.form ? (
                 <strong>{errors.form.join(", ")}</strong>
               ) : (
-                <>Validation failed for {Object.keys(errors).length} field(s):{" "}
+                <>Please check these fields:{" "}
                 <strong>{Object.keys(errors).map(startupFieldLabel).join(", ")}</strong>. Please scroll up and fix them.</>
               )}
             </span>

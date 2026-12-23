@@ -1,4 +1,5 @@
 "use client";
+import LocalDateInput from "@/components/ui/LocalDateInput";
 
 import { useState, useCallback, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -330,7 +331,7 @@ export default function JournalForm({ categories, post }: JournalFormProps) {
               )}
             </div>
             {post?.status !== "PUBLISHED" && <div className="mt-4 space-y-3">
-              <label className="block text-sm font-medium">Publication date and time (IST)<input type="datetime-local" value={scheduledFor} onChange={event => setScheduledFor(event.target.value)} className="mt-2 block w-full rounded-lg border border-gray-300 p-2 text-sm" /></label>
+              <label className="block text-sm font-medium">Publication date and time (IST)<LocalDateInput withTime value={scheduledFor} onChange={setScheduledFor} className="mt-2 block w-full rounded-lg border border-gray-300 p-2 text-sm" /></label>
               <p className="text-xs leading-relaxed text-gray-500">India Standard Time (UTC+05:30). Scheduled posts stay hidden until publication. The publisher checks every minute; outages may delay publication.</p>
               <button type="button" onClick={handleSchedule} disabled={isPending || coverUploading || inlineUploading} className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{post?.status === "SCHEDULED" ? "Reschedule publication" : "Schedule publication"}</button>
             </div>}

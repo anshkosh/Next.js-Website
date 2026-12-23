@@ -26,6 +26,7 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
   const [isLoading, setIsLoading] = useState(Boolean(startupId));
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Form state for current edit/add
   const [formData, setFormData] = useState({
@@ -71,17 +72,23 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
   const handleSave = async () => {
     if (isUploading || isSaving) return;
     if (!formData.name.trim()) {
-      alert("Name is required");
+      setFieldErrors({ name: "Name is required." });
       return;
     }
 
+    const errors: Record<string, string> = {};
+    for (const key of ["linkedinUrl", "twitterUrl"] as const) {
+      if (formData[key]) { try { const url = new URL(formData[key]); if (!["https:", "http:"].includes(url.protocol) || (key === "linkedinUrl" && !/(^|\.)linkedin\.com$/i.test(url.hostname))) throw new Error(); } catch { errors[key] = key === "linkedinUrl" ? "Enter a valid LinkedIn URL." : "Enter a complete URL."; } }
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
     setIsSaving(true);
     if (isEditing === "new") {
       const res = await createFounder({
         startupId,
         ...formData,
       });
-      if (res.error) alert(res.error);
+      if (res.error) setFieldErrors({ form: res.error });
       else {
         draft.markSaved();
         setFounders([...founders, res.data as Founder]);
@@ -89,7 +96,7 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
       }
     } else if (isEditing) {
       const res = await updateFounder(isEditing, formData);
-      if (res.error) alert(res.error);
+      if (res.error) setFieldErrors({ form: res.error });
       else {
         draft.markSaved();
         setFounders(founders.map((f) => (f.id === isEditing ? (res.data as Founder) : f)));
@@ -104,7 +111,7 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
     
     setIsSaving(true);
     const res = await deleteFounder(id);
-    if (res.error) alert(res.error);
+    if (res.error) setFieldErrors({ form: res.error });
     else {
       setFounders(founders.filter((f) => f.id !== id));
     }
@@ -153,6 +160,7 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
       {/* Add / Edit Form */}
       {isEditing ? (
         <div className="border border-gray-200 p-6 rounded-xl bg-gray-50/50 space-y-4">
+          {fieldErrors.form && <p role="alert">{fieldErrors.form}</p>}
           <h3 className="font-semibold text-gray-900 mb-4">{isEditing === "new" ? "Add Founder" : "Edit Founder"}</h3>
           
           <div>
@@ -167,7 +175,8 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn URL</label>
-              <input type="url" value={formData.linkedinUrl} onChange={(e) => setFormData({...formData, linkedinUrl: e.target.value})} className="w-full border rounded-md p-2 bg-white" placeholder="https://linkedin.com/in/..." />
+              <input aria-invalid={!!fieldErrors.linkedinUrl} type="url" value={formData.linkedinUrl} onChange={(e) => setFormData({...formData, linkedinUrl: e.target.value})} className="w-full border rounded-md p-2 bg-white" placeholder="https://linkedin.com/in/..." />
+              {fieldErrors.linkedinUrl && <p role="alert" className="text-red-700">{fieldErrors.linkedinUrl}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Twitter URL</label>
