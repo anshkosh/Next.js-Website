@@ -16,7 +16,7 @@ import { generateUniqueSlug } from "@/lib/utils/slug";
 import { revalidateSavedPath as revalidatePath } from "@/lib/cache-after-save";
 import { getSettingValue } from "@/app/actions/settings.actions";
 import { createWithinStartupQuota, StartupQuotaError } from "@/lib/startup-quota";
-import { storeNotification, deliverNotification } from "@/lib/notification-outbox";
+import { storeNotification, deliverNotification, storeSubmissionNotifications, deliverSubmissionNotifications } from "@/lib/notification-outbox";
 
 export async function createStartup(formData: FormData) {
   try {
@@ -235,7 +235,7 @@ export async function updateStartup(formData: FormData) {
 
     const isSubmitting = existingStartup.status === "REJECTED";
 
-    const { updatedStartup, event } = await db.$transaction(async tx => {
+    const { updatedStartup, events } = await db.$transaction(async tx => {
       const updatedStartup = await tx.startup.update({
       where: { id, founderId: session.user.id, status: existingStartup.status },
       data: {
@@ -245,14 +245,15 @@ export async function updateStartup(formData: FormData) {
       },
       include: { founder: true, category: true },
       });
-      const event = isSubmitting ? await storeNotification(tx, "notification", "new_submission", {
+      const events = isSubmitting ? await storeSubmissionNotifications(tx, {
         startupName: updatedStartup.name,
         founderName: updatedStartup.founder.name,
+        founderEmail: updatedStartup.founder.email,
         category: updatedStartup.category.name,
-      }) : null;
-      return { updatedStartup, event };
+      }) : [];
+      return { updatedStartup, events };
     });
-    const notificationDelivered = event ? await deliverNotification(event.id) : true;
+    const notificationDelivered = isSubmitting ? await deliverSubmissionNotifications(events) : true;
 
     if (isSubmitting) revalidatePath("/dashboard");
     return { data: updatedStartup, notificationPending: !notificationDelivered };
@@ -390,7 +391,7 @@ export async function submitForReview(id: string) {
       };
     }
 
-    const { updatedStartup, event } = await db.$transaction(async tx => {
+    const { updatedStartup, events } = await db.$transaction(async tx => {
       const updatedStartup = await tx.startup.update({
       where: { id, founderId: session.user.id, status: existingStartup.status },
       data: {
@@ -399,14 +400,15 @@ export async function submitForReview(id: string) {
       },
       include: { founder: true, category: true },
       });
-      const event = await storeNotification(tx, "notification", "new_submission", {
+      const events = await storeSubmissionNotifications(tx, {
       startupName: updatedStartup.name,
       founderName: updatedStartup.founder.name,
+      founderEmail: updatedStartup.founder.email,
       category: updatedStartup.category.name,
       });
-      return { updatedStartup, event };
+      return { updatedStartup, events };
     });
-    const notificationDelivered = await deliverNotification(event.id);
+    const notificationDelivered = await deliverSubmissionNotifications(events);
 
     revalidatePath("/dashboard");
     return { data: updatedStartup, notificationPending: !notificationDelivered };

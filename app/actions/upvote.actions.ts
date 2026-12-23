@@ -31,7 +31,7 @@ export async function toggleVote(startupId: string, direction: -1 | 1) {
     try {
       if (result.addedUpvote && result.startup.founder?.email) {
         const setting = await db.appSetting.findUnique({ where: { key: "upvote_milestones" } });
-        let milestones: number[] = [10, 50, 100, 500];
+        let milestones: number[] = [1, 10, 50, 100, 500];
         if (setting?.value) {
           try {
             const parsed: unknown = JSON.parse(setting.value);

@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
   }, {} as Record<string, string>);
 
   const settings = {
-    upvote_milestones: settingsMap["upvote_milestones"] || "[10, 50, 100, 500]",
+    upvote_milestones: settingsMap["upvote_milestones"] || "[1, 10, 50, 100, 500]",
     maintenance_mode: settingsMap["maintenance_mode"] || "false",
     max_startups_per_user: settingsMap["max_startups_per_user"] || "1",
     contact_notification_emails:
