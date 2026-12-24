@@ -101,7 +101,8 @@ export async function rejectStartup(formData: FormData) {
   }
 }
 
-export async function suspendStartup(id: string) {
+export async function suspendStartup(id: string, reason?: string) {
+  if (reason !== undefined && (typeof reason !== "string" || reason.trim().length < 5 || reason.length > 500)) return { error: "Enter a valid reason." };
   const session = await getStaffSession({ adminOnly: true });
 
   if (!session) {
@@ -113,6 +114,7 @@ export async function suspendStartup(id: string) {
       where: { id },
       data: {
         status: "SUSPENDED",
+        ...(reason ? { adminNotes: reason.trim() } : {}),
       },
     });
 

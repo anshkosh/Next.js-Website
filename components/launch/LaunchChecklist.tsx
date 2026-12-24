@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./ToolLink";
 import { LAUNCH_CHECKLIST, readChecklist } from "@/lib/launch-resources";
-import { launchProgress, taskToolHref } from "@/lib/launch-journey";
+import { checklistTool, launchProgress, taskToolHref } from "@/lib/launch-journey";
 import { launchLinkStyle } from "./LaunchToolLayout";
 import { DraftNotice, ClearDraft } from "./ToolFields";
 import { useBrowserDraft } from "./useBrowserDraft";
@@ -34,7 +34,7 @@ export default function LaunchChecklist() {
           <section key={group} aria-labelledby={`group-${group.replaceAll(" ", "-")}`} className="rounded-2xl border border-gray-200 bg-white p-6">
             <h2 id={`group-${group.replaceAll(" ", "-")}`} className="mb-5 font-heading text-2xl font-bold">{group}</h2>
             <ul className="space-y-5">{LAUNCH_CHECKLIST.filter(item => item.group === group).map(item => (
-              <li key={item.id}><label className="flex cursor-pointer items-start gap-3"><input type="checkbox" disabled={!ready} checked={checked.includes(item.id)} onChange={event => change(item.id, event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-coral-600" /><span><span className="block text-sm font-semibold">{item.title}</span><span className="mt-1 block text-sm leading-relaxed text-gray-600">{item.detail}</span></span></label></li>
+              <li key={item.id}><label className="flex cursor-pointer items-start gap-3"><input type="checkbox" disabled={!ready} checked={checked.includes(item.id)} onChange={event => change(item.id, event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-coral-600" /><span><span className="block text-sm font-semibold">{item.title}</span><span className="mt-1 block text-sm leading-relaxed text-gray-600">{item.detail}</span></span></label>{checklistTool(item.id) && item.id !== "privacy" && <Link href={taskToolHref(checklistTool(item.id)!.path)} className={`${launchLinkStyle} mt-2 inline-block`}>{checklistTool(item.id)!.title} →</Link>}{item.id === "privacy" && <Link href="/privacy" className={`${launchLinkStyle} mt-2 inline-block`}>Read Anshkosh privacy information →</Link>}</li>
             ))}</ul>
           </section>
         ))}

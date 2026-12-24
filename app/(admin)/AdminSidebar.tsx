@@ -21,6 +21,7 @@ import { useState } from "react";
 export default function AdminSidebar({ role, pendingReviewCount, pendingCommentCount, contentReviewCount }: { role: string, pendingReviewCount: number, pendingCommentCount: number, contentReviewCount: number }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, roles: ["admin", "reviewer"] },
@@ -34,12 +35,16 @@ export default function AdminSidebar({ role, pendingReviewCount, pendingCommentC
     { name: "Journal", href: "/admin/journal", icon: BookOpen, roles: ["admin"] },
     { name: "Founder Journal review", href: "/admin/founder-journal", icon: BookOpen, roles: ["admin", "reviewer"] },
     { name: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
+    { name: "Users", href: "/admin/users", icon: Users, roles: ["admin"] },
+    { name: "Removed content", href: "/admin/removals", icon: ShieldAlert, roles: ["admin"] },
     { name: "Admins", href: "/admin/admins", icon: Users, roles: ["admin"] },
     { name: "Security", href: "/admin/security", icon: KeyRound, roles: ["admin", "reviewer"] },
   ];
 
   return (
-    <div className={`bg-gray-900 text-white transition-[width] duration-300 flex flex-col ${collapsed ? "w-16" : "w-64"} hidden md:flex`}>
+    <><button className="fixed bottom-4 left-4 z-40 rounded bg-gray-900 p-3 text-white md:hidden" aria-label="Toggle admin menu" onClick={() => setMobileOpen(v => !v)}><Menu size={20} /></button>
+    {mobileOpen && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setMobileOpen(false)} />}
+    <div className={`bg-gray-900 text-white transition-[width] duration-300 flex flex-col ${collapsed ? "md:w-16" : "md:w-64"} ${mobileOpen ? "fixed inset-y-0 left-0 z-40 w-64" : "hidden"} md:static md:flex`}>
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
         {!collapsed && <span className="font-bold text-lg">Admin Panel</span>}
         <button onClick={() => setCollapsed(!collapsed)} className="p-1 hover:bg-gray-800 rounded">
@@ -55,6 +60,7 @@ export default function AdminSidebar({ role, pendingReviewCount, pendingCommentC
               <li key={item.name}>
                 <Link
                   href={item.href}
+                  onClick={() => setMobileOpen(false)}
                   className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
                     isActive ? "bg-coral-600 text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
@@ -75,6 +81,6 @@ export default function AdminSidebar({ role, pendingReviewCount, pendingCommentC
           })}
         </ul>
       </nav>
-    </div>
+    </div></>
   );
 }

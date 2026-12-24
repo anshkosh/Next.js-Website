@@ -33,7 +33,7 @@ async function writeUpdate() {
 it("announces an update awaiting moderation and keeps it in the owner's list", async () => {
   m.create.mockResolvedValue({ data: { id: "saved", title: "A progress update", body: "Our pilot reached another milestone.", createdAt: new Date() } });
   await writeUpdate(); await act(async () => button("Submit update").click());
-  expect(container.querySelector('[role="status"]')?.textContent).toBe("Update saved for moderation. It will appear publicly after approval.");
+  expect(container.querySelector('[role="status"]')?.textContent).toBe("Update submitted for review. Safe text may publish automatically after its safety check.");
   expect(container.querySelector("h4")?.textContent).toBe("A progress update");
 });
 it("recovers from a lost update response with the draft intact", async () => {

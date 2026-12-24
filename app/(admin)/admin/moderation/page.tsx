@@ -67,3 +67,5 @@ export default async function ModerationPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Moderation | Anshkosh Admin' };

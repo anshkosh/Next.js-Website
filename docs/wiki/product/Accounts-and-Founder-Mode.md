@@ -1,5 +1,22 @@
 # Accounts, founder mode and draft recovery
 
+## Invitations
+
+Verified members can copy a personal invite link from the dashboard or
+`/dashboard/referrals`. The link sets a first-party attribution cookie for up to
+30 days. A new account is attributed once, and only verified, active accounts
+appear in the count. There are no referral rewards.
+
+
+## Connected launch workspace
+
+Open a startup's launch kit from the dashboard to work across its private
+validation, pitch, MVP, runway, card, checklist and directory tools. Each tool
+saves independently to the owning account. Changes do not publish or edit the
+startup profile. The public free tools retain browser-local drafts. Directory
+links lead to external services and require the founder's own submission.
+
+
 All members, backers, founders, reviewers and administrators can open `/settings`
 to update their display name, profile photo, bio (500 characters), location,
 website, startup-review emails and vote-milestone emails. Photos use the existing

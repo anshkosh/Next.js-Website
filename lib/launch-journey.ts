@@ -20,6 +20,8 @@ const taskTools: Record<(typeof LAUNCH_CHECKLIST)[number]["id"], { title: string
   respond: { title: "Open submission tracker", path: "tracker" },
 };
 
+export function checklistTool(id: (typeof LAUNCH_CHECKLIST)[number]["id"]) { return taskTools[id]; }
+
 export function launchProgress(checked: string[]) {
   const completed = new Set(checked);
   const next = LAUNCH_CHECKLIST.find(task => !completed.has(task.id));

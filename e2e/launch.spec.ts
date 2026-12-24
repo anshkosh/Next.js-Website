@@ -288,7 +288,11 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
     await page.getByRole("button", { name: /^Sign in$/i }).click();
     await expect(page).toHaveURL(/\/settings$/);
   } finally {
-    await db.user.deleteMany({ where: { email: { in: accounts } } });
+    await db.$transaction(async tx => {
+      await tx.referralSignup.deleteMany({ where: { OR: [{ user: { email: { in: accounts } } }, { invite: { user: { email: { in: accounts } } } }] } });
+      await tx.referralInvite.deleteMany({ where: { user: { email: { in: accounts } } } });
+      await tx.user.deleteMany({ where: { email: { in: accounts } } });
+    });
   }
 });
 
@@ -845,7 +849,7 @@ test("founder lesson submission, update feedback and direct sign-out work togeth
     await page.locator('input[type="text"]').fill(updateTitle);
     await page.locator("textarea").fill("A synthetic progress update for an isolated fixture.");
     await page.getByRole("button", { name: "Submit update", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("Update saved for moderation");
+    await expect(page.getByRole("status")).toContainText("Update submitted for review");
     await expect.poll(async () => db.startupUpdate.count({ where: { startupId, title: updateTitle, status: "PENDING" } })).toBe(1);
     const other = await isolatedContext(page.context().browser()!);
     try {
@@ -1097,7 +1101,11 @@ test("founder mode hides every owned startup publicly and restores approved visi
     await db.featuredStartup.deleteMany({ where: { startupId: live.id } });
     await db.startup.deleteMany({ where: { founderId: owner.id } });
     await db.startup.delete({ where: { id: control.id } });
-    await db.user.delete({ where: { id: owner.id } });
+    await db.$transaction(async tx => {
+      await tx.referralSignup.deleteMany({ where: { OR: [{ userId: owner.id }, { invite: { userId: owner.id } }] } });
+      await tx.referralInvite.deleteMany({ where: { userId: owner.id } });
+      await tx.user.delete({ where: { id: owner.id } });
+    });
   }
 });
 
@@ -1175,4 +1183,42 @@ test("expanded profile, optional emails and verified sign-in changes persist", {
       await page.screenshot({ path: `.impeccable/review/settings-${width}.png`, fullPage: true });
     }
   } finally { await otherDevice.close(); }
+});
+
+test("a second reviewer signs in and sees only reviewer controls", { tag: "@accounts" }, async ({ page, request }) => {
+  const reviewerEmail = `second-reviewer-${randomUUID()}@example.test`;
+  const response = await request.post("/api/auth/sign-up/email", {
+    headers: { origin: "http://127.0.0.1:3100" },
+    data: { name: "Second Reviewer", email: reviewerEmail, password, founderMode: false },
+  });
+  expect(response.ok()).toBe(true);
+  await db.user.update({ where: { email: reviewerEmail }, data: { role: "reviewer", emailVerified: true } });
+  await login(page, reviewerEmail);
+  await enter(page, "/admin/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard Overview", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0);
+  await enter(page, "/admin/settings");
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
+});
+
+test("invite attribution counts a verified new account once", { tag: "@accounts" }, async ({ page, browser, request }) => {
+  const inviter = `inviter-${randomUUID()}@example.test`;
+  const invited = `invited-${randomUUID()}@example.test`;
+  const origin = "http://127.0.0.1:3100";
+  const created = await request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Inviter", email: inviter, password, founderMode: false } });
+  expect(created.ok()).toBe(true);
+  await db.user.update({ where: { email: inviter }, data: { emailVerified: true } });
+  await login(page, inviter);
+  await enter(page, "/dashboard/referrals");
+  const link = await page.getByLabel("Your invite link").inputValue();
+  const context = await browser.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders() });
+  try {
+    await context.request.get(new URL(link).pathname);
+    const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false } });
+    expect(signup.ok()).toBe(true);
+    const user = await db.user.update({ where: { email: invited }, data: { emailVerified: true } });
+    expect(await db.referralSignup.findUnique({ where: { userId: user.id } })).toBeTruthy();
+    await page.reload();
+    await expect(page.getByText("Verified signups").locator("..")).toContainText("1");
+  } finally { await context.close(); }
 });

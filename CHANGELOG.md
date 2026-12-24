@@ -1,5 +1,22 @@
 # Website changelog
 
+## Unreleased — loading states and invitations
+
+- Add route-specific loading placeholders and remaining-day paid placement badges.
+- Add personal invitation links and verified signup counts without rewards.
+
+
+## Unreleased — connected founder tools
+
+- Add private per-startup tool drafts, shared profile details, directory tracking links and Indian directory options.
+- Add pitch voice controls, MVP sorting and duplication, and a runway cash inflow scenario.
+
+
+## Unreleased — admin review controls
+
+- Add bulk moderation, admin search, account controls, Wall scheduling and drag reordering. Show queue counts and the daily AI budget.
+
+
 ## Unreleased — dependency gate review
 
 - Patch typography's selector parser to 6.1.6 and remove its exception. Review the newly reported picomatch advisory with an exact-version tooling exception expiring 25 November 2026; no patched upstream release exists. Remove the obsolete braces exception. New, critical, changed-version and expired findings still fail CI.

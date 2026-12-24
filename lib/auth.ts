@@ -8,6 +8,7 @@ import { accountProfileFields } from "./account-profile";
 import { TWO_FACTOR_ISSUER } from "./staff-access";
 import { authIpAddressOptions, authRequestHooks, staffDatabaseHooks, staffSessionOptions } from "./auth-staff-guard";
 import { sendAccountVerificationEmail } from "./auth-verification-email";
+import { recordReferral, REFERRAL_COOKIE } from "./referrals";
 
 export const auth = betterAuth({
   appName: TWO_FACTOR_ISSUER,
@@ -32,7 +33,13 @@ export const auth = betterAuth({
     },
   },
   session: staffSessionOptions,
-  databaseHooks: staffDatabaseHooks,
+  databaseHooks: {
+    ...staffDatabaseHooks,
+    user: { create: { after: async (user, ctx) => {
+      const code = ctx?.getCookie(REFERRAL_COOKIE);
+      if (code) { await recordReferral(user.id, code); ctx?.setCookie(REFERRAL_COOKIE, "", { path: "/", maxAge: 0, sameSite: "lax" }); }
+    } } },
+  },
   hooks: authRequestHooks,
   advanced: { ipAddress: authIpAddressOptions },
   emailAndPassword: {

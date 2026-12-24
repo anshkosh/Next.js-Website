@@ -138,6 +138,7 @@ export async function eraseAccount(actor: PrivacyActor, code: string, client: Cl
     // Preserve entries authored by someone else if they reference an owned startup.
     await tx.founderJournalEntry.updateMany({ where: { startup: { founderId: user.id } }, data: { startupId: null } });
     await tx.startupRevision.deleteMany({ where: { startup: { founderId: user.id } } });
+    await tx.founderToolDraft.deleteMany({ where: { startup: { founderId: user.id } } });
     await tx.startup.deleteMany({ where: { founderId: user.id } });
     await tx.journalPost.deleteMany({ where: { authorId: user.id } });
     const oldEmailHashes = [...new Set(authoredComments.map(comment => commenterEmailHash(comment.authorEmail)).filter((hash): hash is string => Boolean(hash)))];
@@ -158,6 +159,8 @@ export async function eraseAccount(actor: PrivacyActor, code: string, client: Cl
     if (emailHash) await tx.commenterBlock.deleteMany({ where: { emailHash } });
     await tx.notificationOutbox.deleteMany({ where: { payload: { path: ["to"], equals: user.email } } });
     await tx.verification.deleteMany({ where: { OR: [{ value: user.id }, { identifier: user.email }, { identifier: { startsWith: `account-privacy:${user.id}:` } }] } });
+    await tx.referralSignup.deleteMany({ where: { OR: [{ userId: user.id }, { invite: { userId: user.id } }] } });
+    await tx.referralInvite.deleteMany({ where: { userId: user.id } });
     await tx.user.delete({ where: { id: user.id } }); // Sessions and provider accounts cascade.
     return { success: true as const };
   }, { timeout: 30000 });

@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { preflightStartupSlug } from "@/lib/startup-route-preflight";
 import { contentSecurityPolicy } from "@/lib/content-security-policy";
 
 // Next.js discovers Proxy beside app/, rather than inside app/.
 // Authentication and ownership checks remain in layouts and server actions.
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   // Drop old build hashes when forwarding either legacy favicon URL.
   if (pathname === "/favicon.ico" || pathname === "/icon.svg") {
@@ -13,6 +14,22 @@ export function proxy(request: NextRequest) {
 
   const nonce = randomBytes(16).toString("base64");
   const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  const match = pathname.match(/^\/startups\/([^/]+)\/?$/);
+  if (match && process.env.DATABASE_URL) {
+    try {
+      const result = await preflightStartupSlug(decodeURIComponent(match[1]));
+      if (result.kind !== "public") {
+        const response = result.kind === "redirect"
+          ? NextResponse.redirect(new URL("/startups/" + encodeURIComponent(result.slug) + search, request.url), 308)
+          : new NextResponse('<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><title>Startup not found | Anshkosh</title></head><body><h1>Startup not found</h1><p><a href="/discover">Explore startups</a></p></body></html>', { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" } });
+        response.headers.set("Cache-Control", "private, no-store");
+        response.headers.set("Content-Security-Policy", policy);
+        return response;
+      }
+    } catch {
+      // Let the page handle database outages and malformed encodings.
+    }
+  }
   const requestHeaders = new Headers(request.headers);
   // Overwrite visitor-supplied values before Next.js extracts the SSR nonce.
   requestHeaders.set("x-nonce", nonce);

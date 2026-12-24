@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AdminCommandPalette from "@/components/admin/AdminCommandPalette";
 import { LogOut } from "lucide-react";
 
 export default function AdminTopbar({ user }: { user: { name?: string | null; role?: string | null } }) {
@@ -13,6 +14,7 @@ export default function AdminTopbar({ user }: { user: { name?: string | null; ro
       </div>
       
       <div className="flex items-center gap-4">
+        <AdminCommandPalette role={user.role || ""} />
         <span className="text-sm font-medium text-gray-700 hidden sm:inline-block">
           {user.name} ({user.role})
         </span>

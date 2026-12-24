@@ -10,7 +10,7 @@ export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", descri
 export default async function StartupWallPage() {
   const now = new Date();
   const placements = process.env.DATABASE_URL ? await db.featuredStartup.findMany({
-    where: { startup: visibleWallStartupWhere, OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }] },
+    where: { startup: visibleWallStartupWhere, OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }], AND: [{ OR: [{ featuredFrom: null }, { featuredFrom: { lte: now } }] }] },
     select: { sortOrder: true, featuredUntil: true, startup: {
       select: { id: true, name: true, slug: true, logoUrl: true, wallImageUrl: true, wallOptIn: true, category: { select: { name: true } } },
     } },

@@ -28,6 +28,7 @@ model User {
   banned        Boolean   @default(false)
   banReason     String?
   banExpires    DateTime?
+  deletedAt     DateTime?
   twoFactorEnabled Boolean? @default(false)
 
   sessions       Session[]
@@ -36,6 +37,8 @@ model User {
   startups       Startup[]
   journalPosts   JournalPost[]
   founderEntries FounderJournalEntry[]
+  referralInvite ReferralInvite?
+  referralSignup ReferralSignup?
 }
 
 model Session {
@@ -183,6 +186,7 @@ model Startup {
   revision       StartupRevision?
   founderEntries FounderJournalEntry[]
   betaTesterProgram BetaTesterProgram?
+  toolDrafts FounderToolDraft[]
 
   @@index([founderId])
   @@index([categoryId])
@@ -293,6 +297,7 @@ model FeaturedStartup {
   startupId     String
   startup       Startup   @relation(fields: [startupId], references: [id], onDelete: Cascade)
   sortOrder     Int       @default(0)
+  featuredFrom  DateTime?
   featuredUntil DateTime?
   createdAt     DateTime  @default(now())
 
@@ -680,4 +685,30 @@ model ContentRemoval {
   createdAt  DateTime @default(now())
   restoredAt DateTime?
   @@index([kind, targetId, restoredAt])
+}
+
+model FounderToolDraft {
+  startupId String
+  key String
+  startup Startup @relation(fields: [startupId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  data Json
+  updatedAt DateTime @updatedAt
+  @@id([startupId, key])
+}
+
+model ReferralInvite {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code String @unique
+  signups ReferralSignup[]
+  createdAt DateTime @default(now())
+}
+model ReferralSignup {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inviteId String
+  invite ReferralInvite @relation(fields: [inviteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt DateTime @default(now())
+  @@index([inviteId])
 }
