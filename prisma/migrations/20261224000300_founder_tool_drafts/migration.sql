@@ -4,5 +4,5 @@ CREATE TABLE "FounderToolDraft" (
   "data" JSONB NOT NULL,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "FounderToolDraft_pkey" PRIMARY KEY ("startupId", "key"),
-  CONSTRAINT "FounderToolDraft_startupId_fkey" FOREIGN KEY ("startupId") REFERENCES "Startup"("id") ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT "FounderToolDraft_startupId_fkey" FOREIGN KEY ("startupId") REFERENCES "Startup"("id")
 );

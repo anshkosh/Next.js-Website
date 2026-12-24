@@ -56,6 +56,7 @@ describe("feature newest live startup for one day", () => {
       },
       update: {
         sortOrder: -1,
+        featuredFrom: null,
         featuredUntil: new Date("2026-10-19T10:00:00.000Z"),
       },
     });

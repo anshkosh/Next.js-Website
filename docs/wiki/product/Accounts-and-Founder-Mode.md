@@ -1,5 +1,13 @@
 # Accounts, founder mode and draft recovery
 
+## Invitations
+
+Verified members can copy a personal invite link from the dashboard or
+`/dashboard/referrals`. The link sets a first-party attribution cookie for up to
+30 days. A new account is attributed once, and only verified, active accounts
+appear in the count. There are no referral rewards.
+
+
 ## Connected launch workspace
 
 Open a startup's launch kit from the dashboard to work across its private

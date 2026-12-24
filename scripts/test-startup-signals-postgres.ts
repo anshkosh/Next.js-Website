@@ -15,7 +15,7 @@ export async function verifySignalsPostgres(db: PrismaClient) {
         '"Startup" (id text, name text, "founderId" text, status text)',
         '"Upvote" ("startupId" text)',
         '"Downvote" ("startupId" text)',
-        '"FeaturedStartup" ("startupId" text, "featuredUntil" timestamp)',
+        '"FeaturedStartup" ("startupId" text, "featuredFrom" timestamp, "featuredUntil" timestamp)',
         '"StartupUpdate" ("startupId" text, "createdAt" timestamp, body text DEFAULT \'Progress fixture\', status text DEFAULT \'APPROVED\')',
         '"FounderJournalEntry" ("startupId" text, "authorId" text, visibility text, "approvedAt" timestamp, "publishedAt" timestamp, body text DEFAULT \'Journal fixture\')',
         '"Comment" ("startupId" text, "authorEmail" text, body text, status text, reply text, "repliedAt" timestamp, "createdAt" timestamp, "authorName" text DEFAULT \'Fixture commenter\')',
