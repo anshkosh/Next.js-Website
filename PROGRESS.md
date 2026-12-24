@@ -1,5 +1,11 @@
 # Progress
 
+## 24 December 2026 — connected founder tools (draft)
+
+Prepared private per-startup workspaces and tool draft storage. The new migration
+is additive. No production release has been made.
+
+
 ## 24 December 2026 — admin review controls (draft)
 
 Added bulk review, search, account controls, Wall scheduling and numeric milestone

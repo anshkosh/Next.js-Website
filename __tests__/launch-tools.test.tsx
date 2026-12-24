@@ -45,8 +45,8 @@ describe("free launch tools", () => {
     expect(document.getElementById(select.getAttribute("aria-describedby")!)?.textContent).toBe("Choose a size");
   });
   it("provides source-backed directory eligibility without pretending paid listings are free", () => {
-    expect(LAUNCH_DIRECTORIES).toHaveLength(6);
-    expect(new Set(LAUNCH_DIRECTORIES.map(item => item.name)).size).toBe(6);
+    expect(LAUNCH_DIRECTORIES.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(LAUNCH_DIRECTORIES.map(item => item.name)).size).toBe(LAUNCH_DIRECTORIES.length);
     expect(LAUNCH_DIRECTORIES.find(item => item.name === "PeerPush")?.url).toBe("https://peerpush.com/?atp=anshkosh");
     for (const item of LAUNCH_DIRECTORIES) { expect(new URL(item.source).protocol).toBe("https:"); expect(item.requirements).toBeTruthy(); }
     expect(LAUNCH_DIRECTORIES.find(item => item.name === "BetaList")?.cost).toBe("Paid");
@@ -61,8 +61,8 @@ describe("free launch tools", () => {
     const cost = container.querySelectorAll("select")[1];
     await act(async () => { cost.value = "Paid"; cost.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(container.textContent).toContain("No matching directories yet");
-    await act(async () => (container.querySelector("button") as HTMLButtonElement).click());
-    expect(container.querySelectorAll("article")).toHaveLength(6);
+    await act(async () => ([...container.querySelectorAll("button")].find(b => b.textContent === "Clear filters") as HTMLButtonElement).click());
+    expect(container.querySelectorAll("article")).toHaveLength(LAUNCH_DIRECTORIES.length);
   });
   it("validates checklist storage rather than trusting malformed or unknown IDs", () => {
     expect(new Set(LAUNCH_CHECKLIST.map(item => item.id)).size).toBe(LAUNCH_CHECKLIST.length);

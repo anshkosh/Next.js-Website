@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./ToolLink";
+import { useState } from "react";
 import { safeLaunchUrl } from "@/lib/launch-resources";
 import { buildPitch, FOUNDER_KEY, readFounder } from "@/lib/founder-toolkit";
 import { useBrowserDraft } from "./useBrowserDraft";
@@ -9,14 +10,18 @@ import ToolExport, { exportFilename } from "./ToolExport";
 
 export default function PitchBuilder() {
   const { data, update, clear, storageError } = useBrowserDraft(FOUNDER_KEY, readFounder);
+  const [voice, setVoice] = useState<"Direct" | "Conversational" | "Formal">("Direct");
   const websiteValid = !data.websiteUrl.trim() || /^https?:\/\//i.test(data.websiteUrl.trim()) && Boolean(safeLaunchUrl(data.websiteUrl.trim()));
-  const pitch = websiteValid ? buildPitch(data) : null;
+  const basePitch = websiteValid ? buildPitch(data) : null;
+  const pitch = basePitch && voice !== "Direct" ? { ...basePitch, introduction: (voice === "Conversational" ? "Here’s what we’re working on. " : "Startup overview. ") + basePitch.introduction } : basePitch;
   const results = pitch ? `ONE-LINE PITCH\n${pitch.oneLine}\n\nSHORT INTRODUCTION\n${pitch.introduction}\n\nLAUNCH ANNOUNCEMENT\n${pitch.announcement}` : "";
   return <>
     <DraftNotice error={storageError} />
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7" aria-labelledby="pitch-details"><h2 id="pitch-details" className="mb-6 font-heading text-2xl font-bold">Explain the essentials</h2>
         <FounderFields include={["name", "audience", "problem", "outcome", "approach", "stage", "websiteUrl"]} />
+        <label className="mt-5 block text-sm font-semibold">Voice<select value={voice} onChange={e => setVoice(e.target.value as typeof voice)} className="mt-2 block rounded border p-2"><option>Direct</option><option>Conversational</option><option>Formal</option></select></label>
+        <button type="button" className={`${secondaryButton} mt-4`} onClick={() => { const polish = (s: string) => s.trim().replace(/\s+/g, " ").replace(/^[a-z]/, c => c.toUpperCase()); update({ problem: polish(data.problem), approach: polish(data.approach), outcome: polish(data.outcome) }); }}>Clean up spacing and capitalization</button>
         {!websiteValid && <p role="alert" className="mt-3 text-red-700">Enter a complete http or https website address.</p>}
         <div className="mt-6"><ClearDraft onClear={clear} label="Clear shared startup details" /></div>
       </section>

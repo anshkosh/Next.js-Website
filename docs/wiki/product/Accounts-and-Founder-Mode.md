@@ -1,5 +1,14 @@
 # Accounts, founder mode and draft recovery
 
+## Connected launch workspace
+
+Open a startup's launch kit from the dashboard to work across its private
+validation, pitch, MVP, runway, card, checklist and directory tools. Each tool
+saves independently to the owning account. Changes do not publish or edit the
+startup profile. The public free tools retain browser-local drafts. Directory
+links lead to external services and require the founder's own submission.
+
+
 All members, backers, founders, reviewers and administrators can open `/settings`
 to update their display name, profile photo, bio (500 characters), location,
 website, startup-review emails and vote-milestone emails. Photos use the existing

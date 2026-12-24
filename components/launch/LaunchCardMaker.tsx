@@ -7,12 +7,24 @@ import { useBrowserDraft } from "./useBrowserDraft";
 import { DraftNotice, Field, FounderFields, inputStyle, primaryButton } from "./ToolFields";
 import { downloadBlob, exportFilename } from "./ToolExport";
 
-export default function LaunchCardMaker() {
+export default function LaunchCardMaker({ profileLogoUrl }: { profileLogoUrl?: string | null } = {}) {
   const { data: founder, storageError: detailError } = useBrowserDraft(FOUNDER_KEY, readFounder);
   const { data: settings, update, storageError } = useBrowserDraft("anshkosh-launch-card-v1", readCardSettings);
   const canvas = useRef<HTMLCanvasElement>(null); const uploadVersion = useRef(0);
   const [logo, setLogo] = useState<ImageBitmap | null>(null);
   const [ready, setReady] = useState(false); const [busy, setBusy] = useState(false); const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!profileLogoUrl) return;
+    let cancelled = false;
+    async function loadLogo() {
+      try { const url = new URL(profileLogoUrl!, window.location.origin); if (url.origin !== window.location.origin) return;
+        const response = await fetch(url); if (!response.ok) return;
+        const bitmap = await createImageBitmap(await response.blob());
+        if (cancelled) bitmap.close(); else setLogo(bitmap);
+      } catch { /* The card can use the initial or an uploaded logo. */ }
+    }
+    void loadLogo(); return () => { cancelled = true; };
+  }, [profileLogoUrl]);
   useEffect(() => () => logo?.close(), [logo]);
   useEffect(() => () => { uploadVersion.current += 1; }, []);
   useEffect(() => {
@@ -32,7 +44,7 @@ export default function LaunchCardMaker() {
       ctx.fillStyle = theme.accent; ctx.fillRect(0, 0, width, 10);
       ctx.textBaseline = "top";
       ctx.fillStyle = theme.accent; ctx.font = "600 22px Arial, sans-serif";
-      ctx.fillText(settings.badge.toUpperCase(), padding, padding);
+      ctx.fillText((founder.stage || settings.badge).slice(0, 45).toUpperCase(), padding, padding);
       const logoY = settings.format === "square" ? 150 : 112;
       const size = settings.format === "square" ? 120 : 88;
       if (logo) {
@@ -59,7 +71,7 @@ export default function LaunchCardMaker() {
       setReady(true);
     }
     void draw(); return () => { cancelled = true; };
-  }, [founder.name, founder.tagline, founder.websiteUrl, settings.theme, settings.format, settings.badge, logo]);
+  }, [founder.name, founder.tagline, founder.websiteUrl, founder.stage, settings.theme, settings.format, settings.badge, logo]);
 
   async function upload(file?: File) {
     const version = ++uploadVersion.current; if (!file) { setBusy(false); return; }

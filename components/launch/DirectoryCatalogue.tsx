@@ -2,26 +2,29 @@
 
 import { PARTNER_LINKS } from "@/lib/partner-links";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./ToolLink";
 import { ExternalLink } from "lucide-react";
 import { LAUNCH_DIRECTORIES } from "@/lib/launch-resources";
+import { readSubmissions } from "@/lib/founder-toolkit";
+import { useBrowserDraft } from "./useBrowserDraft";
 import { launchLinkStyle } from "./LaunchToolLayout";
 
 export default function DirectoryCatalogue() {
+  const tracker = useBrowserDraft("anshkosh-submissions-v1", raw => ({ rows: readSubmissions(raw) }));
   const [query, setQuery] = useState("");
   const [audience, setAudience] = useState("All audiences");
   const [cost, setCost] = useState("All costs");
   const results = LAUNCH_DIRECTORIES.filter(item =>
     `${item.name} ${item.audience} ${item.requirements} ${item.stage}`.toLowerCase().includes(query.trim().toLowerCase()) &&
     (audience === "All audiences" || item.audience === audience) &&
-    (cost === "All costs" || (cost === "Has a free option" ? item.cost.includes("free") : item.cost === "Paid")));
+    (cost === "All costs" || (cost === "Has a free option" ? item.cost.toLowerCase().includes("free") : item.cost === "Paid")));
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-5"><p className="text-sm text-gray-600">Keep track of where you have applied and when to follow up.</p><Link href="/launch-support/tracker" className={launchLinkStyle}>Open submission tracker →</Link></div>
       <aside className="mb-8 rounded-xl border border-coral-200 bg-coral-50 p-5 text-sm leading-relaxed text-gray-700">
         Anshkosh does not submit for you or charge for this catalogue. External directories set their own fees, eligibility and review rules. These are tech-focused channels—not a fit for every startup, including many offline businesses. No acceptance, backlink or search-ranking guarantee.
         <p className="mt-2">Some links in this catalogue are affiliate links. Anshkosh may earn a commission at no extra cost to you. It doesn&apos;t change which directories we list or how we describe them.</p>
-        <p className="mt-2 font-medium">Other official pages checked 2 October 2026. Recheck the source before submitting.</p>
+        <p className="mt-2 font-medium">Recheck the official source for current eligibility and pricing before submitting.</p>
       </aside>
       <aside className="mb-6 rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-700">
         Rather not submit to each directory yourself? Submitator submits your product to many directories for a one-time fee.{" "}
@@ -50,6 +53,7 @@ export default function DirectoryCatalogue() {
               <a href={item.url} target="_blank" rel={item.name === "PeerPush" ? "sponsored noopener" : "noopener noreferrer"} className={`${launchLinkStyle} inline-flex items-center gap-2`}>Visit {item.name}<ExternalLink aria-hidden="true" size={14} /></a>
               <a href={item.source} target="_blank" rel="noopener noreferrer" className={launchLinkStyle}>Official source</a>
             </div>
+            {tracker.data.rows.find(row => row.name === item.name) ? <Link href={"/launch-support/tracker#tracker-" + tracker.data.rows.find(row => row.name === item.name)!.id} className={`${launchLinkStyle} mt-4 inline-block`}>View in tracker →</Link> : <button type="button" className={`${launchLinkStyle} mt-4`} onClick={() => tracker.update(p => ({ rows: [...p.rows, { id: crypto.randomUUID(), name: item.name, url: item.url, status: "Not started", listingUrl: "", followUp: "", notes: "" }] }))}>Add to tracker</button>}
             {item.name === "PeerPush" && <p className="mt-3 text-xs text-gray-600">Affiliate link: Anshkosh may earn a commission if you buy a paid launch, at no extra cost to you. Checked 21 December 2026.</p>}
           </article>
         ))}

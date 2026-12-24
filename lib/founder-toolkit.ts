@@ -59,20 +59,20 @@ export function buildPitch(details: FounderDetails) {
   const byClause = /^[a-z]+ing\b/.test(approach) && !/[.!?]\s+\S/.test(approach);
   const candidate = byClause && `${promise} by ${approach}.`.length <= 180 ? `${promise} by ${approach}.` : `${promise}.`;
   const oneLine = candidate.length > 180 ? `${candidate.slice(0, 177).trimEnd()}…` : candidate;
-  const introduction = [`${promise}.`, `How it works: ${approach}.`, problem ? `The problem: ${problem}.` : ""].filter(Boolean).join("\n\n");
+  const introduction = [problem ? `The problem: ${problem}.` : "", `${promise}.`, `How it works: ${approach}.`].filter(Boolean).join("\n\n");
   const website = safeLaunchUrl(details.websiteUrl);
   const announcement = [`Meet ${name}.`, `For ${audience}: ${outcome}.`, `Our approach: ${approach}.`, details.stage.trim() ? `Current stage: ${clean(details.stage)}.` : "", website ? `Explore it: ${website}` : "Get in touch to learn more."].filter(Boolean).join("\n\n");
   return { oneLine, introduction, announcement };
 }
 
-export type MvpFeature = { id: string; name: string; promise: boolean; essential: boolean; manual: boolean };
+export type MvpFeature = { id: string; name: string; promise: boolean; essential: boolean; manual: boolean; sorted?: boolean };
 export type MvpDraft = { features: MvpFeature[]; success: string };
 export function readMvp(raw: string): MvpDraft {
   const data = parseRecord(raw); const ids = new Set<string>();
   const features = (Array.isArray(data.features) ? data.features : []).slice(0, 40).flatMap(item => {
     const row = record(item); const id = text(row.id, 100); const name = text(row.name, 160);
     if (!id || !name || ids.has(id)) return []; ids.add(id);
-    return [{ id, name, promise: row.promise === true, essential: row.essential === true, manual: row.manual === true }];
+    return [{ id, name, promise: row.promise === true, essential: row.essential === true, manual: row.manual === true, ...(row.sorted === false ? { sorted: false } : {}) }];
   });
   return { features, success: text(data.success) };
 }
@@ -110,10 +110,10 @@ export function interviewQuestions(details: FounderDetails): string[] {
   ];
 }
 
-export type RunwayDraft = { cash: string; expenses: string; revenue: string; adjustment: string };
+export type RunwayDraft = { cash: string; expenses: string; revenue: string; adjustment: string; incomingAmount?: string; incomingMonth?: string };
 export function readRunway(raw: string): RunwayDraft {
   const data = parseRecord(raw);
-  return { cash: text(data.cash, 30), expenses: text(data.expenses, 30), revenue: text(data.revenue, 30), adjustment: text(data.adjustment, 10) || "0" };
+  return { cash: text(data.cash, 30), expenses: text(data.expenses, 30), revenue: text(data.revenue, 30), adjustment: text(data.adjustment, 10) || "0", incomingAmount: text(data.incomingAmount, 30), incomingMonth: text(data.incomingMonth, 2) };
 }
 export function calculateRunway(data: RunwayDraft) {
   const entries = [data.cash, data.expenses, data.revenue];
@@ -124,13 +124,23 @@ export function calculateRunway(data: RunwayDraft) {
     const invalid = [cash, expenses, revenue].findIndex(value => !Number.isFinite(value) || value < 0 || value > 1e12);
     return { error: invalid >= 0 ? `${["Cash available", "Monthly expenses", "Monthly revenue"][invalid]} must be between 0 and 10,00,00,00,00,000.` : "Expense change must be between −50% and +50%." } as const;
   }
+  const incoming = Number(data.incomingAmount || 0); const incomingMonth = Number(data.incomingMonth || 0);
+  if ((data.incomingAmount || data.incomingMonth) && (!Number.isFinite(incoming) || incoming < 0 || incoming > 1e12 || !Number.isInteger(incomingMonth) || incomingMonth < 1 || incomingMonth > 12)) return { error: "Enter a valid incoming amount and a month from 1 to 12." } as const;
   const cashPaise = Math.round(cash * 100); const revenuePaise = Math.round(revenue * 100);
   const expensePaise = Math.round(expenses * (1 + adjustment / 100) * 100);
   const burnPaise = expensePaise - revenuePaise;
   if (cashPaise === 0 && expensePaise === 0 && revenuePaise === 0) return { error: "All three amounts are zero. There is no cash or monthly activity to estimate a runway. Enter your available cash and expected costs." } as const;
+  const incomingPaise = Math.round(incoming * 100);
+  const baseMonths = burnPaise > 0 ? cashPaise / burnPaise : null;
+  const months = baseMonths === null ? null : baseMonths + (incomingMonth && baseMonths >= incomingMonth - 1 ? incomingPaise / burnPaise : 0);
+  let balance = cashPaise; let exhausted = false;
+  const balances = Array.from({ length: 12 }, (_, index) => {
+    if (!exhausted && index + 1 === incomingMonth) balance += incomingPaise;
+    if (!exhausted) { balance = Math.max(0, balance - burnPaise); if (balance === 0 && burnPaise > 0) exhausted = true; }
+    return { month: index + 1, balance: balance / 100 };
+  });
   return { cash: cashPaise / 100, expenses: expensePaise / 100, revenue: revenuePaise / 100, burn: burnPaise / 100,
-    months: burnPaise > 0 ? cashPaise / burnPaise : null,
-    balances: Array.from({ length: 12 }, (_, index) => ({ month: index + 1, balance: Math.max(0, cashPaise - burnPaise * (index + 1)) / 100 })),
+    months, balances,
   };
 }
 export function rupees(value: number): string {
