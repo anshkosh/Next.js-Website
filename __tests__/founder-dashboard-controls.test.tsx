@@ -61,9 +61,9 @@ it("shows a failed delete inside the dialog instead of an alert", async () => {
   m.remove.mockResolvedValue({ error: "Startup not found" });
   await act(async () => root.render(<DeleteStartupButton startupId="fixture" startupName="Test startup" />));
   await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Delete Test startup"]')!.click());
-  const confirm = [...document.querySelectorAll("button")].find(button => button.textContent === "Delete permanently")!;
+  const confirm = [...document.querySelectorAll("button")].find(button => button.textContent === "Confirm delete startup")!;
   await act(async () => confirm.click());
   expect(m.remove).toHaveBeenCalledWith("fixture");
-  expect(document.querySelector('[role="alert"]')?.textContent).toBe("Startup not found");
+  expect(document.querySelector('[role="status"]')?.textContent).toBe("Startup not found");
   expect(alert).not.toHaveBeenCalled();
 });

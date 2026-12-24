@@ -173,3 +173,7 @@ Setting `AI_MODERATION_ENABLED=false` stops AI calls without publishing pending
 content. Human review remains available. Roll back only through the standard
 compatible-release procedure; do not reverse the additive migration or erase
 moderation/source records as a rollback shortcut.
+
+## Reversible removal
+
+Verified admins can remove startups and restore removed content from /admin/removals. Verified reviewers can remove updates and journal entries and undo their own removals. Removal records retain the reason and prior state. Owners can undo their own startup removal. Scheduled journal approval requires a new review after restoration. Existing comment removal and restoration remain available in Comments.

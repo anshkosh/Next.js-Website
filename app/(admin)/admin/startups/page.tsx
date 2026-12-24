@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { suspendStartup, unsuspendStartup } from "@/app/actions/admin.actions";
 import Link from "next/link";
+import RemovalButton from "@/components/admin/RemovalButton";
 import Image from "next/image";
 import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
 import { FeatureControls } from "@/components/admin/PaidPlacementControls";
@@ -139,6 +140,7 @@ export default async function AdminStartupsPage(props: {
                   <TableCell>{startup.founder?.name || "Unknown"}</TableCell>
                   <TableCell>{startup.createdAt.toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
+                    {isAdmin && <RemovalButton kind="STARTUP" id={startup.id} name={startup.name} />}
                     {isAdmin && startup.status === "LIVE" && <details className="mb-2 text-left">
                       <summary className="cursor-pointer text-sm font-medium">Paid placement</summary>
                       <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />

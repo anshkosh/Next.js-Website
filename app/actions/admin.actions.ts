@@ -134,6 +134,7 @@ export async function unsuspendStartup(id: string) {
   }
 
   try {
+    if (await db.contentRemoval.findFirst({ where: { kind: "STARTUP", targetId: id, restoredAt: null } })) return { error: "Restore this startup from removed content first." };
     await db.startup.update({
       where: { id },
       data: {

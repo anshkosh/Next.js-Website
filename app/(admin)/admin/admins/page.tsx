@@ -30,6 +30,7 @@ export default async function AdminUsersPage() {
         <h1 className="text-2xl font-bold font-heading">Admin Users</h1>
       </div>
 
+      <section className="rounded-xl border p-4"><h2 className="font-semibold">Role permissions</h2><p>Admins manage startups, accounts, settings and staff access. Reviewers review and remove comments, updates and journal entries. Admins can restore removed content. Staff access requires verified email and the configured two-factor checks.</p></section>
       <AdminManager admins={admins} currentUserId={session.user.id} />
     </div>
   );

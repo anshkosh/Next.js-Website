@@ -4,6 +4,7 @@ import { journalPage } from "@/lib/founder-journal";
 import { moderationSource } from "@/lib/moderation-source";
 import { moderationConfig } from "@/lib/moderation-worker";
 import ReviewButtons from "./ReviewButtons";
+import RemovalButton from "@/components/admin/RemovalButton";
 import { requireStaffPage } from "@/lib/staff-session";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function ContentReviewPage({ searchParams }: { searchParams
       {row.reasons.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900">{row.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
       {source.mediaUrl && <a href={source.mediaUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Open submitted image for review</a>}
       {source.content.hasMedia && <p className="text-sm">Review the attached media before approving. Journal media is shown in the journal review queue.</p>}
-      {row.kind === "JOURNAL" ? <Link href="/admin/founder-journal" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline">Review journal submission</Link> : <ReviewButtons id={row.id} hash={row.contentHash} published={published} />}
+      {row.kind === "JOURNAL" ? <Link href="/admin/founder-journal" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline">Review journal submission</Link> : <><ReviewButtons id={row.id} hash={row.contentHash} published={published} />{row.kind === "UPDATE" && <RemovalButton kind="UPDATE" id={row.targetId} name={source.content.text.slice(0, 80)} />}</>}
     </article>)}
     <nav aria-label="Content review pages" className="flex gap-4 text-sm font-semibold">{page > 1 && <Link href={`?page=${page - 1}${published ? "&view=published" : ""}`}>Previous</Link>}{rows.length > 50 && <Link href={`?page=${page + 1}${published ? "&view=published" : ""}`}>Next</Link>}</nav>
   </div>;

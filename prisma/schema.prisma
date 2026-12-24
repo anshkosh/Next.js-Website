@@ -669,3 +669,15 @@ model ModerationBudget {
   day      String @id @db.VarChar(10)
   requests Int    @default(0)
 }
+
+model ContentRemoval {
+  id         String   @id @default(cuid())
+  kind       String
+  targetId   String
+  actorId    String
+  reason     String
+  snapshot   Json
+  createdAt  DateTime @default(now())
+  restoredAt DateTime?
+  @@index([kind, targetId, restoredAt])
+}
