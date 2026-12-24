@@ -1,5 +1,12 @@
 # Progress
 
+## 24 December 2026 — admin review controls (draft)
+
+Added bulk review, search, account controls, Wall scheduling and numeric milestone
+inputs. Draft branch only. Production deployment requires the normal review and
+migration process.
+
+
 ## 18 December 2026 — isolated dependency remediation candidate
 
 Main-based codex/dependency-remediation-20261218 updates four dependency families

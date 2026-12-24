@@ -28,6 +28,7 @@ model User {
   banned        Boolean   @default(false)
   banReason     String?
   banExpires    DateTime?
+  deletedAt     DateTime?
   twoFactorEnabled Boolean? @default(false)
 
   sessions       Session[]
@@ -293,6 +294,7 @@ model FeaturedStartup {
   startupId     String
   startup       Startup   @relation(fields: [startupId], references: [id], onDelete: Cascade)
   sortOrder     Int       @default(0)
+  featuredFrom  DateTime?
   featuredUntil DateTime?
   createdAt     DateTime  @default(now())
 

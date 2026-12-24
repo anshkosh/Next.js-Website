@@ -23,3 +23,5 @@ export default async function AdminCategoriesPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Categories | Anshkosh Admin' };

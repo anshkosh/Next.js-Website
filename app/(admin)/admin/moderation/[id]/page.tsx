@@ -184,3 +184,5 @@ export default async function StartupSubmissionPage({ params }: { params: Promis
     </div>
   );
 }
+
+export const metadata = { title: '[Id] | Anshkosh Admin' };

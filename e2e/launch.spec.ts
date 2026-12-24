@@ -845,7 +845,7 @@ test("founder lesson submission, update feedback and direct sign-out work togeth
     await page.locator('input[type="text"]').fill(updateTitle);
     await page.locator("textarea").fill("A synthetic progress update for an isolated fixture.");
     await page.getByRole("button", { name: "Submit update", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("Update saved for moderation");
+    await expect(page.getByRole("status")).toContainText("Update submitted for review");
     await expect.poll(async () => db.startupUpdate.count({ where: { startupId, title: updateTitle, status: "PENDING" } })).toBe(1);
     const other = await isolatedContext(page.context().browser()!);
     try {

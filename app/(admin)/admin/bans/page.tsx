@@ -76,3 +76,5 @@ export default async function ModerationBansPage() {
     </section>
   </div>;
 }
+
+export const metadata = { title: 'Bans | Anshkosh Admin' };

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { suspendStartup, unsuspendStartup } from "@/app/actions/admin.actions";
 import Link from "next/link";
+import BulkSelection, { BulkCheck } from "@/components/admin/BulkSelection";
 import RemovalButton from "@/components/admin/RemovalButton";
 import Image from "next/image";
 import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
@@ -77,7 +78,7 @@ export default async function AdminStartupsPage(props: {
   };
 
   return (
-    <div className="space-y-6">
+    <BulkSelection kind="startups"><div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold font-heading">Startups</h1>
         <span className="text-sm text-gray-500">{totalCount} startups found</span>
@@ -123,7 +124,7 @@ export default async function AdminStartupsPage(props: {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium"><BulkCheck id={startup.id} name={startup.name} />
                     <Link
                       href={startup.status === "PENDING_REVIEW" ? `/admin/moderation/${startup.id}` : `/startups/${startup.slug}`}
                       prefetch={startup.status === "PENDING_REVIEW" ? false : undefined}
@@ -197,6 +198,8 @@ export default async function AdminStartupsPage(props: {
           ))}
         </div>
       )}
-    </div>
+    </div></BulkSelection>
   );
 }
+
+export const metadata = { title: 'Startups | Anshkosh Admin' };

@@ -1,4 +1,5 @@
 "use client";
+import { BulkCheck } from "@/components/admin/BulkSelection";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -110,7 +111,7 @@ function CommentModerationRow({ comment, canRestore }: { comment: AdminComment; 
   const hasStaffReview = Boolean(comment.reviewedBy ?? comment.review?.reviewedBy);
 
   return <article className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-    <header className="flex flex-wrap items-start justify-between gap-3">
+    <BulkCheck id={comment.id} name={comment.authorName} /><header className="flex flex-wrap items-start justify-between gap-3">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold text-gray-900">{comment.authorName}</h2>

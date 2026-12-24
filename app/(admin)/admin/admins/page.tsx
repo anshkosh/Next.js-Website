@@ -35,3 +35,5 @@ export default async function AdminUsersPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Admins | Anshkosh Admin' };

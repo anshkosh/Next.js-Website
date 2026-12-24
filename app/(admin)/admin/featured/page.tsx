@@ -65,3 +65,5 @@ export default async function AdminFeaturedPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Featured | Anshkosh Admin' };

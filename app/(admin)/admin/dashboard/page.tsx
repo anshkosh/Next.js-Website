@@ -17,7 +17,9 @@ export default async function AdminDashboardPage() {
     return acc;
   }, {} as Record<string, number>);
 
-  const pendingReviewCount = statusMap["PENDING_REVIEW"] || 0;
+  const startupPending = statusMap["PENDING_REVIEW"] || 0;
+  const [commentPending, contentPending, journalPending] = await Promise.all([db.comment.count({ where: { status: "PENDING", deletedAt: null } }), db.contentModeration.count({ where: { kind: { not: "JOURNAL" }, status: { in: ["PENDING","CHECKING","FLAGGED","UNAVAILABLE"] } } }), db.founderJournalRevision.count({ where: { status: { in: ["PENDING_REVIEW","SCHEDULED"] }, entry: { visibility: "PUBLIC" } } })]);
+  const pendingReviewCount = startupPending + commentPending + contentPending + journalPending;
 
   // 4. Total Upvotes Today
   const today = new Date();
@@ -88,7 +90,7 @@ export default async function AdminDashboardPage() {
             <AlertCircle className={`h-4 w-4 ${pendingReviewCount > 0 ? "text-coral-500" : "text-gray-500"}`} />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold mb-2">{pendingReviewCount}</div>
+            <div className="text-3xl font-bold mb-2">{pendingReviewCount}</div><div className="mb-2 flex flex-wrap gap-2 text-sm">{[["Startups",startupPending,"/admin/moderation"],["Comments",commentPending,"/admin/comments"],["Content",contentPending,"/admin/content-review"],["Journal",journalPending,"/admin/founder-journal"]].map(([label,count,href]) => <Link key={label} href={String(href)} className="underline">{label}: {count}</Link>)}</div>
             <Link href="/admin/moderation" className="text-sm text-coral-500 hover:underline font-medium">
               View moderation queue →
             </Link>
@@ -182,7 +184,7 @@ export default async function AdminDashboardPage() {
               {categories.slice(0, 6).map((cat) => (
                 <div key={cat.id} className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="truncate">{cat.iconName} {cat.name}</span>
+                    <span className="truncate">{cat.name}</span>
                     <span className="text-gray-500 font-medium">{cat._count.startups}</span>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-2">
@@ -201,3 +203,5 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Dashboard | Anshkosh Admin' };
