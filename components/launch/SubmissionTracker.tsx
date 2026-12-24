@@ -1,7 +1,7 @@
 "use client";
 import LocalDateInput from "@/components/ui/LocalDateInput";
 
-import Link from "next/link";
+import Link from "./ToolLink";
 import { useState } from "react";
 import { readSubmissions, SUBMISSION_STATUSES, submissionsCsv, type Submission } from "@/lib/founder-toolkit";
 import { safeLaunchUrl } from "@/lib/launch-resources";

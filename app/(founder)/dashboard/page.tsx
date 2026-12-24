@@ -2,6 +2,9 @@ import { countLabel } from "@/lib/count-label";
 import { PAYHIP, FOUNDER_SERVICE_PRICES, PRIORITY_REVIEW_TRUST_LINE } from "@/lib/founder-services";
 import { loginHref } from "@/lib/login-return";
 import DashboardModeControl from "@/components/account/DashboardModeControl";
+import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
+import ReferralBanner from "@/components/account/ReferralBanner";
+import { referralOverview } from "@/lib/referrals";
 
 export const metadata = { title: "Dashboard — Anshkosh", robots: { index: false, follow: false } };
 import { publicStartupWhere } from "@/lib/startup-visibility";
@@ -61,6 +64,7 @@ export default async function DashboardPage() {
     redirect(loginHref((await headers()).get("x-anshkosh-path")));
   }
 
+  const referral = session.user.emailVerified && !session.user.banned ? await referralOverview(session.user.id).catch(() => null) : null;
   const profile = await db.user.findUnique({ where: { id: session.user.id }, select: { name: true, founderMode: true } });
   if (!profile?.founderMode) return (
     <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:py-16">
@@ -72,6 +76,7 @@ export default async function DashboardPage() {
         <DashboardModeControl enabled={false} compact />
       </div>
       <div className="mt-8 flex flex-wrap gap-4"><Link href="/discover" className="inline-flex min-h-12 items-center rounded-xl bg-coral-600 px-5 font-semibold text-white hover:bg-coral-700">Explore startups</Link><Link href="/journal" className="inline-flex min-h-12 items-center rounded-xl border border-gray-300 bg-white px-5 font-semibold text-gray-800 hover:bg-gray-50">Read founder stories</Link></div>
+      {referral && <div className="mt-8"><ReferralBanner invite={referral} /></div>}
       <section className="mt-12 border-t border-gray-200 pt-6"><h2 className="text-lg font-semibold text-gray-900">Make yourself at home</h2><p className="mt-2 text-sm leading-relaxed text-gray-600">Your member or backer account can share feedback and apply to beta programs where available. Any saved startups and linked journal stories stay hidden publicly while founder mode is off. Building a startup? Turn founder mode on above.</p><Link href="/settings" className="mt-3 inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-4">Profile settings</Link></section>
     </div>
   );
@@ -169,6 +174,7 @@ export default async function DashboardPage() {
         <DashboardModeControl enabled compact />
       </div>
 
+      {referral && <div className="mb-6"><ReferralBanner invite={referral} /></div>}
       <dl className="mb-8 grid grid-cols-3 divide-x divide-gray-100 rounded-2xl border border-gray-200 bg-white">
         <div className="px-4 py-4 sm:px-6">
           <dt className="text-xs font-semibold uppercase tracking-wider text-gray-600">Startups</dt>
@@ -241,6 +247,8 @@ export default async function DashboardPage() {
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <h3 id={`startup-${startup.id}`} className="truncate text-base font-bold text-gray-900">{startup.name}</h3>
                       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cfg.badgeCls}`}>{cfg.label}</span>
+                      <PaidPlacementBadge startup={startup} />
+                      {startup.priorityReview && <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">Priority review</span>}
                       {startup.revision && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{startup.revision.status === "REJECTED" ? "Changes need attention" : "Changes awaiting review"}</span>}
                       {startup.betaTesterProgram?.enabled && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">Beta signups open</span>}
                     </div>
@@ -281,6 +289,7 @@ export default async function DashboardPage() {
                           <MessageSquare size={14} aria-hidden="true" /> Discussion
                           {startup._count.comments > 0 && <span className={countClass}>{startup._count.comments}<span className="sr-only"> comments</span></span>}
                         </Link>
+                        <Link href="/dashboard/referrals" className={actionClass}>Invite people{referral ? ` · ${referral.count}` : ""}</Link>
                         <Link href={`/startup/${startup.id}/beta-testers`} className={actionClass}>
                           <UsersRound size={14} aria-hidden="true" /> Beta testers
                         </Link>

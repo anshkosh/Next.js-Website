@@ -36,7 +36,7 @@ async function allocate(tx: Tx, startupId: string, temporary: boolean, explicitO
   const sortOrder = explicitOrder ?? (temporary ? (order._min.sortOrder ?? 0) - 1 : (order._max.sortOrder ?? -1) + 1);
   const featuredUntil = temporary ? new Date(now.getTime() + 24 * 60 * 60 * 1000) : null;
   await tx.featuredStartup.upsert({
-    where: { startupId }, create: { startupId, sortOrder, featuredUntil }, update: { sortOrder, featuredUntil },
+    where: { startupId }, create: { startupId, sortOrder, featuredUntil }, update: { sortOrder, featuredFrom: null, featuredUntil },
   });
   return { startupName: startup.name, featuredUntil };
 }

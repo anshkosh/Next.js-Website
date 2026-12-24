@@ -8,6 +8,7 @@ import RemovalButton from "@/components/admin/RemovalButton";
 import Image from "next/image";
 import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
 import { FeatureControls } from "@/components/admin/PaidPlacementControls";
+import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { paidFeaturedWhere } from "@/lib/founder-services";
 import StartupsClientFilters from "./StartupsClientFilters";
 import { requireStaffPage } from "@/lib/staff-session";
@@ -134,7 +135,7 @@ export default async function AdminStartupsPage(props: {
                     </Link>
                   </TableCell>
                   <TableCell>{startup.category.name}</TableCell>
-                  <TableCell>{getStatusBadge(startup.status)}</TableCell>
+                  <TableCell>{getStatusBadge(startup.status)}<PaidPlacementBadge startup={startup} />{startup.priorityReview && <span className="block text-xs font-semibold text-amber-800">Priority review</span>}</TableCell>
                   <TableCell>{startup.upvoteCount}</TableCell>
                   <TableCell>{startup.downvoteCount}</TableCell>
                   <TableCell>{startup.signalCount}</TableCell>

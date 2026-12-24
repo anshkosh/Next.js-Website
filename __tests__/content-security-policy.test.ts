@@ -4,14 +4,14 @@ import { NextRequest } from "next/server";
 import { contentSecurityPolicy } from "@/lib/content-security-policy";
 import { proxy } from "../proxy";
 
-it("uses fresh matching SSR/response nonces and ignores visitor-supplied policy headers", () => {
+it("uses fresh matching SSR/response nonces and ignores visitor-supplied policy headers", async () => {
   vi.stubEnv("NODE_ENV", "production");
   try {
     const request = new NextRequest("https://www.anshkosh.com/settings", { headers: {
       "x-nonce": "attacker-value", "Content-Security-Policy": "script-src * 'unsafe-inline'",
     } });
-    const first = proxy(request);
-    const second = proxy(request);
+    const first = await proxy(request);
+    const second = await proxy(request);
     const policy = first.headers.get("Content-Security-Policy")!;
     const nonce = first.headers.get("x-middleware-request-x-nonce")!;
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);

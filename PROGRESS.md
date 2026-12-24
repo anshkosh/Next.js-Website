@@ -1,5 +1,17 @@
 # Progress
 
+## 24 December 2026 — loading, badges and invitations (draft)
+
+Added route placeholders, paid placement indicators and referral attribution.
+The referral migration is additive. Draft only, with no production deployment.
+
+
+## 24 December 2026 — connected founder tools (draft)
+
+Prepared private per-startup workspaces and tool draft storage. The new migration
+is additive. No production release has been made.
+
+
 ## 24 December 2026 — admin review controls (draft)
 
 Added bulk review, search, account controls, Wall scheduling and numeric milestone
