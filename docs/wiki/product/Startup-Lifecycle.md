@@ -1,5 +1,12 @@
 # Startup lifecycle
 
+## Paid placement indicators
+
+An active paid featured placement displays the number of days remaining,
+rounded up, on the startup profile, owner dashboard and admin startup list.
+Priority review appears while the submission is marked for priority review.
+
+
 ## Statuses
 
 `StartupStatus` in `prisma/schema.prisma`:

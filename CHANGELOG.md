@@ -1,5 +1,11 @@
 # Website changelog
 
+## Unreleased — loading states and invitations
+
+- Add route-specific loading placeholders and remaining-day paid placement badges.
+- Add personal invitation links and verified signup counts without rewards.
+
+
 ## Unreleased — connected founder tools
 
 - Add private per-startup tool drafts, shared profile details, directory tracking links and Indian directory options.

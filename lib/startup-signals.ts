@@ -33,6 +33,7 @@ export function signalSnapshotQuery(now = new Date()) {
       (SELECT COUNT(*)::int FROM "StartupUpdate" u WHERE u."startupId" = s.id AND u.status = 'APPROVED') AS "updateCount",
       EXISTS (
         SELECT 1 FROM "FeaturedStartup" f WHERE f."startupId" = s.id
+          AND (f."featuredFrom" IS NULL OR f."featuredFrom" <= ${now})
           AND (f."featuredUntil" IS NULL OR f."featuredUntil" > ${now})
       ) AS featured,
       (SELECT COUNT(DISTINCT activity.day)::int FROM (
@@ -74,7 +75,7 @@ export function signalSnapshotQuery(now = new Date()) {
 export function signalNextChangeQuery(now = new Date()) {
   return Prisma.sql`
     SELECT MIN(boundary) AT TIME ZONE 'UTC' AS "nextChange" FROM (
-      SELECT MIN("featuredUntil") AS boundary FROM "FeaturedStartup" WHERE "featuredUntil" > (${now}::timestamptz AT TIME ZONE 'UTC')
+      SELECT MIN(boundary) AS boundary FROM (SELECT "featuredUntil" AS boundary FROM "FeaturedStartup" UNION ALL SELECT "featuredFrom" AS boundary FROM "FeaturedStartup") dates WHERE boundary > (${now}::timestamptz AT TIME ZONE 'UTC')
       UNION ALL
       SELECT MIN("createdAt") FROM "StartupUpdate" WHERE status = 'APPROVED' AND "createdAt" > (${now}::timestamptz AT TIME ZONE 'UTC')
       UNION ALL
