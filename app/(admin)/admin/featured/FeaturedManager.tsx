@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import WallSchedule from "@/components/admin/WallSchedule";
 import { ArrowUp, ArrowDown, Trash2, Plus, Star, Clock3, Zap } from "lucide-react";
 import {
   addFeaturedStartup,
@@ -16,6 +17,7 @@ type FeaturedItem = {
   id: string;
   sortOrder: number;
   featuredUntil: Date | string | null;
+  featuredFrom: Date | string | null;
   startup: {
     id: string;
     name: string;
@@ -56,6 +58,7 @@ export default function FeaturedManager({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [selectedStartupId, setSelectedStartupId] = useState("");
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const featuredStartupIds = new Set(featuredList.map((item) => item.startup.id));
@@ -95,7 +98,11 @@ export default function FeaturedManager({
 
   const handleMove = (index: number, direction: "up" | "down") => {
     const newIndex = direction === "up" ? index - 1 : index + 1;
-    if (newIndex < 0 || newIndex >= featuredList.length) return;
+    moveTo(index, newIndex);
+  };
+
+  const moveTo = (index: number, newIndex: number) => {
+    if (newIndex < 0 || newIndex >= featuredList.length || index === newIndex || index < 0 || index >= featuredList.length) return;
 
     const reordered = [...featuredList];
     const [moved] = reordered.splice(index, 1);
@@ -173,6 +180,7 @@ export default function FeaturedManager({
         </div>
       </section>
 
+      <p className="text-sm text-gray-600">Drag entries to reorder, or use the move buttons. Schedules use UTC.</p>
       {/* Featured List */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/50 p-4">
@@ -192,6 +200,11 @@ export default function FeaturedManager({
             {featuredList.map((item, index) => (
               <div
                 key={item.id}
+                draggable={!isPending}
+                onDragStart={() => setDragIndex(index)}
+                onDragEnd={() => setDragIndex(null)}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => { e.preventDefault(); if (dragIndex !== null) moveTo(dragIndex, index); setDragIndex(null); }}
                 className="p-4 flex items-center justify-between gap-4 hover:bg-gray-50 transition-colors"
               >
                 <div className="flex items-center gap-3">
@@ -215,6 +228,7 @@ export default function FeaturedManager({
 
                   <div>
                     <h4 className="font-bold text-gray-900 text-sm">{item.startup.name}</h4>
+                    <WallSchedule id={item.id} from={item.featuredFrom} until={item.featuredUntil} />
                     {item.startup.wallOptIn === false && (
                       item.startup.wallAdminPlacement
                         ? <p className="text-xs text-gray-600">Admin placement</p>

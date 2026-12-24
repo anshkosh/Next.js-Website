@@ -20,6 +20,9 @@ export async function updateSetting(key: string, value: string) {
     return { error: "Unauthorized. Admin role required." };
   }
 
+  if (key === "upvote_milestones") {
+    try { const n: unknown = JSON.parse(value); if (!Array.isArray(n) || n.length > 30 || n.some(v => !Number.isSafeInteger(v) || v < 1 || v > 1000000) || new Set(n).size !== n.length) return { error: "Enter distinct positive whole-number milestones." }; } catch { return { error: "Invalid milestones." }; }
+  }
   try {
     await db.appSetting.upsert({
       where: { key },

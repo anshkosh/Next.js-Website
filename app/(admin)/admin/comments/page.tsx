@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import BulkSelection from "@/components/admin/BulkSelection";
 import CommentModerationList from "./CommentModerationList";
 import { requireStaffPage } from "@/lib/staff-session";
 
@@ -81,7 +82,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
   }));
   const hasNext = rows.length > pageSize;
 
-  return <div className="mx-auto max-w-5xl space-y-6">
+  return <BulkSelection kind="comments"><div className="mx-auto max-w-5xl space-y-6">
     <header className="space-y-2">
       <h1 className="font-heading text-3xl font-bold">Comment controls</h1>
       <p className="text-sm text-gray-600">Edit comments into review, publish or hide them with a reason, and remove them from public view with a recoverable staff record. Admins can restore removed comments. Product criticism stays publishable.</p>
@@ -108,5 +109,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
       {page > 1 ? <Link className="min-h-11 inline-flex items-center underline" href={`/admin/comments?status=${status}&page=${page - 1}${query ? `&q=${encodeURIComponent(query)}` : ""}`}>Previous page</Link> : <span />}
       {hasNext && <Link className="min-h-11 inline-flex items-center underline" href={`/admin/comments?status=${status}&page=${page + 1}${query ? `&q=${encodeURIComponent(query)}` : ""}`}>Next page</Link>}
     </nav>
-  </div>;
+  </div></BulkSelection>;
 }
+
+export const metadata = { title: 'Comments | Anshkosh Admin' };

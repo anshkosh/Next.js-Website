@@ -179,8 +179,9 @@ describe("founder toolkit workflows", () => {
     await act(async () => { select.value = "Accepted"; select.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(readSubmissions(localStorage.getItem("anshkosh-submissions-v1:guest")!)[0]).toMatchObject({ status: "Accepted", listingUrl: "https://example.com/listing" });
     expect(container.querySelector('a[href="https://example.com/listing"]')).not.toBeNull();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     await act(async () => (container.querySelector('button[aria-label="Remove Product Hunt from tracker"]') as HTMLButtonElement).click());
-    expect(readSubmissions(localStorage.getItem("anshkosh-submissions-v1:guest")!)).toHaveLength(5);
+    expect(readSubmissions(localStorage.getItem("anshkosh-submissions-v1:guest")!)).toHaveLength(DEFAULT_SUBMISSIONS.length - 1);
   });
   it("copies the actual export and provides selectable text if clipboard access is blocked", async () => {
     const copy = vi.fn().mockResolvedValue(undefined); vi.stubGlobal("navigator", { clipboard: { writeText: copy } });

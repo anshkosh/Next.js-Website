@@ -3,9 +3,12 @@ import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { suspendStartup, unsuspendStartup } from "@/app/actions/admin.actions";
 import Link from "next/link";
+import BulkSelection, { BulkCheck } from "@/components/admin/BulkSelection";
+import RemovalButton from "@/components/admin/RemovalButton";
 import Image from "next/image";
 import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
 import { FeatureControls } from "@/components/admin/PaidPlacementControls";
+import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { paidFeaturedWhere } from "@/lib/founder-services";
 import StartupsClientFilters from "./StartupsClientFilters";
 import { requireStaffPage } from "@/lib/staff-session";
@@ -76,7 +79,7 @@ export default async function AdminStartupsPage(props: {
   };
 
   return (
-    <div className="space-y-6">
+    <BulkSelection kind="startups"><div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold font-heading">Startups</h1>
         <span className="text-sm text-gray-500">{totalCount} startups found</span>
@@ -122,7 +125,7 @@ export default async function AdminStartupsPage(props: {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium"><BulkCheck id={startup.id} name={startup.name} />
                     <Link
                       href={startup.status === "PENDING_REVIEW" ? `/admin/moderation/${startup.id}` : `/startups/${startup.slug}`}
                       prefetch={startup.status === "PENDING_REVIEW" ? false : undefined}
@@ -132,13 +135,14 @@ export default async function AdminStartupsPage(props: {
                     </Link>
                   </TableCell>
                   <TableCell>{startup.category.name}</TableCell>
-                  <TableCell>{getStatusBadge(startup.status)}</TableCell>
+                  <TableCell>{getStatusBadge(startup.status)}<PaidPlacementBadge startup={startup} />{startup.priorityReview && <span className="block text-xs font-semibold text-amber-800">Priority review</span>}</TableCell>
                   <TableCell>{startup.upvoteCount}</TableCell>
                   <TableCell>{startup.downvoteCount}</TableCell>
                   <TableCell>{startup.signalCount}</TableCell>
                   <TableCell>{startup.founder?.name || "Unknown"}</TableCell>
                   <TableCell>{startup.createdAt.toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
+                    {isAdmin && <RemovalButton kind="STARTUP" id={startup.id} name={startup.name} />}
                     {isAdmin && startup.status === "LIVE" && <details className="mb-2 text-left">
                       <summary className="cursor-pointer text-sm font-medium">Paid placement</summary>
                       <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />
@@ -195,6 +199,8 @@ export default async function AdminStartupsPage(props: {
           ))}
         </div>
       )}
-    </div>
+    </div></BulkSelection>
   );
 }
+
+export const metadata = { title: 'Startups | Anshkosh Admin' };

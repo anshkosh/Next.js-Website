@@ -17,6 +17,10 @@ export function isPaidFeatured(startup: { featuredFrom: Date | null; featuredUnt
     startup.featuredFrom <= now && startup.featuredUntil > now);
 }
 
+export function featuredDaysRemaining(startup: { featuredFrom: Date | null; featuredUntil: Date | null }, now = new Date()) {
+  return isPaidFeatured(startup, now) && startup.featuredUntil ? Math.ceil((startup.featuredUntil.getTime() - now.getTime()) / 86400000) : 0;
+}
+
 export function paidFeaturedWhere(now = new Date()) {
   return { featuredFrom: { lte: now }, featuredUntil: { gt: now } };
 }

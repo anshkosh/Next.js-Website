@@ -6,6 +6,7 @@ import { exportLaunchKit, type LaunchKitData } from "@/lib/launch-resources";
 import { launchLinkStyle } from "./LaunchToolLayout";
 import { EMPTY_KIT, FOUNDER_KEY, KIT_KEY, readFounder, readKit } from "@/lib/founder-toolkit";
 import { useBrowserDraft } from "./useBrowserDraft";
+import { useConnectedDrafts } from "./ConnectedDrafts";
 import { ClearDraft, DraftNotice } from "./ToolFields";
 
 const fields = [
@@ -16,6 +17,7 @@ const fields = [
 ] as const;
 
 export default function LaunchKit({ initialData = EMPTY_KIT, fromProfile = false }: { initialData?: LaunchKitData; fromProfile?: boolean }) {
+  const connected = useConnectedDrafts();
   const [profileKit, setProfileKit] = useState(initialData);
   const draft = useBrowserDraft(KIT_KEY, raw => raw ? readKit(raw) : initialData);
   const shared = useBrowserDraft(FOUNDER_KEY, readFounder);
@@ -52,8 +54,8 @@ export default function LaunchKit({ initialData = EMPTY_KIT, fromProfile = false
   return (
     <>
       <aside className="mb-7 rounded-xl border border-coral-200 bg-coral-50 p-5 text-sm leading-relaxed text-gray-700">
-        {fromProfile ? "Prefilled from your saved startup profile. Pending revisions are not included." : "Your kit is saved in this browser on this device. Shared startup details carry across your free founder tools."}
-        <p className="mt-2">{fromProfile ? "Edits here are temporary and do not change your startup profile. Copy, download, or choose to reuse these details in your free tools before leaving." : "To start from a saved profile, choose Open launch kit on its dashboard card, then reuse its details."}</p>
+        {fromProfile ? "Prefilled from your saved startup profile. Pending revisions are not included." : connected ? "Your kit is private to this startup. Shared details carry across its tools." : "Your kit is saved in this browser on this device. Shared startup details carry across your free founder tools."}
+        <p className="mt-2">{fromProfile ? "Edits here are temporary and do not change your startup profile. Copy, download, or choose to reuse these details in your free tools before leaving." : connected ? "Edits remain private and do not change your public startup profile." : "To start from a saved profile, choose Open launch kit on its dashboard card, then reuse its details."}</p>
         {fromProfile && <p className="mt-2">Reusing details replaces the shared startup details in this browser. Other tool drafts remain; download and clear them before switching startups.</p>}
         <p className="mt-2">No automatic submissions, invented traction or AI-generated claims.</p>
       </aside>
@@ -62,7 +64,7 @@ export default function LaunchKit({ initialData = EMPTY_KIT, fromProfile = false
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => copy(exportLaunchKit(kit), "Full launch kit")} className="rounded-lg bg-coral-600 px-4 py-3 text-sm font-semibold text-white hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500">Copy full kit</button>
         <button type="button" onClick={download} className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold hover:border-coral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500">Download text kit</button>
-        {!fromProfile && <Link href="/dashboard" className={launchLinkStyle}>Use an existing startup →</Link>}
+        {!fromProfile && !connected && <Link href="/dashboard" className={launchLinkStyle}>Use an existing startup →</Link>}
         {fromProfile && <button type="button" onClick={reuseInTools} className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold hover:border-coral-400">Use these details in free tools</button>}
       </div>
       <p role="status" aria-live="polite" className="mb-5 min-h-6 text-sm text-gray-700">{status}</p>

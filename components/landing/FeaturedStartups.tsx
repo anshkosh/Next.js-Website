@@ -16,6 +16,7 @@ export default async function FeaturedStartups({ cookieId, compactTop = false }:
     where: {
       startup: publicStartupWhere,
       OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }],
+      AND: [{ OR: [{ featuredFrom: null }, { featuredFrom: { lte: now } }] }],
     },
     orderBy: { sortOrder: "asc" },
     select: { startup: { select: publicStartupCardSelect(visitorCookieId) } },

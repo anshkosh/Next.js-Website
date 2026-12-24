@@ -1,4 +1,5 @@
 "use server";
+import { removeContentRecord } from "@/lib/content-removal";
 import { ownsPitchDeck } from "@/lib/validators/pitch-deck.schema";
 import { mergeStartupMetadata } from "@/lib/startup-metadata";
 import { savePublishedRevision } from "@/lib/startup-revisions";
@@ -265,38 +266,12 @@ export async function updateStartup(formData: FormData) {
 
 export async function deleteStartup(id: string) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session || !session.user) {
-      return { error: "Unauthorized" };
-    }
-
-    const existingStartup = await db.startup.findUnique({
-      where: { id },
-    });
-
-    if (!existingStartup) {
-      return { error: "Startup not found" };
-    }
-
-    if (existingStartup.founderId !== session.user.id) {
-      return { error: "Unauthorized" };
-    }
-
-    await db.$transaction(async tx => {
-      await tx.startupRevision.deleteMany({ where: { startupId: id } });
-      await tx.founderJournalEntry.updateMany({ where: { startupId: id }, data: { startupId: null } });
-      await tx.startup.delete({ where: { id } });
-    });
-
-    revalidatePath("/dashboard");
-    return { success: true };
-  } catch (error) {
-    logger.error("Delete startup error:", error);
-    return { error: "Internal server error" };
-  }
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user.emailVerified || session.user.banned) return { error: "Unauthorized" };
+    const result = await removeContentRecord("STARTUP", id, session.user.id, "Owner requested removal", session.user.id);
+    if ("success" in result && result.success) revalidatePath("/dashboard");
+    return result;
+  } catch { return { error: "Startup could not be removed." }; }
 }
 
 export async function submitForReview(id: string) {

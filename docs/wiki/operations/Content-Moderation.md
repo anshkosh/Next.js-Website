@@ -1,5 +1,16 @@
 # AI-assisted content moderation
 
+## Admin review tools
+
+The admin dashboard links to each queue. Staff can select up to 50 items for a
+batch decision, with a reason required for hiding or deleting. Individual
+actions retain their existing authorization and review checks. Content review
+supports type filtering and displays the UTC daily AI request count. Use
+Ctrl/Cmd+K to find pages, startups, users and comments. Account management and
+Wall scheduling require an administrator. Wall dates are optional and use UTC.
+Account deletion is reversible and revokes active sessions.
+
+
 This release uses the existing VPS sync worker and Cloudflare Workers AI directly.
 It does not deploy a Cloudflare Worker, use AI Gateway credits, or change Arush's
 R2 account. Keep the Anshkosh Cloudflare account on **Workers Free**.
@@ -173,3 +184,7 @@ Setting `AI_MODERATION_ENABLED=false` stops AI calls without publishing pending
 content. Human review remains available. Roll back only through the standard
 compatible-release procedure; do not reverse the additive migration or erase
 moderation/source records as a rollback shortcut.
+
+## Reversible removal
+
+Verified admins can remove startups and restore removed content from /admin/removals. Verified reviewers can remove updates and journal entries and undo their own removals. Removal records retain the reason and prior state. Owners can undo their own startup removal. Scheduled journal approval requires a new review after restoration. Existing comment removal and restoration remain available in Comments.

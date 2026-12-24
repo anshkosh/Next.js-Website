@@ -159,7 +159,7 @@ export default function UpdateManager({ startupId }: { startupId: string }) {
         } else if (res.data) {
           setUpdates([res.data as Update, ...updates]);
           setIsEditing(null);
-          setStatus("Update saved for moderation. It will appear publicly after approval.");
+          setStatus("Update submitted for review. Safe text may publish automatically after its safety check.");
         }
       } else if (isEditing) {
         const res = await editUpdate(isEditing, {
@@ -172,7 +172,7 @@ export default function UpdateManager({ startupId }: { startupId: string }) {
         } else if (res.data) {
           setUpdates(updates.map((u) => (u.id === isEditing ? (res.data as Update) : u)));
           setIsEditing(null);
-          setStatus("Changes saved for moderation. This update is hidden publicly until approved.");
+          setStatus("Changes submitted for review. The update stays hidden until approved or automatically cleared.");
         }
       }
 

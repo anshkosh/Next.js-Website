@@ -31,3 +31,5 @@ export default async function AdminSettingsPage() {
     </div>
   );
 }
+
+export const metadata = { title: 'Settings | Anshkosh Admin' };
