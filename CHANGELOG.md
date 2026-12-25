@@ -1,5 +1,9 @@
 # Website changelog
 
+## Unreleased — default admin session
+
+- Remember the verified default admin account for 30 days with daily renewal. Other accounts retain the seven-day policy. Sign-out still revokes the session immediately.
+
 ## Unreleased — loading states and invitations
 
 - Add route-specific loading placeholders and remaining-day paid placement badges.
