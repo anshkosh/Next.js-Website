@@ -16,6 +16,7 @@
     "@aws-sdk/client-s3": "^3.1112.0",
     "@base-ui/react": "^1.7.0",
     "@better-auth/prisma-adapter": "^1.7.14",
+    "@grafana/faro-web-sdk": "^2.18.0",
     "@prisma/client": "^6.19.3",
     "@react-email/components": "^1.0.12",
     "babel-plugin-react-compiler": "^1.0.0",

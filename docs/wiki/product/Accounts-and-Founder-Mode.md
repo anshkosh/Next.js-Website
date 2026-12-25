@@ -8,6 +8,14 @@ Verified members can copy a personal invite link from the dashboard or
 appear in the count. There are no referral rewards.
 
 
+## First source of a sign-up
+
+`proxy.ts` sets a first-party cookie, `anshkosh_first_source`, on the first page view:
+the referring site's name and `utm_source`, `utm_medium` and `utm_campaign`, or `direct`.
+It lasts 30 days and is never overwritten. Creating an account copies it to
+`SignupSource`. Values that are not short plain tags are dropped, so an email address in
+a link is never stored. The row is part of the account download and is deleted with the account.
+
 ## Connected launch workspace
 
 Open a startup's launch kit from the dashboard to work across its private

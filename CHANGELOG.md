@@ -1,5 +1,11 @@
 # Website changelog
 
+## Unreleased — visitor monitoring and first sources
+
+- Report page speed and browser errors to Grafana Faro in production, without query strings, account ids or email addresses. Off until `NEXT_PUBLIC_FARO_URL` is set before a build.
+- Save the first referring site and campaign tags with each new account, for counting which channels bring founders. Included in account downloads and deleted with the account.
+
+
 ## Unreleased — loading states and invitations
 
 - Add route-specific loading placeholders and remaining-day paid placement badges.

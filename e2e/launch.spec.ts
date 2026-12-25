@@ -291,6 +291,7 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
     await db.$transaction(async tx => {
       await tx.referralSignup.deleteMany({ where: { OR: [{ user: { email: { in: accounts } } }, { invite: { user: { email: { in: accounts } } } }] } });
       await tx.referralInvite.deleteMany({ where: { user: { email: { in: accounts } } } });
+      await tx.signupSource.deleteMany({ where: { user: { email: { in: accounts } } } });
       await tx.user.deleteMany({ where: { email: { in: accounts } } });
     });
   }
@@ -1104,6 +1105,7 @@ test("founder mode hides every owned startup publicly and restores approved visi
     await db.$transaction(async tx => {
       await tx.referralSignup.deleteMany({ where: { OR: [{ userId: owner.id }, { invite: { userId: owner.id } }] } });
       await tx.referralInvite.deleteMany({ where: { userId: owner.id } });
+      await tx.signupSource.deleteMany({ where: { userId: owner.id } });
       await tx.user.delete({ where: { id: owner.id } });
     });
   }
@@ -1218,6 +1220,7 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
     expect(signup.ok()).toBe(true);
     const user = await db.user.update({ where: { email: invited }, data: { emailVerified: true } });
     expect(await db.referralSignup.findUnique({ where: { userId: user.id } })).toBeTruthy();
+    expect(await db.signupSource.findUnique({ where: { userId: user.id } })).toMatchObject({ source: null, referrerHost: null });
     await page.reload();
     await expect(page.getByText("Verified signups").locator("..")).toContainText("1");
   } finally { await context.close(); }

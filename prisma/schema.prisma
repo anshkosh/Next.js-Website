@@ -39,6 +39,7 @@ model User {
   founderEntries FounderJournalEntry[]
   referralInvite ReferralInvite?
   referralSignup ReferralSignup?
+  signupSource   SignupSource?
 }
 
 model Session {
@@ -703,6 +704,16 @@ model ReferralInvite {
   code String @unique
   signups ReferralSignup[]
   createdAt DateTime @default(now())
+}
+// Where a new account first came from: campaign tags and a site name, nothing about the person.
+model SignupSource {
+  userId       String   @id
+  user         User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  source       String?
+  medium       String?
+  campaign     String?
+  referrerHost String?
+  createdAt    DateTime @default(now())
 }
 model ReferralSignup {
   userId String @id

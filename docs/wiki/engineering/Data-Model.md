@@ -19,6 +19,7 @@ Source of truth: `prisma/schema.prisma`. The database is PostgreSQL 15.
 | `CommenterBlock` | Comment-only email restriction | HMAC of a verified commenter email, reason, staff actor, expiry and revocation; no duplicate raw email |
 | `ModerationAccountBan` | Account-ban audit | Target, originating comment, staff actor, reason, expiry and revocation; uses Better Auth's existing `User.banned` fields |
 | `JournalPost`, `JournalCategory` | Journal content | Quill Delta JSON plus rendered HTML; `DRAFT`/`PUBLISHED` |
+| `SignupSource` | First referring site and campaign tags of a new account | One row per account; removed with the account |
 | `NewsletterSubscriber` | Email signups | |
 | `AppSetting` | Key/value site settings | Edited at `/admin/settings` |
 

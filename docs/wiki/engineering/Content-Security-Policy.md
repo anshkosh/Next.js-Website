@@ -20,6 +20,10 @@ the product supports external profile/journal images and image editing. Styles
 retain unsafe-inline for React animations, cropping and Quill; this exception
 does not allow inline JavaScript. Review tighter style handling separately.
 
+When `NEXT_PUBLIC_FARO_URL` holds a `grafana.net` address in production, its origin is
+added to `connect-src` so page speed and error reports can be sent. `lib/faro.ts`
+removes query strings, private ids and email addresses from every report first.
+
 API responses and assets bypass this proxy. Existing download routes retain their
 own PDF sandbox, no-store and access checks. CSP does not replace file-content
 validation, authentication, ownership checks or HTML sanitization.

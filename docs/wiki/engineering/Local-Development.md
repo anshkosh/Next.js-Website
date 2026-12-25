@@ -52,6 +52,7 @@ Names only. Production values live in `/var/www/anshkosh-shared/.env` on the VPS
 | `BREVO_API_KEY`, `EMAIL_FROM` | Outgoing email |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot protection on forms |
 | `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_APP_URL` | Absolute URLs; production values normalise to `https://www.anshkosh.com` |
+| `NEXT_PUBLIC_FARO_URL` | Grafana Faro collector address; built into the browser code, so it must be set before the build. Empty turns monitoring off |
 | `LOG_LEVEL` | Winston log level |
 
 Without `DATABASE_URL`, some public pages (for example `/categories`) render a placeholder instead of failing.
