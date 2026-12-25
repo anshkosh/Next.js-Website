@@ -86,6 +86,15 @@ export async function getActivitySignals(ids: string[]) {
   return new Map(rows.filter(row => wanted.has(row.id)).map(row => [row.id, activitySignals(row)]));
 }
 
+// Orders rows by the leaderboard's own signal total. Array sort is stable, so
+// rows with equal signals keep the order the query returned them in.
+export async function sortBySignals<T extends { id: string }>(rows: T[]) {
+  if (!process.env.DATABASE_URL || rows.length === 0) return rows;
+  const scores = new Map(rankSignals(await activitySnapshot()).map(row => [row.id, row.leaderboardScore]));
+  const score = (row: T) => scores.get(row.id) ?? Number.NEGATIVE_INFINITY;
+  return [...rows].sort((a, b) => score(b) === score(a) ? 0 : score(b) - score(a));
+}
+
 export async function withActivitySignals<T extends { id: string }>(startups: T[]) {
   const signals = await getActivitySignals(startups.map(startup => startup.id));
   return startups.map(startup => ({ ...startup, activitySignals: signals.get(startup.id) }));

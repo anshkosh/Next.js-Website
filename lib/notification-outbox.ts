@@ -14,7 +14,7 @@ export async function storeSubmissionNotifications(tx: Prisma.TransactionClient,
   const admin = await storeNotification(tx, "notification", "new_submission", { startupName, founderName, category });
   const timing = await tx.appSetting.findUnique({ where: { key: "free_review_timing" }, select: { value: true } });
   const founder = await storeNotification(tx, "email", "startup_submitted", {
-    template: "startup_submitted", to: founderEmail, data: { startupName, freeReviewTiming: timing?.value || "Free review timing to be confirmed" },
+    template: "startup_submitted", to: founderEmail, data: { startupName, freeReviewTiming: timing?.value || "to be confirmed" },
   });
   return [admin.id, founder.id];
 }

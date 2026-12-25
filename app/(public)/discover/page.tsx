@@ -3,7 +3,7 @@ import { paidFeaturedWhere } from "@/lib/founder-services";
 import { publicStartupWhere } from "@/lib/startup-visibility";
 import { startupSearchWhere } from "@/lib/startup-search";
 import { publicStartupCard, publicStartupCardSelect } from "@/lib/public-startup-card";
-import { withActivitySignals } from "@/lib/leaderboard";
+import { sortBySignals, withActivitySignals } from "@/lib/leaderboard";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import StartupCard from "@/components/startup/StartupCard";
@@ -18,7 +18,9 @@ import PublicPageIntro from "@/components/layout/PublicPageIntro";
 export const dynamic = "force-dynamic";
 
 const SORTS = [
-  { value: "votes", label: "Most signals", orderBy: [{ signalCount: "desc" }, { createdAt: "desc" }] },
+  // Signals include activity points that are computed, not stored, so this option
+  // is ordered by sortBySignals; the query order breaks ties by newest.
+  { value: "votes", label: "Most signals", orderBy: [{ createdAt: "desc" }] },
   { value: "newest", label: "Newest", orderBy: [{ createdAt: "desc" }] },
   { value: "updated", label: "Recently updated", orderBy: [{ updatedAt: "desc" }] },
 ] as const satisfies { value: string; label: string; orderBy: Prisma.StartupOrderByWithRelationInput[] }[];
@@ -28,6 +30,15 @@ export const metadata = seoMetadata({
   description: "Browse Indian startup profiles by category, review the evidence founders share, and join public discussions.",
   path: "/discover",
 });
+
+async function startupsBySignals(where: Prisma.StartupWhereInput, cookieId: string | undefined, skip: number, take: number) {
+  const ids = (await sortBySignals(await db.startup.findMany({ where, select: { id: true }, orderBy: [...SORTS[0].orderBy] })))
+    .slice(skip, skip + take).map(row => row.id);
+  if (!ids.length) return [];
+  const rows = await db.startup.findMany({ where: { ...where, id: { in: ids } }, select: publicStartupCardSelect(cookieId) });
+  const byId = new Map(rows.map(row => [row.id, row]));
+  return ids.flatMap(id => byId.get(id) ?? []);
+}
 
 export default async function DiscoverPage(props: {
   searchParams?: Promise<{
@@ -87,13 +98,15 @@ export default async function DiscoverPage(props: {
   const unfiltered = !categorySlug && !query;
 
   const [startups, totalCount, categories, featured] = await Promise.all([
-    db.startup.findMany({
-      where,
-      select: publicStartupCardSelect(cookieId),
-      orderBy: sort.orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
+    sort === SORTS[0]
+      ? startupsBySignals(where, cookieId, (page - 1) * pageSize, pageSize)
+      : db.startup.findMany({
+          where,
+          select: publicStartupCardSelect(cookieId),
+          orderBy: sort.orderBy,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
     db.startup.count({ where }),
     db.category.findMany({
       orderBy: { sortOrder: "asc" },
@@ -171,8 +184,8 @@ export default async function DiscoverPage(props: {
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {formattedStartups.length > 0 ? (
-            formattedStartups.map((startup) => (
-              <StartupCard key={startup.id} startup={startup} />
+            formattedStartups.map((startup, index) => (
+              <StartupCard key={startup.id} startup={startup} preloadLogo={index < 3} />
             ))
           ) : (
             <div className="col-span-full rounded-2xl border border-gray-100 bg-white">

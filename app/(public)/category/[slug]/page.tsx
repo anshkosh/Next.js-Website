@@ -1,7 +1,7 @@
 import { countLabel } from "@/lib/count-label";
 import { publicStartupWhere } from "@/lib/startup-visibility";
 import { publicStartupCard, publicStartupCardSelect } from "@/lib/public-startup-card";
-import { withActivitySignals } from "@/lib/leaderboard";
+import { sortBySignals, withActivitySignals } from "@/lib/leaderboard";
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import StartupCard from "@/components/startup/StartupCard";
@@ -17,13 +17,18 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
   if (!process.env.DATABASE_URL) notFound();
   const { slug } = await props.params;
-  const category = await db.category.findUnique({ where: { slug }, select: { name: true, description: true } });
+  const category = await db.category.findUnique({ where: { slug }, select: { name: true, description: true, _count: { select: { startups: { where: publicStartupWhere } } } } });
   if (!category) notFound();
-  return seoMetadata({
-    title: `${category.name} Startups — Anshkosh`,
-    description: category.description || `Explore ${category.name} startups on Anshkosh.`,
-    path: `/category/${slug}`,
-  });
+  // Some category names carry an emoji, which reads as noise in search results.
+  const name = category.name.replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, "").trim();
+  return {
+    ...seoMetadata({
+      title: `${name} Startups — Anshkosh`,
+      description: category.description || `Explore ${name} startups on Anshkosh.`,
+      path: `/category/${slug}`,
+    }),
+    ...(category._count.startups === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 export async function generateStaticParams() {
@@ -50,13 +55,10 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
       ...publicStartupWhere,
     },
     select: publicStartupCardSelect(cookieId),
-    orderBy: [
-      { signalCount: "desc" },
-      { createdAt: "desc" },
-    ],
+    orderBy: { createdAt: "desc" },
   });
 
-  const formattedStartups = await withActivitySignals(startups.map(publicStartupCard));
+  const formattedStartups = await withActivitySignals((await sortBySignals(startups)).map(publicStartupCard));
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
@@ -73,8 +75,8 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
 
       <div className="flex flex-col gap-4">
         {formattedStartups.length > 0 ? (
-          formattedStartups.map((startup) => (
-            <StartupCard key={startup.id} startup={startup} />
+          formattedStartups.map((startup, index) => (
+            <StartupCard key={startup.id} startup={startup} preloadLogo={index < 3} />
           ))
         ) : (
           <div className="rounded-xl border border-gray-100 bg-white">

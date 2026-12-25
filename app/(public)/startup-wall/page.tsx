@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { seoMetadata } from "@/lib/seo";
 import { visibleWallStartupWhere, orderWallTiles } from "@/lib/startup-wall";
 export const dynamic = "force-dynamic";
-export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", description: "Discover startups through their logos and creative. Visit a startup profile to learn more.", path: "/startup-wall" });
+export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", description: "Discover startups through their logos and creatives. Visit a startup profile to learn more.", path: "/startup-wall" });
 export default async function StartupWallPage() {
   const now = new Date();
   const placements = process.env.DATABASE_URL ? await db.featuredStartup.findMany({

@@ -25,6 +25,7 @@ import { getActivitySignals } from "@/lib/leaderboard";
 import { fetchOwnPendingComments, getCommentAvailability } from "@/app/actions/comment.actions";
 import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { publicStartup } from "@/lib/public-startup";
+import { cityName } from "@/lib/startup-metadata";
 import { pageNumber } from "@/lib/pagination";
 import { PUBLIC_UPDATES_PAGE_SIZE, updatesPageHref } from "@/lib/public-updates";
 
@@ -66,7 +67,7 @@ function readStartupMetadata(value: unknown): StartupMetadata {
     : undefined;
 
   return {
-    city: typeof record.city === "string" ? record.city : undefined,
+    city: typeof record.city === "string" ? cityName(record.city) : undefined,
     foundedYear:
       typeof record.foundedYear === "string" ||
       typeof record.foundedYear === "number"
@@ -303,7 +304,7 @@ export default async function StartupDetailPage(props: {
               href={startup.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 bg-white text-coral-600 rounded-xl font-bold text-center hover:bg-gray-50 transition-colors shadow-sm"
+              className="w-full sm:w-auto whitespace-nowrap px-6 py-3 bg-white text-coral-600 rounded-xl font-bold text-center hover:bg-gray-50 transition-colors shadow-sm"
             >
               Visit Website
             </a>

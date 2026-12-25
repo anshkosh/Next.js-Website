@@ -26,9 +26,10 @@ type StartupCardProps = {
     problemStatement?: string | null;
     latestUpdate?: { title: string; date: string } | null;
   };
+  preloadLogo?: boolean;
 };
 
-export default function StartupCard({ startup }: StartupCardProps) {
+export default function StartupCard({ startup, preloadLogo = false }: StartupCardProps) {
   const metadata = startup.metadata && typeof startup.metadata === "object" && !Array.isArray(startup.metadata)
     ? startup.metadata as Record<string, unknown> : {};
   const city = typeof metadata.city === "string" ? metadata.city : undefined;
@@ -40,7 +41,7 @@ export default function StartupCard({ startup }: StartupCardProps) {
       <div className="flex items-start gap-4">
         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
           {startup.logoUrl ? (
-            <Image src={startup.logoUrl} alt="" fill className="object-cover" sizes="48px" />
+            <Image src={startup.logoUrl} alt={`${startup.name} logo`} fill className="object-cover" sizes="48px" preload={preloadLogo} />
           ) : (
             <div aria-hidden="true" className="flex h-full w-full items-center justify-center bg-gray-100 text-xl font-bold text-gray-500">
               {startup.name.charAt(0)}
@@ -74,10 +75,10 @@ export default function StartupCard({ startup }: StartupCardProps) {
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {city && (
             <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-600">📍 {city}</span>
-          )}
+          )}{" "}
           {foundedYear && (
             <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-600">Est. {foundedYear}</span>
-          )}
+          )}{" "}
           {startup.updateCount != null && startup.updateCount > 1 && (
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">{startup.updateCount} update{startup.updateCount === 1 ? "" : "s"}</span>
           )}

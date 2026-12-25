@@ -63,7 +63,7 @@ export default async function FounderEntryPage({ params }: Props) {
         {entry.milestone && <p className="mt-8 break-words rounded-xl bg-slate-50 p-4 text-sm text-slate-700">{entry.milestoneDone ? "✓ Milestone complete" : "○ Milestone in progress"}: {entry.milestone}</p>}
         <footer className="mt-10 flex flex-wrap gap-4 border-t border-gray-100 pt-6 text-sm font-semibold">
           <Link href={startupPath} className="inline-flex min-h-11 items-center text-coral-700 hover:underline">Discover {entry.startup.name} →</Link>
-          {website && <a href={website} target="_blank" rel="ugc noopener noreferrer" className="inline-flex min-h-11 items-center text-coral-700 hover:underline">Visit the startup website ↗</a>}
+          {website && <a href={website} target="_blank" rel="nofollow ugc noopener noreferrer" className="inline-flex min-h-11 items-center text-coral-700 hover:underline">Visit the startup website ↗</a>}
         </footer>
       </article>
     </div>

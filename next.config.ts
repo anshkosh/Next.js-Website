@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["bullmq"],
   compress: true,
   poweredByHeader: false,
+  // Put title, description and social tags in <head> for every visitor. Next.js
+  // otherwise streams them into the body for user agents outside its short list.
+  htmlLimitedBots: /.*/,
   ...(process.env.E2E_TEST_MODE === "1" && process.env.NODE_ENV !== "production" ? {
     // The serial browser journey revisits routes over several minutes. Keep
     // their compiled entries instead of repeatedly rebuilding evicted pages.

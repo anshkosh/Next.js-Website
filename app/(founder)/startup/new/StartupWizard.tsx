@@ -277,7 +277,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     <p className="mt-4 text-gray-700">Your profile is awaiting manual review. We’ll email your account address when a decision is ready. Follow its status in your dashboard.</p>
     <p className="mt-4 text-gray-700">Explore the <Link href="/launch-support" className="text-coral-700 underline">free founder tools</Link> while you wait.</p>
     <p className="mt-4 text-gray-700">While we review your profile: if you&apos;re still testing your idea, our free customer interview guide can help you collect early evidence. <a href={PAYHIP.freeGuide} target="_blank" rel="noopener" className="text-coral-700 underline">Get the free guide</a> (opens Payhip).</p>
-    <p className="mt-4 text-gray-700">{freeReviewTiming}. Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview}).</a></p>
+    <p className="mt-4 text-gray-700">Free review time: {freeReviewTiming}. Launching soon? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="text-coral-700 underline">Get your profile reviewed within 2 working days with Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview}).</a></p>
     <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
     <p className="mt-1 text-sm text-gray-700">{PRIORITY_REVIEW_TRUST_LINE}</p>
     <p className="mt-4 text-gray-700">Want help getting your first customers? <a href={FOUNDER_CALL_BOOKING} target="_blank" rel="noopener" className="text-coral-700 underline">Book a free 1-hour founder call</a> (free until {FOUNDER_CALL_END_DATE}).</p>
@@ -807,7 +807,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             </div>
             <StartupReview data={formData} startupId={startupId!} category={categories.find(category => category.id === formData.categoryId)?.name || ""} version={reviewVersion} onEdit={next => { setEditingReview(true); changeStep(next); }} />
             <aside className="rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
-              <p>{freeReviewTiming}. Want a decision within 2 working days? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review costs {FOUNDER_SERVICE_PRICES.priorityReview}</a>.</p>
+              <p>Free review time: {freeReviewTiming}. Want a decision within 2 working days? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review costs {FOUNDER_SERVICE_PRICES.priorityReview}</a>.</p>
               <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
               <p className="mt-2">{PRIORITY_REVIEW_TRUST_LINE}</p>
             </aside>

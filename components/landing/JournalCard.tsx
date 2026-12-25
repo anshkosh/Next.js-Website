@@ -78,7 +78,7 @@ export default function JournalCard({ post }: JournalCardProps) {
           <div className="flex flex-wrap gap-1.5">
             {post.tags.slice(0, 3).map(tag => (
               <span key={tag} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                #{tag}
+                #{tag}{" "}
               </span>
             ))}
           </div>
@@ -86,9 +86,12 @@ export default function JournalCard({ post }: JournalCardProps) {
 
         {/* Meta */}
         <div className="flex items-center justify-between text-xs text-gray-500 pt-1 border-t border-gray-100 mt-auto">
-          <span className="font-medium text-gray-500">{post.authorName}</span>
+          <span className="font-medium text-gray-500">{post.authorName}</span>{" "}
           <div className="flex items-center gap-3">
-            {post.updatedAt ? <span>Updated {formatJournalDate(post.updatedAt)}</span> : post.publishedAt && <span>{formatJournalDate(post.publishedAt)}</span>}
+            <span>
+              {post.publishedAt && <span className="block">{formatJournalDate(post.publishedAt)}</span>}{" "}
+              {post.updatedAt && (!post.publishedAt || formatJournalDate(post.updatedAt) !== formatJournalDate(post.publishedAt)) && <span className="block">Updated {formatJournalDate(post.updatedAt)}</span>}
+            </span>{" "}
             <span className="flex items-center gap-1">
               <Clock size={12} /> {calculateReadingTime(post.contentHtml)}m read
             </span>

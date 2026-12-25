@@ -102,7 +102,7 @@ export default function StartupTabNav({ tabs }: Props) {
                     : "border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300",
                 ].join(" ")}
               >
-                {tab.label}
+                {tab.label}{" "}
                 {tab.count !== undefined && (
                   <span
                     className={[

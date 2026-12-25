@@ -36,7 +36,7 @@ export default function LandingFeaturedOn() {
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gray-600">{listing.label}</span>
+                      <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gray-600">{listing.label}</span>{" "}
                       <span className="block break-words text-lg font-bold tracking-tight text-gray-900">{listing.name}</span>
                     </span>
                     <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-500 group-hover:text-coral-700" />

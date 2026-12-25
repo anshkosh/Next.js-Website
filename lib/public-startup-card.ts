@@ -1,4 +1,5 @@
 import type { Prisma, Startup } from "@prisma/client";
+import { cityName } from "@/lib/startup-metadata";
 
 export function publicStartupCardSelect(cookieId?: string) {
   return {
@@ -33,7 +34,7 @@ export function publicStartupCard({ upvotes, downvotes, metadata, updates, ...di
     category: displayFields.category, updateCount: displayFields.updateCount,
     upvoteCount: displayFields.upvoteCount, downvoteCount: displayFields.downvoteCount,
     metadata: {
-      city: typeof data.city === "string" ? data.city : undefined,
+      city: typeof data.city === "string" ? cityName(data.city) : undefined,
       foundedYear: typeof data.foundedYear === "number" || typeof data.foundedYear === "string" ? data.foundedYear : undefined,
     },
     hasUpvoted: Boolean(upvotes?.length), hasDownvoted: Boolean(downvotes?.length),

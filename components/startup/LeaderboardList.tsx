@@ -20,7 +20,7 @@ export default function LeaderboardList({ entries, title = "All-time rankings" }
               </span>
               <div className="relative hidden h-14 w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 sm:flex">
                 {startup.logoUrl
-                  ? <Image src={startup.logoUrl} alt="" fill sizes="56px" className="object-contain p-1" />
+                  ? <Image src={startup.logoUrl} alt={`${startup.name} logo`} fill sizes="56px" className="object-contain p-1" />
                   : <span aria-hidden="true" className="font-heading text-2xl font-semibold text-coral-700">{startup.name.charAt(0)}</span>}
               </div>
               <div className="min-w-0 flex-1">
