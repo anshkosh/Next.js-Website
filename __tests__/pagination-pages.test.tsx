@@ -22,6 +22,12 @@ it.each(["abc", "0", "-1", "10001", "9007199254740993"])("never sends malformed 
   await AdminStartupsPage({ searchParams: Promise.resolve({ page }) });
   expect(mock.startups.mock.calls.find(([q]) => q.take === 20)?.[0]).toMatchObject({ skip: 0, take: 20 });
 });
+it("treats a malformed page as the first page when sorting by signals", async () => {
+  const rows = Array.from({ length: 30 }, (_, index) => ({ id: `startup-${index}` }));
+  mock.startups.mockImplementation(async ({ where }) => where.id ? [] : rows);
+  await DiscoverPage({ searchParams: Promise.resolve({ page: "-1" }) });
+  expect(mock.startups.mock.calls.find(([q]) => q.where.id)?.[0].where.id.in).toEqual(rows.slice(0, 24).map(row => row.id));
+});
 it("fills Discover rows and paginates every matching startup exactly once", async () => {
   const rows = Array.from({ length: 49 }, (_, index) => ({
     id: `startup-${index}`, slug: `startup-${index}`, name: `Startup ${index}`,

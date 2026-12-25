@@ -256,7 +256,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
         </div>
 
         {/* Turnstile */}
-        <p className="text-xs text-gray-500">Up to 3 comments per hour from this network. Each comment gets an automated safety check before publication, and flagged ones wait for human review.</p>
+        <p className="text-xs text-gray-500">Up to 3 comments per hour from this network. Each comment gets an automated safety check before publication, and flagged or unchecked ones wait for human review.</p>
         {availability.allowed ? <TurnstileWidget
           key={captchaAttempt}
           onToken={(token) => setForm((prev) => ({ ...prev, token }))}
