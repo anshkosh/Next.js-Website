@@ -1,6 +1,7 @@
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { BetterAuthOptions } from "better-auth";
 import { authEndpointBlock, isGuardedAuthPath, sessionTwoFactorVerified } from "./staff-access";
+import { DEFAULT_ADMIN_SESSION_SECONDS, isDefaultAdmin, refreshDefaultAdminSession } from "./auth-session-policy";
 
 // Better Auth guards kept apart from lib/auth.ts (which needs the database)
 // so tests can run the real hooks.
@@ -16,14 +17,21 @@ export const staffSessionOptions = {
 export const staffDatabaseHooks = {
   session: {
     create: {
-      before: async (session, ctx) => ({
-        data: { ...session, twoFactorVerified: sessionTwoFactorVerified(ctx?.path, session) },
-      }),
+      before: async (session, ctx) => {
+        const user = ctx && session.expiresAt.getTime() - Date.now() > 6 * 86400
+          ? await ctx.context.internalAdapter.findUserById(session.userId) : null;
+        return { data: {
+          ...session,
+          ...(isDefaultAdmin(user) ? { expiresAt: new Date(Date.now() + DEFAULT_ADMIN_SESSION_SECONDS * 1000) } : {}),
+          twoFactorVerified: sessionTwoFactorVerified(ctx?.path, session),
+        } };
+      },
     },
   },
 } satisfies BetterAuthOptions["databaseHooks"];
 
 export const authRequestHooks = {
+  after: createAuthMiddleware(refreshDefaultAdminSession),
   before: createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/send-verification-email") {
       // Better Auth checks that a signed-in caller can only resend to their own address.

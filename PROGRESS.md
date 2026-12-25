@@ -1,5 +1,9 @@
 # Progress
 
+## 25 December 2026 — default admin session
+
+Implemented a 30-day remembered session for the default admin, with daily renewal and immediate sign-out revocation. Other accounts retain seven days. Added real Better Auth endpoint tests for renewal, role changes and two-factor challenges.
+
 ## 24 December 2026 — loading, badges and invitations (draft)
 
 Added route placeholders, paid placement indicators and referral attribution.
