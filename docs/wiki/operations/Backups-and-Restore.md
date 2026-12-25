@@ -4,6 +4,20 @@
 
 The PostgreSQL database `anshkosh`. Uploads live in Cloudflare R2 and are not part of these backups. Code is in Git, and releases can be rebuilt from any commit.
 
+## Backup database identity
+
+The deployment and scheduled backup helpers use the dedicated `anshkosh_backup`
+login. It has SELECT access to the application and dashboard schemas, no write
+grants, and BYPASSRLS to include every row in a complete dump. The password is
+stored outside Git at `/var/www/anshkosh-shared/backup-db-password` with mode
+0600 owned by deploy. It is never copied into the application environment.
+
+Provisioning is a one-time, owner-approved root operation using
+`deploy/provision-backup-role.sh`. It briefly enables local peer authentication
+for the PostgreSQL OS user, restores the original HBA file on exit, and verifies
+a full dump. Install the reviewed helper modules under the deployment lock with
+root-owned backups of the previous versions. See [Deployment](Deployment.md).
+
 ## Daily encrypted backup
 
 `anshkosh-backup.timer` runs `anshkosh-ops backup` as `deploy` every day at 02:30 Denver time. It:

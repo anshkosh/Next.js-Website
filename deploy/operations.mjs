@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import net from "node:net";
 import { renderOperationsEmail } from "./operations-email.mjs";
+import { backupConnection } from "./backup-credentials.mjs";
 
 const require = createRequire(path.join(process.cwd(), "package.json"));
 const { PrismaClient } = require("@prisma/client");
@@ -58,8 +59,8 @@ async function backup() {
   fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
   const url = new URL(process.env.DATABASE_URL);
   const filename = `${backupDir}/anshkosh-${Date.now()}-${randomBytes(4).toString("hex")}.dump`;
-  run("/usr/pgsql-15/bin/pg_dump", ["-h", url.hostname, "-p", url.port || "5432", "-U", decodeURIComponent(url.username), "-d", url.pathname.slice(1), "-Fc", "-f", filename],
-    { env: { ...process.env, PGPASSWORD: decodeURIComponent(url.password) } });
+  const backup = backupConnection(url, shared);
+  run("/usr/pgsql-15/bin/pg_dump", [...backup.args, "-Fc", "-f", filename], { env: backup.env });
   fs.chmodSync(filename, 0o600);
   if (process.getuid?.() === 0) { const owner = fs.statSync(backupDir); fs.chownSync(filename, owner.uid, owner.gid); }
   run("/usr/pgsql-15/bin/pg_restore", ["--list", filename]);

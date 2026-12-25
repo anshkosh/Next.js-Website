@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { assertAdditiveMigration } from "./deployment-policy.mjs";
 import { assertCandidateAvailable } from "./deployment-runtime.mjs";
+import { backupConnection } from "./backup-credentials.mjs";
 
 const shared = "/var/www/anshkosh-shared";
 const [release, commit] = process.argv.slice(2);
@@ -115,9 +116,8 @@ async function migrateSafely() {
   const backups = `${shared}/backups`;
   fs.mkdirSync(backups, { recursive: true, mode: 0o700 });
   const filename = `${backups}/${commit}-${Date.now()}.dump`;
-  run("/usr/pgsql-15/bin/pg_dump", ["-h", url.hostname, "-p", url.port || "5432", "-U", decodeURIComponent(url.username), "-d", url.pathname.slice(1), "-Fc", "-f", filename], {
-    env: { ...process.env, PGPASSWORD: decodeURIComponent(url.password) },
-  });
+  const backup = backupConnection(url, shared);
+  run("/usr/pgsql-15/bin/pg_dump", [...backup.args, "-Fc", "-f", filename], { env: backup.env });
   fs.chmodSync(filename, 0o600);
   run("/usr/pgsql-15/bin/pg_restore", ["-l", filename], { stdio: "ignore" });
   console.log("Database backup validated; applying approved additive migrations");
