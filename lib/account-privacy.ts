@@ -112,9 +112,10 @@ export async function exportAccountData(actor: PrivacyActor, code: string, clien
     } });
     const editorialPosts = await tx.journalPost.findMany({ where: { authorId: user.id }, take: 10001, select: { id: true, title: true, slug: true, excerpt: true, authorName: true, contentJson: true, contentHtml: true, coverImageUrl: true, status: true, tags: true, metaTitle: true, metaDescription: true, metaKeywords: true, canonicalUrl: true, createdAt: true, updatedAt: true, publishedAt: true, scheduledAt: true } });
     const uploads = await tx.mediaUpload.findMany({ where: { userId: user.id, erasureRequestedAt: null }, take: 10001, select: { key: true, bytes: true, createdAt: true } });
+    const firstSource = await tx.signupSource.findUnique({ where: { userId: user.id }, select: { source: true, medium: true, campaign: true, referrerHost: true, createdAt: true } });
     if ([startups, updates, replies, comments, journal, editorialPosts, uploads].some(rows => rows.length > 10000)) throw new AccountPrivacyError("This account needs a larger export. Contact hello@anshkosh.com for assistance.", 413);
     const result = {
-      formatVersion: 1, exportedAt: new Date().toISOString(), account, linkedSignIns,
+      formatVersion: 1, exportedAt: new Date().toISOString(), account, linkedSignIns, firstSource,
       startups, updates, replies, comments, journal, editorialPosts,
       uploads: uploads.map(upload => ({ ...upload, downloadPath: `/api/uploads/serve/${upload.key}` })),
       notes: ["Uploads are listed as download paths; their file bytes are not included.", "Other people's comments and beta application/contact details are excluded.", "Comments linked to this verified account are included; anonymous comments that only used an unverified email are not linked to this export.", "Anonymous votes, beta applications and newsletter subscriptions are separate from account-linked records.", "Passwords, session tokens, OAuth secrets and internal security/moderation records are excluded."],
@@ -161,6 +162,7 @@ export async function eraseAccount(actor: PrivacyActor, code: string, client: Cl
     await tx.verification.deleteMany({ where: { OR: [{ value: user.id }, { identifier: user.email }, { identifier: { startsWith: `account-privacy:${user.id}:` } }] } });
     await tx.referralSignup.deleteMany({ where: { OR: [{ userId: user.id }, { invite: { userId: user.id } }] } });
     await tx.referralInvite.deleteMany({ where: { userId: user.id } });
+    await tx.signupSource.deleteMany({ where: { userId: user.id } });
     await tx.user.delete({ where: { id: user.id } }); // Sessions and provider accounts cascade.
     return { success: true as const };
   }, { timeout: 30000 });

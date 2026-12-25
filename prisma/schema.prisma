@@ -704,6 +704,17 @@ model ReferralInvite {
   signups ReferralSignup[]
   createdAt DateTime @default(now())
 }
+// Where a new account first came from: campaign tags and a site name, nothing about the person.
+// No relation to User on purpose: a foreign key would block account removal in Better Auth's admin API and in any
+// earlier release a rollback restores. Both ways an account can be deleted remove its row instead.
+model SignupSource {
+  userId       String   @id
+  source       String?
+  medium       String?
+  campaign     String?
+  referrerHost String?
+  createdAt    DateTime @default(now())
+}
 model ReferralSignup {
   userId String @id
   user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)

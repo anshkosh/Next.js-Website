@@ -47,8 +47,13 @@ const sections = [
   { title: "Cookies, votes and abuse prevention", paragraphs: [
     "A private comment-receipt cookie lets the submitting browser display comments that are awaiting review. It stores up to 20 comment identifiers for seven days, with no email address or comment text. Anyone using that browser can see its pending comments. Clearing the cookie removes that browser access without deleting the submitted comments; receipts do not sync to other devices.",
     "Session cookies support sign-in. The visitor cookie anshkosh_vid helps remember your active vote for a startup and is set for up to one year. It is not a public voter name and does not require an account. You can remove cookies through your browser settings; doing so may sign you out or remove remembered voting state.",
+    "When you first visit, a cookie named anshkosh_first_source notes where you came from: the name of the site that linked to us and any campaign tags in the link. It lasts up to 30 days and holds no name, email address or full web address. If you create an account in that time, we save those details with it so we can count which channels bring new founders. They are included in your account download and deleted with your account.",
     "Voting and some public forms use a hash derived from the request’s IP address and browser user-agent to help limit duplicate submissions and abuse. Security checks and rate limits may also process request information. These identifiers help enforce voting controls; they are not proof that every vote comes from a unique person.",
     "Where a CAPTCHA is shown, its provider may process browser and request information to check for automated activity. Hosting, database, file storage and email services process the information needed to deliver their respective functions.",
+  ] },
+  { title: "Page speed and error reports", paragraphs: [
+    "We use Grafana Faro, a service of Grafana Labs, to learn how fast pages load and when something breaks in the browser. Reports go to Grafana Labs' servers in India and contain the page visited, loading times, error messages, browser and device type, and a random identifier kept only until you close the tab. As with any web request, Grafana Labs' servers also receive your IP address.",
+    "We do not send names, email addresses or account identifiers, and we remove the part of web addresses that can hold personal details before a report leaves your browser. We do not record your screen, typing or clicks. Browsers that send a Do Not Track or Global Privacy Control signal are left out.",
   ] },
   { title: "How information is used", paragraphs: [
     "We use submitted information to operate accounts, review and publish startup profiles and comments, deliver requested updates, respond to messages, maintain voting totals and prevent abuse. Staff responsible for these workflows can access the records needed to carry them out.",
@@ -69,7 +74,7 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-3xl px-4">
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-500">Pilot privacy notice</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Privacy Notice</h1>
-        <p className="mb-8 text-sm text-gray-600">Updated: 23 October 2026 · Data fiduciary/operator: Anshkosh Pvt Ltd · Grievance contact: Hyderabad, Telangana, India · <a className="font-medium text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
+        <p className="mb-8 text-sm text-gray-600">Updated: 25 December 2026 · Data fiduciary/operator: Anshkosh Pvt Ltd · Grievance contact: Hyderabad, Telangana, India · <a className="font-medium text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         <p className="mb-8 text-base leading-relaxed text-gray-600">This notice describes personal information used for the Anshkosh startup discovery pilot, including accounts, discussions, voting, beta tester requests and free founder tools. The beta tester consent notice gives the specific details shown when you submit a tester request.</p>
         <div className="space-y-12">
           {sections.map(section => <section key={section.title} className="border-t border-gray-100 pt-8">

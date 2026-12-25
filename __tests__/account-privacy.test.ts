@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 const m = vi.hoisted(() => {
   const many = () => ({ findMany: vi.fn(), deleteMany: vi.fn(), updateMany: vi.fn() });
   return {
-    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
+    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), signupSource: { findUnique: vi.fn(), deleteMany: vi.fn() }, referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
     transaction: vi.fn(),
   };
 });
@@ -102,6 +102,7 @@ it("erases only the current member and handles dependent content before the user
   expect(await eraseAccount(actor, code)).toEqual({ success: true });
   expect(m.tx.user.delete).toHaveBeenCalledWith({ where: { id: "member" } });
   expect(m.tx.founderToolDraft.deleteMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } } });
+  expect(m.tx.signupSource.deleteMany).toHaveBeenCalledWith({ where: { userId: "member" } });
   expect(m.tx.referralSignup.deleteMany).toHaveBeenCalledWith({ where: { OR: [{ userId: "member" }, { invite: { userId: "member" } }] } });
   expect(m.tx.referralInvite.deleteMany).toHaveBeenCalledWith({ where: { userId: "member" } });
   expect(m.tx.startup.deleteMany).toHaveBeenCalledWith({ where: { founderId: "member" } });

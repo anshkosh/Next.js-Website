@@ -1104,6 +1104,7 @@ test("founder mode hides every owned startup publicly and restores approved visi
     await db.$transaction(async tx => {
       await tx.referralSignup.deleteMany({ where: { OR: [{ userId: owner.id }, { invite: { userId: owner.id } }] } });
       await tx.referralInvite.deleteMany({ where: { userId: owner.id } });
+      await tx.signupSource.deleteMany({ where: { userId: owner.id } });
       await tx.user.delete({ where: { id: owner.id } });
     });
   }
@@ -1213,11 +1214,12 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
   const link = await page.getByLabel("Your invite link").inputValue();
   const context = await browser.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders() });
   try {
-    await context.request.get(new URL(link).pathname);
+    await context.request.get(new URL(link).pathname + "?utm_source=browser-test");
     const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false } });
     expect(signup.ok()).toBe(true);
     const user = await db.user.update({ where: { email: invited }, data: { emailVerified: true } });
     expect(await db.referralSignup.findUnique({ where: { userId: user.id } })).toBeTruthy();
+    expect(await db.signupSource.findUnique({ where: { userId: user.id } })).toMatchObject({ source: "browser-test", referrerHost: null });
     await page.reload();
     await expect(page.getByText("Verified signups").locator("..")).toContainText("1");
   } finally { await context.close(); }

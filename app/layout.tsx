@@ -3,6 +3,7 @@ import { Inter, Oswald } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
 import RemovalToast from "@/components/admin/RemovalToast";
+import { BrowserMonitoring } from "@/components/site/BrowserMonitoring";
 import { SiteEnhancements } from "@/components/site/SiteEnhancements";
 import { DEFAULT_SOCIAL_IMAGE, SITE_URL, absoluteUrl, PILOT_DESCRIPTION } from "@/lib/seo";
 
@@ -62,6 +63,7 @@ export default async function RootLayout({
         <div id="site-content" className="flex min-h-full flex-1 flex-col">
           {children}
           <SiteEnhancements />
+          <BrowserMonitoring />
           <RemovalToast />
         </div>
       </body>
