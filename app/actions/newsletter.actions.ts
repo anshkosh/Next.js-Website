@@ -6,13 +6,12 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/utils/client-ip";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
-import { verifyTurnstileToken } from "@/lib/utils/turnstile";
 import { emailQueue } from "@/lib/jobs/queues";
 import { SITE_URL } from "@/lib/seo";
 import { activeNewsletterWhere, newsletterHash, newsletterToken, NEWSLETTER_CONSENT_VERSION, NEWSLETTER_FOUNDER_CONSENT_VERSION } from "@/lib/newsletter";
 import { lockNewsletterEmail, syncNewsletterSubscriber, withdrawNewsletter } from "@/lib/brevo-marketing";
 
-const signup = z.object({ email: z.string().trim().toLowerCase().email().max(254), consent: z.literal(true), token: z.string().max(2048), source: z.enum(["footer", "founder"]).optional() }).strict();
+const signup = z.object({ email: z.string().trim().toLowerCase().email().max(254), consent: z.literal(true), source: z.enum(["footer", "founder"]).optional() });
 
 export async function subscribeToNewsletter(input: unknown): Promise<{ error?: string }> {
   const parsed = signup.safeParse(input);
@@ -21,7 +20,6 @@ export async function subscribeToNewsletter(input: unknown): Promise<{ error?: s
   try {
     const fingerprint = newsletterHash(clientIp(await headers()));
     if (!await checkRateLimit(`newsletter:ip:${fingerprint}`, 3, 3600)) return { error: "Too many requests. Please try again later." };
-    if (!await verifyTurnstileToken(parsed.data.token)) return { error: "Please complete the security check and try again." };
     const email = parsed.data.email;
     if (!await checkRateLimit(`newsletter:email:${newsletterHash(email)}`, 1, 86400)) return {};
     if (await db.newsletterSubscriber.findFirst({ where: { email, ...activeNewsletterWhere }, select: { id: true } })) return {};

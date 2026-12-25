@@ -1,5 +1,10 @@
 # Website changelog
 
+## Unreleased — newsletter signup without a challenge
+
+- Remove the Cloudflare Turnstile challenge from newsletter signup in the footer and on the register page. Email confirmation and request limits stay. Comments, contact and beta requests keep Turnstile.
+- Shorten the footer consent label to “Yes, send me The Anshkosh Signal”.
+
 ## Unreleased — visitor monitoring and first sources
 
 - Report page speed and browser errors to Grafana Faro in production, without query strings, account ids or email addresses. Off until `NEXT_PUBLIC_FARO_URL` is set before a build.

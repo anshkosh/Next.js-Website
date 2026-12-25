@@ -63,8 +63,10 @@ not accepted. See the [sanitizer's documented configuration](https://github.com/
 
 ## Newsletter
 
-An unchecked, specific consent choice plus Turnstile and network/address limits
-protect capture. Pending requests use hashed, 24-hour tokens in Verification;
+An unchecked, specific consent choice plus network/address limits (three requests
+per hour per network, one confirmation email per day per address) protect capture.
+The newsletter form has no Turnstile challenge; comments, contact and beta
+requests keep theirs. Pending requests use hashed, 24-hour tokens in Verification;
 confirmation requires an explicit POST, not a GET opened by a mail scanner.
 Only confirmed, non-withdrawn subscribers (`activeNewsletterWhere`) may receive
 marketing. Legacy entries remain unconfirmed. Confirmation records consent version
