@@ -5,6 +5,9 @@
 - Report page speed and browser errors to Grafana Faro in production, without query strings, account ids or email addresses. Off until `NEXT_PUBLIC_FARO_URL` is set before a build.
 - Save the first referring site and campaign tags with each new account, for counting which channels bring founders. Included in account downloads and deleted with the account.
 
+## Unreleased — default admin session
+
+- Remember the verified default admin account for 30 days with daily renewal. Other accounts retain the seven-day policy. Sign-out still revokes the session immediately.
 
 ## Unreleased — loading states and invitations
 
