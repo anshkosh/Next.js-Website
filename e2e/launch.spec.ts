@@ -291,7 +291,6 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
     await db.$transaction(async tx => {
       await tx.referralSignup.deleteMany({ where: { OR: [{ user: { email: { in: accounts } } }, { invite: { user: { email: { in: accounts } } } }] } });
       await tx.referralInvite.deleteMany({ where: { user: { email: { in: accounts } } } });
-      await tx.signupSource.deleteMany({ where: { user: { email: { in: accounts } } } });
       await tx.user.deleteMany({ where: { email: { in: accounts } } });
     });
   }

@@ -56,3 +56,8 @@ export async function recordFirstSource(userId: string, value: unknown) {
     await db.signupSource.upsert({ where: { userId }, create: { userId, ...data }, update: {} });
   } catch { /* Attribution must never prevent account creation. */ }
 }
+
+/** For accounts removed through Better Auth. A person deleting their own account goes through lib/account-privacy.ts. */
+export async function removeFirstSource(userId: string) {
+  await db.signupSource.deleteMany({ where: { userId } });
+}

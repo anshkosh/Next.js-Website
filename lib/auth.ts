@@ -9,7 +9,7 @@ import { TWO_FACTOR_ISSUER } from "./staff-access";
 import { authIpAddressOptions, authRequestHooks, staffDatabaseHooks, staffSessionOptions } from "./auth-staff-guard";
 import { sendAccountVerificationEmail } from "./auth-verification-email";
 import { recordReferral, REFERRAL_COOKIE } from "./referrals";
-import { FIRST_SOURCE_COOKIE, recordFirstSource } from "./signup-source";
+import { FIRST_SOURCE_COOKIE, recordFirstSource, removeFirstSource } from "./signup-source";
 
 export const auth = betterAuth({
   appName: TWO_FACTOR_ISSUER,
@@ -41,7 +41,7 @@ export const auth = betterAuth({
       if (code) { await recordReferral(user.id, code); ctx?.setCookie(REFERRAL_COOKIE, "", { path: "/", maxAge: 0, sameSite: "lax" }); }
       // An administrator adding an account has their own first source, not the new person's.
       if (ctx && !ctx.path?.startsWith("/admin")) await recordFirstSource(user.id, ctx.getCookie(FIRST_SOURCE_COOKIE));
-    } } },
+    } }, delete: { after: user => removeFirstSource(user.id) } },
   },
   hooks: authRequestHooks,
   advanced: { ipAddress: authIpAddressOptions },

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-const m = vi.hoisted(() => ({ upsert: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { signupSource: { upsert: m.upsert } } }));
+const m = vi.hoisted(() => ({ upsert: vi.fn(), deleteMany: vi.fn() }));
+vi.mock("@/lib/db", () => ({ db: { signupSource: { upsert: m.upsert, deleteMany: m.deleteMany } } }));
+import { auth } from "@/lib/auth";
 import { proxy } from "../proxy";
 import { FIRST_SOURCE_COOKIE, firstSourceValue, parseFirstSource, recordFirstSource } from "@/lib/signup-source";
 
@@ -35,5 +36,9 @@ describe("first source of a sign-up", () => {
     expect(m.upsert).toHaveBeenCalledTimes(1);
     m.upsert.mockRejectedValue(new Error("unavailable"));
     await expect(recordFirstSource("new", "direct")).resolves.toBeUndefined();
+  });
+  it("is removed when an administrator removes the account", async () => {
+    await auth.options.databaseHooks.user.delete.after({ id: "gone", name: "Gone", email: "gone@example.com", emailVerified: true, createdAt: new Date(), updatedAt: new Date() });
+    expect(m.deleteMany).toHaveBeenCalledWith({ where: { userId: "gone" } });
   });
 });
