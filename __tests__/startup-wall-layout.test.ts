@@ -44,3 +44,15 @@ it("shrinks tiles as startups join", () => {
   expect(area(50)).toBeGreaterThan(area(200));
   expect(area(200)).toBeGreaterThan(area(1000));
 });
+
+it.each([24, 25, 45, 100, 500])("keeps the promoted block in the middle of the wall among %i small startups", small => {
+  for (const promoted of [1, 2, 3]) {
+    const places = wallLayout(promoted, small);
+    for (const shape of shapes) {
+      const boxes = places.slice(0, promoted).map(place => box(place[shape]));
+      const middle = (low: number, high: number) => Math.abs((low + high) / 2 - 50);
+      expect(middle(Math.min(...boxes.map(b => b.left)), Math.max(...boxes.map(b => b.right)))).toBeLessThan(11);
+      expect(middle(Math.min(...boxes.map(b => b.top)), Math.max(...boxes.map(b => b.bottom)))).toBeLessThan(11);
+    }
+  }
+});
