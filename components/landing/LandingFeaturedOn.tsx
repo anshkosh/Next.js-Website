@@ -1,8 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import { FEATURED_LISTINGS } from "@/lib/featured-listings";
+import FeaturedMarquee from "./FeaturedMarquee";
 
-
-const TRACK = FEATURED_LISTINGS;
+// The marquee wraps at half its width, so each half must be wider than the strip
+// (1104px) or a blank gap shows. Three 352px cards are not, so each half has six.
+const TRACK = [...FEATURED_LISTINGS, ...FEATURED_LISTINGS, ...FEATURED_LISTINGS, ...FEATURED_LISTINGS];
 
 export default function LandingFeaturedOn() {
   return (
@@ -13,12 +15,12 @@ export default function LandingFeaturedOn() {
             Featured on &amp; listed in
           </h2>
         </div>
-        <div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <FeaturedMarquee>
+          <ul className="flex w-max">
             {TRACK.map((listing, index) => {
               const copy = index >= FEATURED_LISTINGS.length;
               return (
-                <li key={`${listing.id}-${index}`} aria-hidden={copy || undefined} className="min-w-0">
+                <li key={`${listing.id}-${index}`} aria-hidden={copy || undefined} className="w-[22rem] shrink-0 pr-4">
                   <a
                     href={listing.href}
                     target="_blank"
@@ -45,7 +47,7 @@ export default function LandingFeaturedOn() {
               );
             })}
           </ul>
-        </div>
+        </FeaturedMarquee>
       </div>
     </section>
   );
