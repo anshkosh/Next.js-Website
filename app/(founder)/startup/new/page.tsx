@@ -7,6 +7,8 @@ import { auth } from "@/lib/auth";
 import { removedStartupIds } from "@/lib/removed-startups";
 import { db } from "@/lib/db";
 import { getSettingValue } from "@/app/actions/settings.actions";
+import { sortCategories } from "@/lib/category-label";
+import { freeReviewTiming } from "@/lib/review-timing";
 import { wizardFields, wizardStep } from "@/lib/startup-wizard";
 import StartupWizard from "./StartupWizard";
 
@@ -84,12 +86,12 @@ export default async function NewStartupPage({
         );
     }
   }
-  const categories = await db.category.findMany({ select: { id: true, name: true, iconName: true }, orderBy: { sortOrder: "asc" } });
+  const categories = sortCategories(await db.category.findMany({ select: { id: true, name: true, iconName: true } }));
   return (
     <StartupWizard
       userId={session.user.id}
       initialCategories={categories}
-      freeReviewTiming={(await getSettingValue("free_review_timing", "to be confirmed")) || "to be confirmed"}
+      freeReviewTiming={freeReviewTiming(await getSettingValue("free_review_timing", ""))}
       initialId={draft?.id ?? null}
       initialStep={draft ? wizardStep(params.step) : 1}
       initialData={wizardFields(draft)}

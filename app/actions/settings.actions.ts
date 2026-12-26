@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { recordStaffActivity } from "@/lib/staff-activity";
+import { freeReviewDays } from "@/lib/review-timing";
 import { getStaffSession } from "@/lib/staff-session";
 
 /**
@@ -21,6 +22,7 @@ export async function updateSetting(key: string, value: string) {
     return { error: "Unauthorized. Admin role required." };
   }
 
+  if (key === "free_review_timing" && !(/^\d+$/.test(value) && freeReviewDays(value))) return { error: "Enter a whole number of working days from 1 to 60." };
   if (key === "upvote_milestones") {
     try { const n: unknown = JSON.parse(value); if (!Array.isArray(n) || n.length > 30 || n.some(v => !Number.isSafeInteger(v) || v < 1 || v > 1000000) || new Set(n).size !== n.length) return { error: "Enter distinct positive whole-number milestones." }; } catch { return { error: "Invalid milestones." }; }
   }

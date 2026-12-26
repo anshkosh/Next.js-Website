@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Plus, ExternalLink, Clock, Star } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import AdminTabs from "@/components/admin/AdminTabs";
+import MoreActions from "../startups/MoreActions";
 import JournalAdminActions from "./JournalAdminActions";
 import JournalCategorySelect from "./JournalCategorySelect";
 import { calculateReadingTime } from "@/lib/journal-reading-time.mjs";
+import { journalAdminOrder } from "@/lib/journal-admin-order";
 import { requireStaffPage } from "@/lib/staff-session";
 
 export const metadata = { title: "Journal — Admin" };
@@ -36,17 +38,14 @@ export default async function AdminJournalPage(props: {
   }
   if (categoryId) where.categoryId = categoryId;
 
-  const [posts, totalCount, categories] = await Promise.all([
-    db.journalPost.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take,
-      skip,
-      include: { category: { select: { name: true } } },
-    }),
-    db.journalPost.count({ where }),
+  const [rows, categories] = await Promise.all([
+    db.journalPost.findMany({ where, select: { id: true, status: true, scheduledAt: true, publishedAt: true, createdAt: true } }),
     db.journalCategory.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
+  const totalCount = rows.length;
+  const ids = journalAdminOrder(rows).slice(skip, skip + take);
+  const posts = (await db.journalPost.findMany({ where: { id: { in: ids } }, include: { category: { select: { name: true } } } }))
+    .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 
   const totalPages = Math.ceil(totalCount / take);
 
@@ -118,7 +117,6 @@ export default async function AdminJournalPage(props: {
               <TableHead>Status</TableHead>
               <TableHead>Author</TableHead>
               <TableHead><Clock size={14} className="inline" /> Read</TableHead>
-              <TableHead><Star size={14} className="inline" /></TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -126,7 +124,7 @@ export default async function AdminJournalPage(props: {
           <TableBody>
             {posts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12 text-gray-500">
+                <TableCell colSpan={7} className="text-center py-12 text-gray-500">
                   No posts found.{" "}
                   <Link href="/admin/journal/new" className="text-coral-500 hover:underline">Create the first one →</Link>
                 </TableCell>
@@ -136,8 +134,11 @@ export default async function AdminJournalPage(props: {
                 const displayStatus = post.status === "DRAFT" && post.scheduledAt ? "SCHEDULED" : post.status;
                 return (
                 <TableRow key={post.id}>
-                  <TableCell className="font-medium max-w-[260px]">
-                    <span className="line-clamp-2">{post.title}</span>
+                  <TableCell className="font-medium max-w-[240px]">
+                    <span className="flex items-center gap-1.5">
+                      {post.isFeatured && <span title="Featured" className="shrink-0"><Star size={14} aria-hidden="true" className="fill-amber-400 text-amber-400" /><span className="sr-only">Featured: </span></span>}
+                      <span className="truncate" title={post.title}>{post.title}</span>
+                    </span>
                   </TableCell>
                   <TableCell>
                     <span className="text-xs text-gray-500">{post.category?.name ?? "—"}</span>
@@ -145,9 +146,6 @@ export default async function AdminJournalPage(props: {
                   <TableCell>{getStatusBadge(displayStatus)}</TableCell>
                   <TableCell className="text-sm text-gray-600">{post.authorName}</TableCell>
                   <TableCell className="text-sm text-gray-500">{calculateReadingTime(post.contentHtml)}m</TableCell>
-                  <TableCell>
-                    {post.isFeatured && <Star size={14} className="text-amber-400 fill-amber-400" />}
-                  </TableCell>
                   <TableCell className="text-sm text-gray-500">
                     {displayStatus === "SCHEDULED" && post.scheduledAt ? `${post.scheduledAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} IST` : (post.publishedAt ?? post.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
                   </TableCell>
@@ -155,15 +153,15 @@ export default async function AdminJournalPage(props: {
                     <div className="flex justify-end items-center gap-1.5">
                       {post.status === "PUBLISHED" && (
                         <a href={`/journal/${post.slug}`} target="_blank" rel="noreferrer"
-                          className="p-1.5 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-md" title="View public post">
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100" aria-label={`View public post: ${post.title}`} title="View public post">
                           <ExternalLink size={15} />
                         </a>
                       )}
                       <Link href={`/admin/journal/${post.id}/edit`}
-                        className="px-3 py-1 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md transition-colors">
+                        aria-label={`Edit ${post.title}`} className="inline-flex min-h-10 items-center rounded-lg bg-gray-100 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-200">
                         Edit
                       </Link>
-                      <JournalAdminActions postId={post.id} status={displayStatus} />
+                      <MoreActions name={post.title}><JournalAdminActions postId={post.id} status={displayStatus} /></MoreActions>
                     </div>
                   </TableCell>
                 </TableRow>

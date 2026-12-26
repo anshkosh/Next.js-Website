@@ -210,6 +210,9 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     return true;
   };
 
+  // A draft is first stored with a name, tagline and category, so a new form cannot save without them.
+  const nameMissing = !startupId && !formData.name.trim();
+
   const saveDraft = async (nextStep = step) => {
     if (isMediaBusy || isSaving) return false;
     setIsSaving(true); setErrors({});
@@ -348,10 +351,11 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               <span className="text-xs font-semibold text-gray-500 bg-gray-50 border border-gray-100 px-3 py-1 rounded-full shrink-0 ml-3">{STEP_META[0].pill}</span>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="startup-name" className="block text-sm font-medium text-gray-700 mb-1">
                 Startup Name
               </label>
               <input
+                id="startup-name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
@@ -455,7 +459,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             <div className="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Twitter URL
+                  X (Twitter) URL
                 </label>
                 <input
                   name="twitterUrl"
@@ -833,6 +837,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
 
         {editingReview && step < 6 && <button type="button" disabled={isSaving || isMediaBusy} onClick={async () => { if (validateStep() && await saveDraft(6)) setEditingReview(false); }} className="my-3 min-h-11 font-semibold text-coral-700 underline">Back to review</button>}
         {/* Navigation buttons */}
+        {nameMissing && <p id="save-draft-hint" className="mt-4 text-right text-xs text-gray-600">Add a startup name, tagline and category to save a draft.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <button
             onClick={() => changeStep(Math.max(step - 1, 1))}
@@ -844,8 +849,9 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => saveDraft()}
-              disabled={isSaving || isMediaBusy || !startupId}
+              onClick={() => { if (startupId || validateStep()) void saveDraft(); }}
+              disabled={isSaving || isMediaBusy || nameMissing}
+              aria-describedby={nameMissing ? "save-draft-hint" : undefined}
               className="px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-800 disabled:opacity-40 transition-colors"
             >
               {isSaving ? "Saving…" : "Save Draft"}

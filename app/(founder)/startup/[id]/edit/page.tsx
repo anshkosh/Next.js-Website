@@ -1,5 +1,6 @@
 import { loginHref } from "@/lib/login-return";
 import { seoMetadata } from "@/lib/seo";
+import { sortCategories } from "@/lib/category-label";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -38,7 +39,7 @@ export default async function EditStartupPage(props: { params: Promise<{ id: str
 
   const [revision, categories] = await Promise.all([
     db.startupRevision.findUnique({ where: { startupId: startup.id } }),
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true, iconName: true } }),
+    db.category.findMany({ select: { id: true, name: true, iconName: true } }).then(sortCategories),
   ]);
   const initialData = revision && startup.status === "LIVE"
     ? { ...startup, ...revisionPatch(revision.data, startup.id), updatedAt: revision.updatedAt, revisionStatus: revision.status, revisionNotes: revision.notes }

@@ -2,6 +2,7 @@
 import { BulkCheck } from "@/components/admin/BulkSelection";
 
 import Link from "next/link";
+import { MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { banCommentAccount, blockCommenterFromComment, deleteCommentAsStaff, editCommentAsStaff, purgeDeletedComment, restoreDeletedComment, setCommentModerationStatus } from "@/app/actions/moderation-controls.actions";
@@ -165,6 +166,6 @@ function CommentModerationRow({ comment, canRestore }: { comment: AdminComment; 
 }
 
 export default function CommentModerationList({ comments, canRestore }: { comments: AdminComment[]; canRestore: boolean }) {
-  if (!comments.length) return <div className="rounded-xl border border-gray-200 bg-white p-12 text-center"><div className="mb-4 text-5xl">💬</div><h2 className="mb-2 text-xl font-bold">No matching comments</h2><p className="text-gray-600">Try another status or search term.</p></div>;
+  if (!comments.length) return <div className="rounded-xl border border-gray-200 bg-white p-12 text-center"><MessageSquare aria-hidden="true" className="mx-auto mb-4 h-10 w-10 text-gray-400" /><h2 className="mb-2 text-xl font-bold">No matching comments</h2><p className="text-gray-600">Try another status or search term.</p></div>;
   return <div className="space-y-4">{comments.map(comment => <CommentModerationRow key={comment.id} comment={comment} canRestore={canRestore} />)}</div>;
 }

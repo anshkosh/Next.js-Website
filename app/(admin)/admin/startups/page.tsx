@@ -2,7 +2,7 @@ import { Prisma, StartupStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
-import BulkSelection, { BulkCheck } from "@/components/admin/BulkSelection";
+import BulkSelection, { BulkBar, BulkCheck } from "@/components/admin/BulkSelection";
 import RemovalButton from "@/components/admin/RemovalButton";
 import SuspensionButton from "@/components/admin/SuspensionButton";
 import { removedStartupIds } from "@/lib/removed-startups";
@@ -14,6 +14,7 @@ import StartupsClientFilters from "./StartupsClientFilters";
 import MoreActions from "./MoreActions";
 import RemovedStartups from "./RemovedStartups";
 import { requireStaffPage } from "@/lib/staff-session";
+import { sortCategories } from "@/lib/category-label";
 import { pageNumber, pageHref, searchText } from "@/lib/pagination";
 
 export default async function AdminStartupsPage(props: {
@@ -64,7 +65,7 @@ export default async function AdminStartupsPage(props: {
       include: { category: true, founder: { select: { name: true } } },
     }),
     db.startup.count({ where }),
-    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.category.findMany({ select: { id: true, name: true } }).then(sortCategories),
     db.contentRemoval.count({ where: { kind: "STARTUP", restoredAt: null } }),
   ]);
 
@@ -97,6 +98,7 @@ export default async function AdminStartupsPage(props: {
 
   return (
     <div className="space-y-6">{header}<BulkSelection kind="startups"><div className="space-y-6">
+      <BulkBar empty={!startups.length} />
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <Table>
           <TableHeader>

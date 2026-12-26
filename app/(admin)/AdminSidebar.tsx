@@ -46,12 +46,13 @@ export default function AdminSidebar({ role, inboxCount }: { role: string, inbox
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <><button className="fixed bottom-4 left-4 z-40 rounded bg-gray-900 p-3 text-white md:hidden" aria-label="Toggle admin menu" onClick={() => setMobileOpen(v => !v)}><Menu size={20} /></button>
+    <>{/* Sits in the space AdminTopbar leaves at its left edge. */}
+    <button className="fixed left-2 top-2.5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-800 hover:bg-gray-100 md:hidden" aria-label="Toggle admin menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}><Menu size={20} /></button>
     {mobileOpen && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setMobileOpen(false)} />}
     <div className={`bg-gray-900 text-white transition-[width] duration-300 flex flex-col ${collapsed ? "md:w-16" : "md:w-64"} ${mobileOpen ? "fixed inset-y-0 left-0 z-40 w-64" : "hidden"} md:static md:flex`}>
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
         {!collapsed && <Link href="/admin/dashboard" onClick={() => setMobileOpen(false)} className="font-bold text-lg hover:text-coral-300">Dashboard</Link>}
-        <button onClick={() => setCollapsed(!collapsed)} className="p-1 hover:bg-gray-800 rounded">
+        <button aria-label={mobileOpen ? "Close admin menu" : "Collapse admin menu"} onClick={() => mobileOpen ? setMobileOpen(false) : setCollapsed(!collapsed)} className="p-1 hover:bg-gray-800 rounded">
           <Menu size={20} />
         </button>
       </div>

@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { emailQueue, notificationQueue } from "@/lib/jobs/queues";
+import { freeReviewTiming } from "@/lib/review-timing";
 import { logger } from "@/lib/logger";
 
 export async function storeNotification(tx: Prisma.TransactionClient, queue: "email" | "notification", name: string, payload: Prisma.InputJsonObject) {
@@ -14,7 +15,7 @@ export async function storeSubmissionNotifications(tx: Prisma.TransactionClient,
   const admin = await storeNotification(tx, "notification", "new_submission", { startupName, founderName, category });
   const timing = await tx.appSetting.findUnique({ where: { key: "free_review_timing" }, select: { value: true } });
   const founder = await storeNotification(tx, "email", "startup_submitted", {
-    template: "startup_submitted", to: founderEmail, data: { startupName, freeReviewTiming: timing?.value || "to be confirmed" },
+    template: "startup_submitted", to: founderEmail, data: { startupName, freeReviewTiming: freeReviewTiming(timing?.value) },
   });
   return [admin.id, founder.id];
 }

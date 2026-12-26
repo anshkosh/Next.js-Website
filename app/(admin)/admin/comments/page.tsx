@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import BulkSelection from "@/components/admin/BulkSelection";
+import BulkSelection, { BulkBar } from "@/components/admin/BulkSelection";
 import CommentModerationList from "./CommentModerationList";
 import { requireStaffPage } from "@/lib/staff-session";
 
@@ -32,6 +32,11 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
       { startup: { name: { contains: query, mode: "insensitive" as const } } },
     ] } : {}),
   };
+  const [byStatus, deletedCount] = await Promise.all([
+    db.comment.groupBy({ by: ["status"], where: { deletedAt: null }, _count: { _all: true } }),
+    db.comment.count({ where: { deletedAt: { not: null } } }),
+  ]);
+  const tabCount = (value: string) => value === "DELETED" ? deletedCount : byStatus.find(row => row.status === value)?._count._all ?? 0;
   const rows = await db.comment.findMany({
     where,
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -90,7 +95,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
 
     <nav aria-label="Comment status" className="flex flex-wrap gap-2">
       {statuses.map(item => <Link key={item.value} href={`/admin/comments?status=${item.value}${query ? `&q=${encodeURIComponent(query)}` : ""}`} aria-current={status === item.value ? "page" : undefined} className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${status === item.value ? "border-coral-700 bg-coral-700 text-white" : "bg-white text-gray-700 hover:bg-gray-100"}`}>
-        {item.label}
+        {item.label} ({tabCount(item.value)})
       </Link>)}
       <Link href="/admin/bans" className="min-h-10 rounded-full border bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">Active bans</Link>
     </nav>
@@ -104,6 +109,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
     </form>
 
     <p className="text-sm text-gray-600">Showing {comments.length} {status.toLowerCase()} comments · Page {page}</p>
+    <BulkBar empty={!comments.length} />
     <CommentModerationList comments={comments} canRestore={session.user.role === "admin"} />
     <nav aria-label="Comment pages" className="flex justify-between">
       {page > 1 ? <Link className="min-h-11 inline-flex items-center underline" href={`/admin/comments?status=${status}&page=${page - 1}${query ? `&q=${encodeURIComponent(query)}` : ""}`}>Previous page</Link> : <span />}

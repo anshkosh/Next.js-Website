@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { sortCategories } from "@/lib/category-label";
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/staff-session";
 import { staffListingValues } from "@/lib/staff-listing-edit";
@@ -13,7 +14,7 @@ export default async function StaffListingEditPage({ params }: { params: Promise
   if (!startupIdSchema.safeParse(id).success) notFound();
   const [startup, categories] = await Promise.all([
     db.startup.findUnique({ where: { id, status: "LIVE" }, include: { revision: { select: { status: true } } } }),
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    db.category.findMany({ select: { id: true, name: true } }).then(sortCategories),
   ]);
   if (!startup) notFound();
 

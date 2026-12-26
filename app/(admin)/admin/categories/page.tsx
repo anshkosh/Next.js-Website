@@ -1,3 +1,4 @@
+import { sortCategories } from "@/lib/category-label";
 import { db } from "@/lib/db";
 import AdminTabs from "@/components/admin/AdminTabs";
 import { requireStaffPage } from "@/lib/staff-session";
@@ -5,16 +6,13 @@ import CategoryManager from "./CategoryManager";
 
 export default async function AdminCategoriesPage() {
   const session = await requireStaffPage();
-  const categories = await db.category.findMany({
+  const categories = sortCategories(await db.category.findMany({
     include: {
       _count: {
         select: { startups: true }
       }
-    },
-    orderBy: {
-      sortOrder: "asc"
     }
-  });
+  }));
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
