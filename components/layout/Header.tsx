@@ -19,7 +19,7 @@ export default async function Header() {
             <span className="text-coral-500">KOSH</span>
           </span>
         </Link>
-        <nav aria-label="Primary navigation" className="hidden min-w-0 flex-1 items-center justify-end gap-2 whitespace-nowrap text-sm xl:flex 2xl:gap-5 2xl:text-base">
+        <nav aria-label="Primary navigation" className="hidden min-w-0 flex-1 items-center justify-end gap-2 whitespace-nowrap text-sm min-[960px]:flex 2xl:gap-5 2xl:text-base">
           <NavigationLinks authenticated={Boolean(session)} />
           <FullSiteSearch />
           {session ? (
@@ -30,7 +30,7 @@ export default async function Header() {
             </Link></>
           )}
         </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-2 xl:hidden">
+        <div className="ml-auto flex min-w-0 items-center gap-2 min-[960px]:hidden">
           {session && <Link href="/dashboard" className="max-w-28 truncate text-sm font-medium text-gray-700" aria-label={`Signed in as ${session.user.name}. Open dashboard.`}>{session.user.name}</Link>}
           <MobileNav authenticated={Boolean(session)} />
         </div>

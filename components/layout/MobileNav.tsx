@@ -29,7 +29,7 @@ export default function MobileNav({ authenticated }: { authenticated: boolean })
   }, [open]);
 
   return (
-    <div ref={container} className="xl:hidden" onKeyDown={event => {
+    <div ref={container} className="min-[960px]:hidden" onKeyDown={event => {
       if (event.key === "Escape" && open) {
         event.preventDefault();
         setOpen(false);
