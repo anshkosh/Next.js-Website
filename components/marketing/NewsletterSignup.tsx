@@ -25,20 +25,29 @@ export default function NewsletterSignup({ initialEmail = "" }: { initialEmail?:
     });
   };
 
-  if (success) return <p role="status" className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400"><CheckCircle2 size={16} aria-hidden="true" /> Check your inbox to confirm. You are not subscribed until you confirm.</p>;
-
   return (
-    <div id="newsletter-signup" className="max-w-sm scroll-mt-24">
-      <p className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">The Anshkosh Signal</p>
-      <p className="mb-3 text-xs text-gray-600 dark:text-gray-400">One email a month with new Indian startups and founder tips.</p>
-      <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">Your email is used to send these updates. Unsubscribe any time. See our <Link href="/privacy" className="underline underline-offset-2">Privacy Notice</Link>.</p>
-      <form onSubmit={submit} className="flex flex-wrap gap-2">
-        <label htmlFor="newsletter-email" className="sr-only">Email for newsletter</label>
-        <div className="relative min-w-0 flex-1"><Mail size={15} className="pointer-events-none absolute left-3 top-3.5 text-gray-500" aria-hidden="true" /><input id="newsletter-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="min-h-11 w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-500 focus:border-coral-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white" /></div>
-        <label className="flex w-full items-start gap-2 text-xs text-gray-700"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} /> Yes, send me The Anshkosh Signal</label>
-        <button type="submit" disabled={isPending} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-coral-600 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-700 disabled:opacity-60">{isPending && <Loader2 size={14} className="animate-spin" />}Join</button>
-      </form>
-      {message && <p role="alert" className="mt-2 text-xs text-red-600">{message}</p>}
-    </div>
+    <section id="newsletter-signup" aria-labelledby="newsletter-title" className="grid scroll-mt-24 gap-6 rounded-2xl bg-[#1A1A2E] p-6 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12 lg:p-10">
+      <div>
+        <h2 id="newsletter-title" className="text-3xl font-bold text-white sm:text-4xl">The Anshkosh Signal</h2>
+        <p className="mt-3 max-w-md text-base text-gray-300">One email a month with new Indian startups and founder tips.</p>
+      </div>
+      {success ? (
+        <p role="status" className="flex items-start gap-2 text-sm text-white"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-green-400" aria-hidden="true" /> Check your inbox to confirm. You are not subscribed until you confirm.</p>
+      ) : (
+        <div>
+          <form onSubmit={submit}>
+            <label htmlFor="newsletter-email" className="sr-only">Email for newsletter</label>
+            <div className="flex items-center gap-1 rounded-xl bg-white p-1 focus-within:ring-2 focus-within:ring-coral-500">
+              <Mail size={16} className="ml-2 shrink-0 text-gray-500 sm:ml-3" aria-hidden="true" />
+              <input id="newsletter-email" name="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-base text-gray-900 placeholder:text-gray-500 focus-visible:outline-none" />
+              <button type="submit" disabled={isPending} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-coral-600 px-4 sm:px-5 text-sm font-semibold text-white transition-colors hover:bg-coral-700 disabled:opacity-60">{isPending && <Loader2 size={14} className="animate-spin" />}Join</button>
+            </div>
+            <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-white"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} className="h-5 w-5 shrink-0 accent-coral-600" /> Yes, send me The Anshkosh Signal</label>
+          </form>
+          {message && <p role="alert" className="mb-2 text-sm text-coral-300">{message}</p>}
+          <p className="text-xs text-gray-300">Your email is used to send these updates. Unsubscribe any time. See our <Link href="/privacy" className="underline underline-offset-2">Privacy Notice</Link>.</p>
+        </div>
+      )}
+    </section>
   );
 }
