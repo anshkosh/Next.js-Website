@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { seoMetadata } from "@/lib/seo";
+import { LegalContents, LegalMeta, headingId } from "@/components/content/LegalHeader";
 
 export const metadata = seoMetadata({
   title: "Terms of Service — Anshkosh",
@@ -11,8 +12,15 @@ const sections = [
   {
     title: "The pilot service",
     paragraphs: [
-      "Anshkosh is an early-access platform for discovering startup profiles, following founder progress, sharing feedback, and using free founder tools. Features and availability may change during the pilot. Payments, preorders, and investments are not open through Anshkosh during the pilot.",
+      "Anshkosh is an early-access platform for discovering startup profiles, following founder progress, sharing feedback, and using free founder tools. Features and availability may change during the pilot. Listing a startup is free. Preorders and investments in listed startups are not open through Anshkosh during the pilot.",
       "A published or featured profile, vote, comment, or beta tester request does not verify a startup or its claims, guarantee that it will succeed, or create an order, investment, or financial entitlement.",
+    ],
+  },
+  {
+    title: "Paid founder services",
+    paragraphs: [
+      "Optional paid founder services (such as Priority Review and Featured Week) are sold through our partner Payhip and are covered by Payhip’s checkout terms and each product’s refund terms.",
+      "Paying changes how fast we review a profile or where it is placed. It never changes review decisions, votes, or leaderboard rankings, and it is not an endorsement.",
     ],
   },
   {
@@ -57,16 +65,22 @@ export default function TermsPage() {
       <div className="mx-auto max-w-3xl">
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-600">PILOT TERMS</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Terms of Service</h1>
-        <p className="mb-8 text-sm text-gray-600">Updated: 18 October 2026 · Operator: Anshkosh Pvt Ltd · Hyderabad, Telangana, India · Questions: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
+        <LegalMeta>
+          <p>Updated 26 December 2026</p>
+          <p>Operator: Anshkosh Pvt Ltd, Hyderabad, Telangana, India</p>
+          <p>Questions: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
+        </LegalMeta>
+        <LegalContents titles={[...sections.map(section => section.title), "Contact"]} />
         <div className="space-y-12 text-base leading-relaxed text-gray-600">
           {sections.map((section) => <section key={section.title} className="border-t border-gray-100 pt-8">
-            <h2 className="mb-4 font-heading text-2xl font-bold text-gray-900">{section.title}</h2>
+            <h2 id={headingId(section.title)} className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">{section.title}</h2>
             <div className="space-y-4">{section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+            {section.title === "Paid founder services" && <p className="mt-4">See what each service includes on the <Link href="/pricing" className="font-semibold text-coral-700 underline">Pricing page</Link>.</p>}
             {section.title === "Beta tester requests" && <p className="mt-4">Read the <Link href="/beta-consent" className="font-semibold text-coral-700 underline">Beta Tester Consent Notice</Link> for details of the information collected and shared.</p>}
             {section.title === "Privacy and requests" && <p className="mt-4">Read our <Link href="/privacy" className="font-semibold text-coral-700 underline">Privacy Notice</Link> and the <Link href="/beta-consent" className="font-semibold text-coral-700 underline">Beta Tester Consent Notice</Link>.</p>}
           </section>)}
           <section className="border-t border-gray-100 pt-8">
-            <h2 className="mb-4 font-heading text-2xl font-bold text-gray-900">Contact</h2>
+            <h2 id="contact" className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">Contact</h2>
             <p>Questions about these terms can be sent to <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> or through our <Link href="/contact" className="font-semibold text-coral-700 underline">contact page</Link>.</p>
           </section>
         </div>

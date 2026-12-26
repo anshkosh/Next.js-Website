@@ -14,10 +14,12 @@ function compactCount(value: number) {
     : value.toLocaleString("en-IN");
 }
 
-export default function UpvoteButton({ startupId, startupName, initialCount, initialDownvotes, initialUpvoted, initialDownvoted, activitySignals }: {
+export default function UpvoteButton({ startupId, startupName, initialCount, initialDownvotes, initialUpvoted, initialDownvoted, activitySignals, floorAtZero = false }: {
   startupId: string; startupName?: string; initialCount: number; initialDownvotes: number;
   initialUpvoted: boolean; initialDownvoted: boolean;
   activitySignals?: number;
+  /** Listing cards show 0 for a negative total; the profile and leaderboard keep the true number. */
+  floorAtZero?: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState({ upvoteCount: initialCount, downvoteCount: initialDownvotes, vote: (initialUpvoted ? 1 : initialDownvoted ? -1 : 0) as VoteDirection });
@@ -51,6 +53,8 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
       } catch { setError("Your vote could not be saved. Please try again."); }
     });
   }
+  const total = signalCount(optimistic) + (activitySignals ?? 0);
+  const shown = floorAtZero ? Math.max(0, total) : total;
   const name = startupName ? ` for ${startupName}` : "";
   return (
     <div className="flex w-32 flex-col items-center gap-1">
@@ -61,7 +65,7 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
           <ChevronUp aria-hidden="true" className="h-4 w-4" />
         </button>
         <span role="status" aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 text-center text-sm font-semibold tabular-nums text-gray-900" title={`${countLabel(optimistic.upvoteCount, "upvote")} − ${countLabel(optimistic.downvoteCount, "downvote")}${activitySignals === undefined ? "" : ` + ${countLabel(activitySignals, "activity point")}`}`}>
-          <span className="sr-only">{startupName ? `${startupName}: ` : ""}</span><span aria-hidden="true"><PopNumber value={compactCount(signalCount(optimistic) + (activitySignals ?? 0))} /></span><span className="sr-only"> {countLabel(signalCount(optimistic) + (activitySignals ?? 0), activitySignals === undefined ? 'net vote' : 'signal')}, {countLabel(optimistic.upvoteCount, "upvote")} minus {countLabel(optimistic.downvoteCount, "downvote")}{activitySignals === undefined ? "" : ` plus ${countLabel(activitySignals, "activity point")}`}</span>
+          <span className="sr-only">{startupName ? `${startupName}: ` : ""}</span><span aria-hidden="true"><PopNumber value={compactCount(shown)} /></span><span className="sr-only"> {countLabel(shown, activitySignals === undefined ? 'net vote' : 'signal')}, {countLabel(optimistic.upvoteCount, "upvote")} minus {countLabel(optimistic.downvoteCount, "downvote")}{activitySignals === undefined ? "" : ` plus ${countLabel(activitySignals, "activity point")}`}</span>
         </span>
         <button type="button" onClick={event => vote(event, -1)} disabled={isPending} aria-pressed={optimistic.vote === -1} aria-busy={isPending} aria-describedby={error ? errorId : undefined}
           title="Voting is available without an account" aria-label={`${optimistic.vote === -1 ? "Remove downvote" : "Downvote"}${name}, ${countLabel(optimistic.downvoteCount, "downvote")}`}
@@ -69,7 +73,7 @@ export default function UpvoteButton({ startupId, startupName, initialCount, ini
           <ChevronDown aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
-      <span aria-hidden="true" className="text-center text-[11px] leading-tight text-gray-600">Signals</span>
+      <span aria-hidden="true" data-vote-caption className="text-center text-[11px] leading-tight text-gray-600">Signals</span>
       {error && <p id={errorId} role="alert" className="text-center text-xs leading-relaxed text-red-600">{error}</p>}
       {showNewsletter && <VoteNewsletterPrompt onDismiss={() => setShowNewsletter(false)} />}
     </div>

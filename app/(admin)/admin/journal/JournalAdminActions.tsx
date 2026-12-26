@@ -36,27 +36,27 @@ export default function JournalAdminActions({ postId, status }: JournalAdminActi
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-3">
       {status === "DRAFT" ? (
         <button
           onClick={handlePublish}
-          className="px-3 py-1 text-xs font-medium bg-green-50 text-green-700 hover:bg-green-100 rounded-md transition-colors border border-green-200"
+          className="min-h-10 rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800"
         >
           Publish
         </button>
       ) : (
         <button
           onClick={handleUnpublish}
-          className="px-3 py-1 text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-md transition-colors border border-amber-200"
+          className="min-h-10 rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
         >
           {status === "SCHEDULED" ? "Cancel schedule" : "Unpublish"}
         </button>
       )}
       <button
         onClick={handleDelete}
-        className="px-2 py-1 text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 rounded-md transition-colors border border-red-200"
+        className="min-h-10 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800 hover:bg-red-50"
       >
-        Del
+        Delete
       </button>
     </div>
   );

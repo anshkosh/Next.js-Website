@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import JournalCard from "@/components/landing/JournalCard";
 import { BookOpen } from "lucide-react";
+import FadeScroller from "@/components/ui/FadeScroller";
 import PublicPageIntro from "@/components/layout/PublicPageIntro";
 import { calculateReadingTime } from "@/lib/journal-reading-time.mjs";
 import ErrorState, { recoveryLinkClass, secondaryRecoveryLinkClass } from "@/components/site/ErrorState";
@@ -91,9 +92,10 @@ export default async function JournalPage(props: {
       {categories.length > 0 && (
         <section className="bg-white border-b border-gray-100 sticky top-16 z-30">
           <div className="container mx-auto px-4 max-w-6xl">
-            <nav className="flex gap-1 overflow-x-auto py-3 scrollbar-hide">
+            <nav aria-label="Journal categories"><FadeScroller active={categorySlug ?? ""} className="gap-1 py-3">
               <Link
                 href="/journal"
+                aria-current={!categorySlug ? "page" : undefined}
                 className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   !categorySlug
                     ? "bg-coral-600 text-white"
@@ -106,6 +108,7 @@ export default async function JournalPage(props: {
                 <Link
                   key={cat.slug}
                   href={journalListHref({ categorySlug: cat.slug, page: 1 })}
+                  aria-current={categorySlug === cat.slug ? "page" : undefined}
                   className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
                     categorySlug === cat.slug
                       ? "bg-coral-600 text-white"
@@ -115,7 +118,7 @@ export default async function JournalPage(props: {
                   {cat.name}
                 </Link>
               ))}
-            </nav>
+            </FadeScroller></nav>
           </div>
         </section>
       )}

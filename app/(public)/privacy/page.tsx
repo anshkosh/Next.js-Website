@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { seoMetadata } from "@/lib/seo";
+import { LegalContents, LegalMeta, headingId } from "@/components/content/LegalHeader";
 
 export const metadata = seoMetadata({
   title: "Privacy Notice — Anshkosh",
@@ -74,15 +75,20 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-3xl px-4">
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-500">Pilot privacy notice</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Privacy Notice</h1>
-        <p className="mb-8 text-sm text-gray-600">Updated: 25 December 2026 · Data fiduciary/operator: Anshkosh Pvt Ltd · Grievance contact: Hyderabad, Telangana, India · <a className="font-medium text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
+        <LegalMeta>
+          <p>Updated 25 December 2026</p>
+          <p>Data fiduciary and operator: Anshkosh Pvt Ltd, Hyderabad, Telangana, India</p>
+          <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
+        </LegalMeta>
         <p className="mb-8 text-base leading-relaxed text-gray-600">This notice describes personal information used for the Anshkosh startup discovery pilot, including accounts, discussions, voting, beta tester requests and free founder tools. The beta tester consent notice gives the specific details shown when you submit a tester request.</p>
+        <LegalContents titles={[...sections.map(section => section.title), "Privacy requests and grievances"]} />
         <div className="space-y-12">
           {sections.map(section => <section key={section.title} className="border-t border-gray-100 pt-8">
-            <h2 className="mb-4 font-heading text-2xl font-bold text-gray-900">{section.title}</h2>
+            <h2 id={headingId(section.title)} className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">{section.title}</h2>
             <div className="space-y-4 text-base leading-relaxed text-gray-600">{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
           </section>)}
           <section className="border-t border-gray-100 pt-8">
-            <h2 className="mb-4 font-heading text-2xl font-bold text-gray-900">Privacy requests and grievances</h2>
+            <h2 id="privacy-requests-and-grievances" className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">Privacy requests and grievances</h2>
             <p className="text-base leading-relaxed text-gray-600">Anshkosh Pvt Ltd’s designated grievance contact is based in Hyderabad, Telangana, India and can answer questions about how your information is handled and receive requests or grievances. Email <a href="mailto:hello@anshkosh.com" className="font-semibold text-coral-700 underline underline-offset-4">hello@anshkosh.com</a> or use our <Link href="/contact" className="font-semibold text-coral-700 underline underline-offset-4">contact page</Link>. If you are writing about a beta tester request, include the startup name and the email address you used. We will respond within the period required by applicable law.</p>
             <p className="mt-4 text-base leading-relaxed text-gray-600">Read the <Link href="/beta-consent" className="font-semibold text-coral-700 underline underline-offset-4">Beta Tester Consent Notice</Link> for the specific information collected and shared for that feature.</p>
           </section>

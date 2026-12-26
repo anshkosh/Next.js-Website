@@ -3,7 +3,7 @@ import { PAYHIP, FOUNDER_SERVICE_PRICES, PRIORITY_REVIEW_TRUST_LINE } from "@/li
 import EmailLayout, { EmailAction } from "./layout";
 import { getBaseUrl, text } from "./shared";
 
-export default function StartupSubmittedEmail({ startupName = "Your startup", freeReviewTiming = "Free review timing to be confirmed" }: { startupName?: string; freeReviewTiming?: string }) {
+export default function StartupSubmittedEmail({ startupName = "Your startup", freeReviewTiming = "to be confirmed" }: { startupName?: string; freeReviewTiming?: string }) {
   return <EmailLayout preview={`We have received ${startupName}.`} category="Startup review" title="We’ve received your startup."
     reason="You received this update about your startup submission." preferences>
     <Text style={text}>We’ve received {startupName} and will review it before it appears in Discover. We’ll email you when it’s approved or if changes are needed.</Text>

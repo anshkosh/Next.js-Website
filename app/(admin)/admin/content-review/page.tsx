@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { journalPage } from "@/lib/founder-journal";
 import { moderationSource } from "@/lib/moderation-source";
 import { moderationConfig } from "@/lib/moderation-worker";
-import BulkSelection, { BulkCheck } from "@/components/admin/BulkSelection";
+import BulkSelection, { BulkBar, BulkCheck } from "@/components/admin/BulkSelection";
 import ReviewButtons from "./ReviewButtons";
 import RemovalButton from "@/components/admin/RemovalButton";
 import { requireStaffPage } from "@/lib/staff-session";
@@ -35,6 +35,7 @@ export default async function ContentReviewPage({ searchParams }: { searchParams
     <nav aria-label="Content review view" className="flex gap-4 text-sm font-semibold"><Link href="/admin/content-review" className="underline">Awaiting review</Link><Link href="/admin/content-review?view=published" className="underline">Published content and overrides</Link></nav>
     <p className="text-sm text-gray-700">{moderationConfig() ? "AI text checks are enabled. Blunt product criticism is allowed. Safe comments, replies and text updates may publish automatically; possible threats, personal abuse and profanity are held for review." : "AI checks are not configured. Submissions stay pending for human review."} Public journals always need editorial approval. Images and videos need a person to review them.</p>
     <p className="text-sm text-gray-600">Checks use Cloudflare Workers AI on the Free plan, with at most 100 requests per UTC day. An unavailable check keeps content pending. <Link href="/admin/comments" className="underline">Comment queue</Link> · <Link href="/admin/founder-journal" className="underline">Journal review</Link></p>
+    <BulkBar empty={!items.some(item => item.source)} />
     {!items.some(item => item.source) && <p className="rounded-xl border bg-white p-6">No current submissions on this page.</p>}
     {items.map(({ row, source, history }) => source && <article key={`${row.id}-${row.contentHash}`} className="space-y-4 rounded-xl border bg-white p-5">
       <div><BulkCheck id={row.id} name={row.kind} /><h2 className="text-lg font-semibold">{row.kind === "JOURNAL" ? "Public founder journal" : row.kind === "UPDATE" ? "Startup update" : row.kind === "REPLY" ? "Founder reply" : "Comment"}</h2><p className="mt-1 text-sm text-gray-600">{published ? "Published; a reviewer can override this decision" : row.status === "SAFE" ? "AI found no text safety issue; awaiting editorial review" : row.status === "FLAGGED" ? "Needs human review" : row.status === "UNAVAILABLE" ? "AI unavailable; awaiting review" : "Awaiting AI or human review"} · <Link href={`/startups/${source.slug}`} className="underline">View startup</Link></p></div>

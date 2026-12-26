@@ -4,6 +4,17 @@
 
 - Give the newsletter signup its own dark panel across the footer, above the links, with Join inside the email box and a larger consent box. Wording and signup behaviour are unchanged.
 
+## Unreleased — second fix batch
+
+- Bring back the moving “Featured on & listed in” strip on the homepage, replacing the still grid from 24 December.
+- State paid founder services correctly in the Terms, and add an “On this page” list to Terms, Privacy and Beta tester consent.
+- Remove the floating Contact button from admin, dashboard, settings and submit pages.
+- Tidy phone layouts: startup profile buttons and tabs, journal categories, tool links, journal covers, admin menu button and editor toolbar.
+- Refresh the FAQ, simplify search results, hide repeated category labels, and show 0 instead of a negative total on listing cards. Profiles and the leaderboard keep the true number.
+- Redirect `/admin` and `/categories/:slug` to their real pages.
+- Admin: bulk actions sit above the list and only when it has items, comment tabs show counts, journal posts are ordered by date with unpublish and delete under More, and free review time is a number of working days. The maintenance switch is gone because nothing used it.
+- Order categories A to Z with Other last, and explain what a first draft needs before it can be saved.
+
 ## Unreleased — Startup Wall on one screen
 
 - Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger tile in the middle. The floating Contact button is hidden on this page so it does not cover startups.

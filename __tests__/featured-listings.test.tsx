@@ -28,7 +28,7 @@ describe("Anshkosh directory profile section", () => {
     expect(document.querySelector("section")?.getAttribute("aria-labelledby")).toBe("featured-on-title");
     expect(document.querySelector("h2#featured-on-title")).not.toBeNull();
     expect(document.querySelector("h1")).toBeNull();
-    expect(document.querySelectorAll("ul > li")).toHaveLength(FEATURED_LISTINGS.length);
+    expect(document.querySelectorAll('ul > li:not([aria-hidden="true"])')).toHaveLength(FEATURED_LISTINGS.length);
     for (const [index, link] of [...document.querySelectorAll("a")].entries()) {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -52,10 +52,15 @@ describe("Anshkosh directory profile section", () => {
     expect(renderSection().querySelector("button")).toBeNull();
   });
 
-  it("renders each profile once without a moving duplicate track", () => {
+  it("moves as a marquee, with each half wider than the strip and copies hidden from assistive technology", () => {
     const document = renderSection();
-    expect(document.querySelector(".featured-marquee-track")).toBeNull();
-    expect(document.querySelectorAll("li")).toHaveLength(FEATURED_LISTINGS.length);
-    expect(document.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(0);
+    expect(document.querySelector(".featured-marquee-track")).not.toBeNull();
+    const items = document.querySelectorAll("li");
+    // 352px cards; the strip is at most 1104px wide.
+    expect(items.length / 2 * 352).toBeGreaterThan(1104);
+    expect(items.length / 2 % FEATURED_LISTINGS.length).toBe(0);
+    const copies = document.querySelectorAll('li[aria-hidden="true"]');
+    expect(copies).toHaveLength(items.length - FEATURED_LISTINGS.length);
+    for (const copy of copies) expect(copy.querySelector("a")?.getAttribute("tabindex")).toBe("-1");
   });
 });

@@ -3,6 +3,7 @@ import MilestoneInputs from "@/components/admin/MilestoneInputs";
 
 import { useState, useRef, KeyboardEvent } from "react";
 import { X, Plus } from "lucide-react";
+import { freeReviewTiming } from "@/lib/review-timing";
 import { updateSetting } from "@/app/actions/settings.actions";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -107,51 +108,39 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
     return !res.error;
   };
 
-  // The switch shows the saved state, so it moves only once the change is saved.
-  const toggleMaintenance = async () => {
-    const next = settings.maintenance_mode === "true" ? "false" : "true";
-    if (await handleSave("maintenance_mode", next)) setSettings(prev => ({ ...prev, maintenance_mode: next }));
-  };
-
   return (
-    <>
-      <section className="space-y-2 rounded-xl border p-4">
-        <label htmlFor="free-review-timing" className="font-semibold">Free review timing</label>
-        <input id="free-review-timing" className="block w-full rounded border p-2" maxLength={100} value={settings.free_review_timing || ""} onChange={e => setSettings(prev => ({ ...prev, free_review_timing: e.target.value }))} placeholder="Set the review time shown to founders" />
-        <button type="button" className="rounded bg-coral-600 px-4 py-2 text-white" disabled={isSaving.free_review_timing} onClick={() => handleSave("free_review_timing", settings.free_review_timing || "")}>Save timing</button>
-        {messages.free_review_timing?.text && <p role="status">{messages.free_review_timing.text}</p>}
-      </section>
-
     <div className="space-y-8">
-      {/* Maintenance Mode */}
+      {/* Free review time */}
       <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <div className="flex justify-between items-start mb-4">
+        <div className="flex justify-between items-start gap-4 mb-4">
           <div>
-            <h3 className="text-lg font-bold">Maintenance Mode</h3>
-            <p className="text-sm text-gray-500">The website does not check this setting yet, so switching it on does not take the site down.</p>
+            <h3 className="text-lg font-bold">Free Review Time</h3>
+            <p className="text-sm text-gray-500">Shown to founders on the submit form, their dashboard and the confirmation email, as “{freeReviewTiming(settings.free_review_timing)}”.</p>
           </div>
-        </div>
-        
-        <div className="flex items-center gap-3 mt-4">
           <button
             type="button"
-            role="switch"
-            aria-checked={settings.maintenance_mode === "true"}
-            aria-label="Maintenance mode"
-            disabled={isSaving["maintenance_mode"]}
-            onClick={toggleMaintenance}
-            className={`w-12 h-6 rounded-full p-1 transition-colors disabled:opacity-50 ${settings.maintenance_mode === "true" ? "bg-red-500" : "bg-gray-300"}`}
+            onClick={() => handleSave("free_review_timing", settings.free_review_timing)}
+            disabled={isSaving["free_review_timing"]}
+            className="px-4 py-2 bg-coral-600 text-white rounded-md font-medium hover:bg-coral-700 disabled:opacity-50"
           >
-            <span className={`block bg-white w-4 h-4 rounded-full shadow-sm transition-transform ${settings.maintenance_mode === "true" ? "translate-x-6" : ""}`} />
+            {isSaving["free_review_timing"] ? "Saving..." : "Save"}
           </button>
-          <span className="font-medium text-gray-700">
-            {settings.maintenance_mode === "true" ? "On" : "Off"}
-          </span>
         </div>
-        
-        {messages["maintenance_mode"] && (
-          <p className={`mt-2 text-sm ${messages["maintenance_mode"].type === 'error' ? 'text-red-500' : 'text-green-500'}`}>
-            {messages["maintenance_mode"].text}
+        <div className="flex items-center gap-3">
+          <input
+            type="number"
+            min={1}
+            max={60}
+            aria-label="Free review time in working days"
+            value={settings.free_review_timing}
+            onChange={(e) => setSettings(prev => ({ ...prev, free_review_timing: e.target.value }))}
+            className="w-32 border border-gray-300 rounded-md p-2 text-sm font-mono focus:ring-coral-500 focus:border-coral-500 outline-none bg-gray-50"
+          />
+          <span className="text-sm text-gray-700">working days</span>
+        </div>
+        {messages["free_review_timing"] && (
+          <p role="status" className={`mt-2 text-sm ${messages["free_review_timing"].type === 'error' ? 'text-red-500' : 'text-green-500'}`}>
+            {messages["free_review_timing"].text}
           </p>
         )}
       </div>
@@ -226,7 +215,7 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
             <h3 className="text-lg font-bold">Contact Notification Emails</h3>
             <p className="text-sm text-gray-500">
               Emails that receive a notification when the Contact Us form is submitted.
-              Falls back to <code className="bg-gray-100 px-1 rounded text-xs">EMAIL_FROM</code> env var if empty.
+              If you leave this empty, notifications go to the site&apos;s default sender address.
             </p>
           </div>
           <button
@@ -305,6 +294,5 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
         )}
       </div>
     </div>
-    </>
   );
 }

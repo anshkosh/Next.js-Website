@@ -9,8 +9,8 @@ export default function AdminTopbar({ user }: { user: { name?: string | null; ro
   return (
     <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 lg:px-8 shadow-sm shrink-0">
       <div className="flex items-center gap-4">
-        {/* Mobile menu button could go here */}
-        <h1 className="font-semibold text-gray-800 md:hidden">Admin</h1>
+        {/* Left padding leaves room for the menu button from AdminSidebar. */}
+        <h1 className="pl-10 font-semibold text-gray-800 md:hidden">Admin</h1>
       </div>
       
       <div className="flex items-center gap-4">

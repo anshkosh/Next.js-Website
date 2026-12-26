@@ -62,10 +62,10 @@ describe("free early-access launch support", () => {
     const support = await ContactPage({ searchParams: Promise.resolve({ subject: "Free launch support" }) });
     expect(support.props.initialSubject).toBe("Free launch support");
     const defaultPage = await ContactPage({ searchParams: Promise.resolve({}) });
-    expect(defaultPage.props.initialSubject).toBe("");
+    expect(defaultPage.props.initialSubject).toBe("General");
     for (const subject of ["Unrecognised", ["Free launch support", "General"]]) {
       const page = await ContactPage({ searchParams: Promise.resolve({ subject }) });
-      expect(page.props.initialSubject).toBe("");
+      expect(page.props.initialSubject).toBe("General");
     }
   });
 });

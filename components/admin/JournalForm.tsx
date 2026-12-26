@@ -13,7 +13,7 @@ import { createJournalPost, updateJournalPost, publishJournalPost, unpublishJour
 import { istDateTimeInput, parseJournalSchedule } from "@/lib/journal-scheduling";
 
 const QuillEditor = dynamic(() => import("./QuillEditor"), { ssr: false, loading: () => (
-  <div className="border border-gray-200 rounded-lg flex items-center justify-center min-h-[400px] bg-gray-50">
+  <div className="border border-gray-200 rounded-lg flex items-center justify-center min-h-[444px] bg-gray-50">
     <Loader2 className="animate-spin text-gray-500" size={32} />
   </div>
 )});

@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import XIcon from "@/components/ui/XIcon";
 import TurnstileWidget from "@/components/startup/TurnstileWidget";
 import { CONTACT_RESPONSE_TARGET } from "@/lib/contact-copy";
 import PublicPageIntro from "@/components/layout/PublicPageIntro";
@@ -32,7 +33,7 @@ interface FormState {
 
 function LeftPanel() {
   return (
-    <div className="flex h-full flex-col justify-between bg-coral-700 p-6 sm:p-8">
+    <div className="flex flex-col gap-6 rounded-2xl bg-coral-700 p-6 shadow-soft sm:p-8">
       {/* Content */}
       <div className="relative z-10">
         <div className="mb-6 inline-flex items-center gap-2">
@@ -52,7 +53,7 @@ function LeftPanel() {
       </div>
 
       {/* Contact cards */}
-      <div className="mt-8 space-y-3">
+      <div className="space-y-3">
         <a
           href="mailto:hello@anshkosh.com"
           className="group flex items-center gap-3 rounded-xl border border-white/25 px-4 py-3 transition-colors hover:bg-white/10"
@@ -75,14 +76,7 @@ function LeftPanel() {
           className="group flex items-center gap-3 rounded-xl border border-white/25 px-4 py-3 transition-colors hover:bg-white/10"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center">
-            {/* X (Twitter) icon — inline SVG since lucide removed it */}
-            <svg
-              className="w-5 h-5 text-white fill-current"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
+            <XIcon className="w-5 h-5 text-white" />
           </div>
           <div>
             <p className="text-white/90 text-xs font-medium mb-0.5">
@@ -259,17 +253,15 @@ export default function ContactContent({ initialSubject = "" }: { initialSubject
       <PublicPageIntro title="Contact Us" description="Questions, ideas, or feedback — we’d love to hear from you." />
       <div className="mx-auto max-w-5xl px-4 py-8">
 
-        {/* Card */}
-        <div
-          className="grid grid-cols-1 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft lg:grid-cols-5"
-        >
+        {/* Two cards, so the short contact panel keeps its own height beside the form. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:items-start">
           {/* Left decorative panel — 2/5 */}
           <div className="order-2 lg:order-1 lg:col-span-2">
             <LeftPanel />
           </div>
 
           {/* Right form panel — 3/5 */}
-          <div className="order-1 p-6 sm:p-8 lg:order-2 lg:col-span-3">
+          <div className="order-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-soft sm:p-8 lg:order-2 lg:col-span-3">
             {success ? (
               <SuccessState
                 name={form.name || "there"}

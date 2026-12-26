@@ -23,15 +23,15 @@ it("keeps the page that was opened and returns to page one only for a new search
   await act(async () => { vi.advanceTimersByTime(1000); });
   expect(mock.push.mock.calls).toEqual([["/admin/startups?status=LIVE&q=drone"]]);
 });
-it("the maintenance switch saves the state it shows, and stays put when saving fails", async () => {
-  await act(async () => root.render(<SettingsEditor initialSettings={{ maintenance_mode: "false", upvote_milestones: "[10]", max_startups_per_user: "1" }} />));
-  const control = host.querySelector<HTMLButtonElement>('[role="switch"]')!;
-  mock.save.mockResolvedValueOnce({ error: "Failed" });
-  await act(async () => control.click());
-  expect(host.textContent).toContain("Failed");
-  expect(control.getAttribute("aria-checked")).toBe("false");
+it("free review time is a number of working days, and the unused maintenance switch is gone", async () => {
+  await act(async () => root.render(<SettingsEditor initialSettings={{ free_review_timing: "5", upvote_milestones: "[10]", max_startups_per_user: "1" }} />));
+  expect(host.querySelector('[role="switch"]')).toBeNull();
+  expect(host.textContent).not.toContain("Maintenance");
+  expect(host.textContent).toContain("within 5 working days");
+  const input = host.querySelector<HTMLInputElement>('[aria-label="Free review time in working days"]')!;
+  expect(input.type).toBe("number");
   mock.save.mockResolvedValueOnce({ success: true });
-  await act(async () => control.click());
-  expect(control.getAttribute("aria-checked")).toBe("true");
-  expect(mock.save.mock.calls).toEqual([["maintenance_mode", "true"], ["maintenance_mode", "true"]]);
+  const card = input.closest("div.bg-white")!;
+  await act(async () => card.querySelector<HTMLButtonElement>("button")!.click());
+  expect(mock.save.mock.calls).toEqual([["free_review_timing", "5"]]);
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import FadeScroller from "@/components/ui/FadeScroller";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
 
 type Tab = {
@@ -17,7 +18,6 @@ export default function StartupTabNav({ tabs }: Props) {
   const [activeTab, setActiveTab] = useState(tabs[0]?.id ?? "");
   const isClickScrolling = useRef(false);
   const navRef = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const barPlaced = useRef(false);
 
@@ -26,7 +26,7 @@ export default function StartupTabNav({ tabs }: Props) {
   useEffect(() => {
     const bar = barRef.current;
     const place = (animate: boolean) => {
-      const tab = listRef.current?.querySelector<HTMLElement>(`[data-tab="${activeTab}"]`);
+      const tab = navRef.current?.querySelector<HTMLElement>(`[data-tab="${activeTab}"]`);
       if (!bar || !tab) return;
       if (!animate) bar.style.transition = "none";
       bar.style.transform = `translateX(${tab.offsetLeft}px)`;
@@ -80,10 +80,7 @@ export default function StartupTabNav({ tabs }: Props) {
       className="sticky top-16 z-40 w-full bg-white border-b border-gray-200 shadow-sm"
     >
       <div className="container mx-auto px-4 max-w-5xl">
-        <div
-          ref={listRef}
-          className="relative flex items-end gap-0 overflow-x-auto scrollbar-hide"
-        >
+        <FadeScroller active={activeTab} className="items-end gap-0">
           <span ref={barRef} aria-hidden="true" className="t-tabs-bar bg-coral-500" />
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -120,7 +117,7 @@ export default function StartupTabNav({ tabs }: Props) {
               </a>
             );
           })}
-        </div>
+        </FadeScroller>
       </div>
     </nav>
   );

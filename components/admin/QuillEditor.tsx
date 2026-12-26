@@ -144,7 +144,7 @@ export default function QuillEditor({
 
   return (
     <div className={`quill-wrapper ${className}`}>
-      <div ref={editorRef} style={{ minHeight: "400px" }} />
+      <div ref={editorRef} className="quill-host" />
       <style>{`
         .quill-wrapper .ql-toolbar {
           border: 1px solid #e5e7eb;
@@ -152,6 +152,14 @@ export default function QuillEditor({
           border-radius: 8px 8px 0 0;
           background: #f9fafb;
           font-family: inherit;
+        }
+        /* Toolbar (43px) plus editor and borders, so nothing moves when Quill loads. */
+        .quill-host { min-height: 444px; }
+        @media (max-width: 639px) {
+          .quill-wrapper .ql-toolbar.ql-snow { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+          .quill-wrapper .ql-toolbar.ql-snow .ql-formats { display: flex; flex-shrink: 0; margin-right: 10px; }
+          /* Fixed, so the scrolling row does not clip the open heading list. */
+          .quill-wrapper .ql-toolbar.ql-snow .ql-expanded .ql-picker-options { position: fixed; top: auto; min-width: 0; width: 9rem; }
         }
         .quill-wrapper .ql-container {
           border: 1px solid #e5e7eb;
