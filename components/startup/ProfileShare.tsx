@@ -38,7 +38,7 @@ export default function ProfileShare({ url, name, tagline }: { url: string; name
   return <div ref={container} className={`relative text-gray-900 ${open ? "z-45" : ""}`} onKeyDown={event => {
     if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); toggle.current?.focus(); }
   }}>
-    <button ref={toggle} type="button" onClick={share} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-semibold text-coral-700 shadow-sm">
+    <button ref={toggle} type="button" onClick={share} aria-expanded={open} className="inline-flex min-h-11 max-sm:min-h-11.5 items-center gap-2 rounded-xl bg-white px-4 font-semibold text-coral-700 shadow-sm">
       <Share2 size={16} aria-hidden="true" /> Share
     </button>
     {open && <div className="absolute right-0 top-full z-20 mt-2 min-w-44 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">

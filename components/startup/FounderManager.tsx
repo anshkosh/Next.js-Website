@@ -179,8 +179,8 @@ export default function FounderManager({ startupId, onBusyChange }: { startupId:
               {fieldErrors.linkedinUrl && <p role="alert" className="text-red-700">{fieldErrors.linkedinUrl}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Twitter URL</label>
-              <input type="url" value={formData.twitterUrl} onChange={(e) => setFormData({...formData, twitterUrl: e.target.value})} className="w-full border rounded-md p-2 bg-white" placeholder="https://twitter.com/..." />
+              <label className="block text-sm font-medium text-gray-700 mb-1">X (Twitter) URL</label>
+              <input type="url" value={formData.twitterUrl} onChange={(e) => setFormData({...formData, twitterUrl: e.target.value})} className="w-full border rounded-md p-2 bg-white" placeholder="https://x.com/..." />
             </div>
           </div>
 
