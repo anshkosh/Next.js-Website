@@ -2,7 +2,7 @@
 
 ## Unreleased — Startup Wall on one screen
 
-- Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger labelled tile. The floating Contact button is hidden on this page so it does not cover startups.
+- Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger tile. The floating Contact button is hidden on this page so it does not cover startups.
 
 ## Unreleased — comment dates and lighter public pages
 

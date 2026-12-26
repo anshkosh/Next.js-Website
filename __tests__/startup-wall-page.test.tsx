@@ -71,7 +71,7 @@ it("lets a signed-in member create their first startup and asks guests to sign i
   session.mockResolvedValue({ user: { id: "founder" } });
   expect(renderToStaticMarkup(await WallPage())).toContain('href="/startup/new"');
 });
-it("gives an active paid placement a labelled big tile and returns it to normal after it ends", async () => {
+it("gives an active paid placement a big tile without a tag and returns it to normal after it ends", async () => {
   vi.stubEnv("DATABASE_URL", "test-only");
   const day = 86400000;
   const placement = (id: string, from: number, until: number) => ({ sortOrder: 0, featuredUntil: null, startup: {
@@ -80,7 +80,7 @@ it("gives an active paid placement a labelled big tile and returns it to normal 
   } });
   query.mockResolvedValue([placement("ended", -8 * day, -day), placement("booked", day, 8 * day), placement("active", -day, 6 * day)]);
   const html = renderToStaticMarkup(await WallPage());
-  expect(html.match(/>Paid placement</g)).toHaveLength(1);
-  expect(html).toContain('aria-label="Visit active, paid placement"');
+  expect(html.match(/tilePromoted/g)).toHaveLength(1);
+  expect(html).not.toContain("Paid placement");
   expect(html.indexOf('href="/startups/active"')).toBeLessThan(html.indexOf('href="/startups/ended"'));
 });

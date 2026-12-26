@@ -92,7 +92,7 @@ function StartupTile({ startup, place, imageSizes }: { startup: WallStartup; pla
   } as CSSProperties;
   const initials = startup.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
-  return <Link href={`/startups/${startup.slug}`} className={startup.promotion ? `${styles.tile} ${styles.tilePromoted}` : styles.tile} style={tileStyle} title={startup.name} aria-label={`Visit ${startup.name}${startup.promotion === "paid" ? ", paid placement" : ""}`}>
+  return <Link href={`/startups/${startup.slug}`} className={startup.promotion ? `${styles.tile} ${styles.tilePromoted}` : styles.tile} style={tileStyle} title={startup.name} aria-label={`Visit ${startup.name}`}>
     <span className={styles.tileMedia}>
       <span className={styles.logoFrame}>
         {!imageUrl ? <span className={styles.imageFallback}>{initials}</span> : (
@@ -112,8 +112,8 @@ function StartupTile({ startup, place, imageSizes }: { startup: WallStartup; pla
         )}
       </span>
     </span>
-    <span className={styles.nameplate}><span className={styles.name}>{startup.name}</span>{startup.promotion
-      ? <span className={styles.promotionLabel}>{startup.promotion === "paid" ? "Paid placement" : "Spotlight · 24h"}</span>
+    <span className={styles.nameplate}><span className={styles.name}>{startup.name}</span>{startup.promotion === "spotlight"
+      ? <span className={styles.promotionLabel}>Spotlight · 24h</span>
       : startup.category && <span className={styles.category}>{startup.category}</span>}</span>
     <span className={styles.tileArrow} aria-hidden="true"><ArrowUpRight size={15} /></span>
   </Link>;
