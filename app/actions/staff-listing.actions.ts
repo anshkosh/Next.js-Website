@@ -2,6 +2,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 import { mergeStartupMetadata } from "@/lib/startup-metadata";
 import { startupIdSchema } from "@/lib/validators/id.schema";
@@ -46,6 +47,7 @@ export async function saveStaffListingEdit(id: string, input: unknown): Promise<
       return { slug: current.slug, values: staffListingValues(updated) };
     });
     if ("error" in result) return { error: result.error! };
+    await recordStaffActivity(session.user, "Edited listing", { kind: "startup", id }, `Changed: ${Object.keys(changes.data).join(", ")}`);
     for (const path of ["/", "/discover", "/categories", "/startup-wall", "/dashboard", "/admin/startups", `/startups/${result.slug}`]) revalidateSavedPath(path);
     return { success: true, values: result.values };
   } catch (error) {

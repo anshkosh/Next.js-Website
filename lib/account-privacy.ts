@@ -140,6 +140,11 @@ export async function eraseAccount(actor: PrivacyActor, code: string, client: Cl
     await tx.founderJournalEntry.updateMany({ where: { startup: { founderId: user.id } }, data: { startupId: null } });
     await tx.startupRevision.deleteMany({ where: { startup: { founderId: user.id } } });
     await tx.startupStaffEdit.deleteMany({ where: { startup: { founderId: user.id } } });
+    // No cascade in the database: without this, staff history on a comment blocks the deletion.
+    await tx.commentStaffEvent.deleteMany({ where: { comment: { startup: { founderId: user.id } } } });
+    const ownedStartups = await tx.startup.findMany({ where: { founderId: user.id }, select: { id: true } });
+    await tx.staffActivity.updateMany({ where: { subjectId: { in: [user.id, ...ownedStartups.map(startup => startup.id)] } }, data: { target: "Deleted account", detail: null } });
+    await tx.staffActivity.updateMany({ where: { actorId: user.id }, data: { actorId: null } });
     await tx.founderToolDraft.deleteMany({ where: { startup: { founderId: user.id } } });
     await tx.startup.deleteMany({ where: { founderId: user.id } });
     await tx.journalPost.deleteMany({ where: { authorId: user.id } });

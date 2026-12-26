@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import AdminTabs from "@/components/admin/AdminTabs";
 import { BanAction } from "./BanActions";
 import { requireStaffPage } from "@/lib/staff-session";
 
@@ -11,7 +12,7 @@ function maskEmail(email: string) {
 }
 
 export default async function ModerationBansPage() {
-  await requireStaffPage();
+  const session = await requireStaffPage();
   const now = new Date();
   const [accountBans, blocks] = await Promise.all([
     db.moderationAccountBan.findMany({ where: { revokedAt: null }, orderBy: { createdAt: "desc" }, take: 100 }),
@@ -29,7 +30,9 @@ export default async function ModerationBansPage() {
 
   return <div className="mx-auto max-w-5xl space-y-7">
     <header className="space-y-2">
-      <h1 className="font-heading text-3xl font-bold">Banned accounts and blocked commenters</h1>
+      <h1 className="font-heading text-3xl font-bold">People</h1>
+      <AdminTabs group="people" current="/admin/bans" role={session.user.role} />
+      <h2 className="font-heading text-xl font-bold">Banned accounts and blocked commenters</h2>
       <p className="text-sm text-gray-600">Moderators can restrict ordinary user accounts from a comment linked to their verified account, or block an email address from commenting. Staff accounts cannot be banned here.</p>
       <Link href="/admin/comments" className="inline-flex min-h-10 items-center text-sm font-semibold text-coral-700 underline">Back to comment review</Link>
     </header>
@@ -46,7 +49,7 @@ export default async function ModerationBansPage() {
           <div className="space-y-1 text-sm">
             <h3 className="font-semibold">{user ? `${user.name} · ${user.email}` : "Account no longer exists"}</h3>
             <p className="text-gray-600">{ban.reason}</p>
-            <p className="text-gray-600">{expired ? `Expired ${ban.expiresAt!.toLocaleString("en-IN")}` : ban.expiresAt ? `Until ${ban.expiresAt.toLocaleString("en-IN")}` : "Until removed"} · Applied {ban.createdAt.toLocaleString("en-IN")}{actor ? ` by ${actor.name}` : " by a staff member"}</p>
+            <p className="text-gray-600">{expired ? `Expired ${ban.expiresAt!.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : ban.expiresAt ? `Until ${ban.expiresAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : "Until removed"} · Applied {ban.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}{actor ? ` by ${actor.name}` : " by a staff member"}</p>
             {comment && <p className="text-gray-600">From <Link href={`/startups/${comment.startup.slug}`} className="underline">{comment.startup.name}</Link> comment by {comment.authorName}</p>}
           </div>
           <BanAction id={ban.id} kind="account" />
@@ -66,7 +69,7 @@ export default async function ModerationBansPage() {
           <div className="space-y-1 text-sm">
             <h3 className="font-semibold">{comment ? `${comment.authorName} · ${maskEmail(comment.authorEmail)}` : "Commenter email restriction"}</h3>
             <p className="text-gray-600">{block.reason}</p>
-            <p className="text-gray-600">{block.expiresAt ? `Until ${block.expiresAt.toLocaleString("en-IN")}` : "Until removed"} · Applied {block.createdAt.toLocaleString("en-IN")}{actor ? ` by ${actor.name}` : " by a staff member"}</p>
+            <p className="text-gray-600">{block.expiresAt ? `Until ${block.expiresAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : "Until removed"} · Applied {block.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}{actor ? ` by ${actor.name}` : " by a staff member"}</p>
             {comment && <p className="text-gray-600">From <Link href={`/startups/${comment.startup.slug}`} className="underline">{comment.startup.name}</Link></p>}
             {linkedBanIsActive && <p className="font-medium text-amber-800">This block is part of an account ban; revoke the account ban to release both.</p>}
           </div>

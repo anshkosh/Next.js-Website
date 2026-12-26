@@ -2,6 +2,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { lockFounderEntry, publishFounderRevision } from "@/lib/journal-publication";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 async function reviewer() {
@@ -28,18 +29,21 @@ export async function reviewFounderEntry(id: string, version: number, decision: 
       if (decision === "APPROVE" && revision.status !== "PENDING_REVIEW") return { error: "This entry is already approved and scheduled." };
       const changes = decision === "CHANGES" || revision.status === "PENDING_REVIEW" && revision.scheduledAt && revision.scheduledAt <= now;
       await tx.contentModeration.updateMany({ where: { kind: "JOURNAL", targetId: id }, data: { status: changes ? "REJECTED" : "APPROVED", leaseToken: null, reviewedBy: user.id, reviewedAt: now } });
+      const entryId = revision.entryId;
       if (changes) {
         const note = decision === "CHANGES" ? notes.trim() : "The requested publication time passed before approval. Choose a new future time or publish after approval, then submit again.";
         await tx.founderJournalRevision.update({ where: { id }, data: { status: "CHANGES_REQUESTED", reviewerNotes: note, reviewedBy: user.id, reviewedAt: now } });
-        return { success: true, message: "Returned to the founder with a note." };
+        return { success: true, entryId, returned: true, message: "Returned to the founder with a note." };
       }
       await tx.founderJournalRevision.update({ where: { id }, data: { reviewedBy: user.id, reviewedAt: now, reviewerNotes: notes.trim() || null, status: revision.scheduledAt ? "SCHEDULED" : "PENDING_REVIEW" } });
       if (!revision.scheduledAt) {
         const published = await publishFounderRevision(tx, revision, now);
-        return { success: true, message: published ? "Approved and published." : "Returned to the founder: a live owned startup is required." };
+        return { success: true, entryId, returned: !published, message: published ? "Approved and published." : "Returned to the founder: a live owned startup is required." };
       }
-      return { success: true, message: "Approved for scheduled publication." };
+      return { success: true, entryId, returned: false, message: "Approved for scheduled publication." };
     });
-    refreshJournal(); return result;
+    if ("error" in result) return { error: result.error };
+    await recordStaffActivity(user, result.returned ? "Returned founder story" : "Approved founder story", { kind: "story", id: result.entryId }, notes);
+    refreshJournal(); return { success: true, message: result.message };
   } catch { return { error: "The review could not be saved. Refresh and try again." }; }
 }

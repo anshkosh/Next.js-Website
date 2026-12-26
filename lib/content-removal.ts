@@ -75,7 +75,7 @@ export async function restoreContentRecord(id: string, actorId: string, ownerOnl
   });
 }
 // Permanent. Only a startup that is already removed can be deleted, after its exact name is typed.
-export async function deleteRemovedStartup(removalId: string, typedName: string): Promise<{ error: string } | { success: true; error?: undefined }> {
+export async function deleteRemovedStartup(removalId: string, typedName: string): Promise<{ error: string } | { success: true; founderId: string; error?: undefined }> {
   if (!validId(removalId) || typeof typedName !== "string") return { error: "Invalid removal." };
   return db.$transaction(async tx => {
     const first = await tx.contentRemoval.findUnique({ where: { id: removalId } });
@@ -84,7 +84,7 @@ export async function deleteRemovedStartup(removalId: string, typedName: string)
     const removal = await tx.contentRemoval.findUnique({ where: { id: removalId } });
     if (!removal || removal.restoredAt) return { error: "This startup was already restored or deleted." };
     const startupId = removal.targetId;
-    const startup = await tx.startup.findUnique({ where: { id: startupId }, select: { name: true, status: true } });
+    const startup = await tx.startup.findUnique({ where: { id: startupId }, select: { name: true, status: true, founderId: true } });
     if (startup?.status !== "SUSPENDED") return { error: "Startup unavailable." };
     if (typedName.trim() !== startup.name.trim()) return { error: "The name does not match." };
     // Founders keep their writing, but it can no longer be public without its startup.
@@ -97,7 +97,9 @@ export async function deleteRemovedStartup(removalId: string, typedName: string)
     await tx.startupRevision.deleteMany({ where: { startupId } });
     await tx.startupStaffEdit.deleteMany({ where: { startupId } });
     await tx.founderToolDraft.deleteMany({ where: { startupId } });
+    // The log outlives the startup, so hand its entries to the founder: erasing that account then clears them.
+    await tx.staffActivity.updateMany({ where: { subjectId: startupId }, data: { subjectId: startup.founderId } });
     await tx.startup.delete({ where: { id: startupId } });
-    return { success: true as const };
+    return { success: true as const, founderId: startup.founderId };
   }, { timeout: 30000 });
 }

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { applyModeration, moderationSource } from "@/lib/moderation-source";
 import { revalidateSavedPath } from "@/lib/cache-after-save";
 import { deliverNotification } from "@/lib/notification-outbox";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 export async function reviewContent(id: string, hash: string, approve: boolean) {
@@ -25,9 +26,11 @@ export async function reviewContent(id: string, hash: string, approve: boolean) 
         await tx.contentModeration.update({ where: { id }, data: { status: "STALE" } });
         return { error: "This submission changed or its startup is no longer public. Refresh before reviewing it." };
       }
-      return { slug: source.slug, notificationId: "notificationId" in source ? source.notificationId : null };
+      return { kind: job.kind, startupId: original.startupId, slug: source.slug, notificationId: "notificationId" in source ? source.notificationId : null };
     });
     if ("error" in result) return { error: result.error };
+    const label = { UPDATE: "update", REPLY: "founder reply", COMMENT: "comment" }[result.kind as string] ?? "content";
+    await recordStaffActivity(session.user, `${approve ? "Approved" : "Rejected"} ${label}`, { kind: "startup", id: result.startupId });
     const notificationDelivered = result.notificationId ? await deliverNotification(result.notificationId) : true;
     for (const path of ["/admin/content-review", "/admin/comments", "/dashboard", "/", "/leaderboard", `/startups/${result.slug}`]) revalidateSavedPath(path);
     return { success: true, ...(result.notificationId && !notificationDelivered ? { notificationPending: true } : {}) };

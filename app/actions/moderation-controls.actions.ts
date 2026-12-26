@@ -6,6 +6,7 @@ import { deliverNotification } from "@/lib/notification-outbox";
 import { storeApprovedCommentEmail } from "@/lib/comment-notifications";
 import { commenterEmailHash, moderationExpiry, parseModerationDuration } from "@/lib/commenter-restrictions";
 import { revalidateSavedPath } from "@/lib/cache-after-save";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 type CommentModerationResult = { error: string } | { success: true; notificationPending?: boolean };
@@ -62,6 +63,7 @@ export async function blockCommenterFromComment(commentId: string, reason: strin
       return { success: true as const, slug: comment.startup.slug };
     });
     if (result.error) return result;
+    await recordStaffActivity(moderator, "Blocked commenter email", { kind: "comment", id: commentId }, reason);
     refreshModeration(result.slug);
     return { success: true };
   } catch {
@@ -119,6 +121,7 @@ export async function banCommentAccount(commentId: string, reason: string, durat
       return { success: true as const, slug: lockedComment.startup.slug };
     });
     if (result.error) return result;
+    await recordStaffActivity(moderator, "Banned user", { kind: "user", id: comment.authorUserId }, reason);
     refreshModeration(result.slug);
     return { success: true };
   } catch {
@@ -143,9 +146,10 @@ export async function revokeCommenterBlock(blockId: string) {
         }
       }
       await tx.commenterBlock.update({ where: { id: blockId }, data: { revokedAt: new Date(), revokedById: moderator.id, sourceCommentId: null, accountBanId: null } });
-      return { success: true as const };
+      return { success: true as const, commentId: block.sourceCommentId };
     });
     if (result.error) return result;
+    await recordStaffActivity(moderator, "Lifted commenter block", result.commentId ? { kind: "comment", id: result.commentId } : { name: "Commenter email" });
     refreshModeration();
     return { success: true };
   } catch {
@@ -170,9 +174,10 @@ export async function revokeModerationAccountBan(banId: string) {
       if (stillOwnsBan) await tx.user.update({ where: { id: target.id }, data: { banned: false, banReason: null, banExpires: null } });
       await tx.moderationAccountBan.update({ where: { id: banId }, data: { revokedAt: new Date(), revokedById: moderator.id, sourceCommentId: null } });
       await tx.commenterBlock.updateMany({ where: { accountBanId: banId, revokedAt: null }, data: { revokedAt: new Date(), revokedById: moderator.id, sourceCommentId: null, accountBanId: null } });
-      return { success: true as const };
+      return { success: true as const, userId: target.id };
     });
     if (result.error) return result;
+    if (result.userId) await recordStaffActivity(moderator, "Unbanned user", { kind: "user", id: result.userId });
     refreshModeration();
     return { success: true };
   } catch {
@@ -199,6 +204,7 @@ export async function setCommentModerationStatus(commentId: string, expectedStat
     });
     if ("error" in result && typeof result.error === "string") return { error: result.error };
     const notificationDelivered = result.notificationId ? await deliverNotification(result.notificationId) : true;
+    await recordStaffActivity(moderator, nextStatus === "APPROVED" ? "Approved comment" : "Hid comment", { kind: "comment", id: commentId }, note);
     refreshModeration(result.slug);
     return { success: true, ...(result.notificationId && !notificationDelivered ? { notificationPending: true } : {}) };
   } catch {
@@ -226,6 +232,7 @@ export async function editCommentAsStaff(commentId: string, authorName: string, 
       return { slug: current.startup.slug, changed: true };
     });
     if (result.error) return { error: result.error };
+    if (result.changed) await recordStaffActivity(moderator, "Edited comment", { kind: "comment", id: commentId });
     refreshModeration(result.slug);
     return { success: true as const, message: result.changed ? "Edited comment sent to review." : "No changes to save." };
   } catch {
@@ -249,6 +256,7 @@ export async function deleteCommentAsStaff(commentId: string, reason: string) {
       return { slug: current.startup.slug };
     });
     if (result.error) return { error: result.error };
+    await recordStaffActivity(moderator, "Deleted comment", { kind: "comment", id: commentId }, reason);
     refreshModeration(result.slug);
     return { success: true as const };
   } catch {
@@ -271,6 +279,7 @@ export async function restoreDeletedComment(commentId: string) {
       return { slug: current.startup.slug };
     });
     if (result.error) return { error: result.error };
+    await recordStaffActivity(moderator, "Restored comment", { kind: "comment", id: commentId });
     refreshModeration(result.slug);
     return { success: true as const };
   } catch {
@@ -285,16 +294,17 @@ export async function purgeDeletedComment(commentId: string, reason: string) {
   try {
     const result = await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Comment" WHERE id = ${commentId} FOR UPDATE`;
-      const current = await tx.comment.findUnique({ where: { id: commentId }, select: { deletedAt: true, startup: { select: { slug: true } } } });
+      const current = await tx.comment.findUnique({ where: { id: commentId }, select: { deletedAt: true, startupId: true, startup: { select: { slug: true, name: true } } } });
       if (!current?.deletedAt) return { error: "Only a deleted comment can be permanently purged." };
       await tx.commentPurgeAudit.create({ data: { commentId, actorId: moderator.id, reason: reason.trim() } });
       await tx.commenterBlock.updateMany({ where: { sourceCommentId: commentId }, data: { sourceCommentId: null } });
       await tx.moderationAccountBan.updateMany({ where: { sourceCommentId: commentId }, data: { sourceCommentId: null } });
       await tx.commentStaffEvent.deleteMany({ where: { commentId } });
       await tx.comment.delete({ where: { id: commentId } });
-      return { slug: current.startup.slug };
+      return { slug: current.startup.slug, startupId: current.startupId, name: current.startup.name };
     });
     if (result.error) return { error: result.error };
+    await recordStaffActivity(moderator, "Deleted comment forever", { name: `Comment on ${result.name}`, subjectId: result.startupId }, reason);
     refreshModeration(result.slug);
     return { success: true as const };
   } catch {

@@ -1,5 +1,6 @@
 "use server";
 import { db } from "@/lib/db";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 import { revalidatePath } from "next/cache";
 export async function manageUser(id: string, action: "ban" | "unban" | "delete" | "restore", reason: string, confirmedName: string) {
@@ -27,6 +28,7 @@ export async function manageUser(id: string, action: "ban" | "unban" | "delete" 
   }
   return {success:true};
  });
+ if("success" in result) await recordStaffActivity(staff.user,{ban:"Banned user",unban:"Unbanned user",delete:"Deleted user account",restore:"Restored user account"}[action],{kind:"user",id},reason);
  revalidatePath("/admin/users"); return result;
  } catch { return {error:"Account change failed."}; }
 }
