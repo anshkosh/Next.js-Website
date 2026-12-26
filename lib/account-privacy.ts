@@ -139,6 +139,7 @@ export async function eraseAccount(actor: PrivacyActor, code: string, client: Cl
     // Preserve entries authored by someone else if they reference an owned startup.
     await tx.founderJournalEntry.updateMany({ where: { startup: { founderId: user.id } }, data: { startupId: null } });
     await tx.startupRevision.deleteMany({ where: { startup: { founderId: user.id } } });
+    await tx.startupStaffEdit.deleteMany({ where: { startup: { founderId: user.id } } });
     await tx.founderToolDraft.deleteMany({ where: { startup: { founderId: user.id } } });
     await tx.startup.deleteMany({ where: { founderId: user.id } });
     await tx.journalPost.deleteMany({ where: { authorId: user.id } });

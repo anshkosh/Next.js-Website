@@ -216,7 +216,7 @@ model StartupRevision {
 model StartupStaffEdit {
   id        String   @id @default(cuid())
   startupId String
-  startup   Startup  @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  startup   Startup  @relation(fields: [startupId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   actorId   String?
   before    Json
   after     Json

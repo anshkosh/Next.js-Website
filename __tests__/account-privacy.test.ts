@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 const m = vi.hoisted(() => {
   const many = () => ({ findMany: vi.fn(), deleteMany: vi.fn(), updateMany: vi.fn() });
   return {
-    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), signupSource: { findUnique: vi.fn(), deleteMany: vi.fn() }, referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
+    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), signupSource: { findUnique: vi.fn(), deleteMany: vi.fn() }, referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), startupStaffEdit: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
     transaction: vi.fn(),
   };
 });
@@ -112,6 +112,8 @@ it("erases only the current member and handles dependent content before the user
   expect(m.tx.commentManagementToken.deleteMany).toHaveBeenCalledWith({ where: { commentId: { in: ["comment"] } } });
   expect(m.tx.commentRevision.deleteMany).toHaveBeenCalledWith({ where: { commentId: { in: ["comment"] } } });
   expect(m.tx.startup.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(m.tx.user.delete.mock.invocationCallOrder[0]);
+  expect(m.tx.startupStaffEdit.deleteMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } } });
+  expect(m.tx.startupStaffEdit.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(m.tx.startup.deleteMany.mock.invocationCallOrder[0]);
   expect(m.transaction).toHaveBeenCalledOnce();
 });
 it("propagates database failures so the transaction can roll back", async () => {
