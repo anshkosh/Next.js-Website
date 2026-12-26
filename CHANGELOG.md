@@ -1,5 +1,10 @@
 # Website changelog
 
+## Unreleased — comment dates and lighter public pages
+
+- Show comment and founder update dates in India time on the server and in the browser, so a date no longer changes as the page loads.
+- Load the account menu code only for signed-in visitors.
+
 ## Unreleased — navigation on laptop screens
 
 - Show the full top navigation from 960px wide instead of 1280px, so laptops keep it with a browser sidebar, a smaller window or 125% zoom. Below 1100px the account button shows only the photo or initial.
