@@ -1,6 +1,6 @@
 export const FOUNDER_CALL_BOOKING = "https://calendly.com/anshkosh/first-10-customers-1-hour-founder-call";
 export const FOUNDER_CALL_END_DATE = "1 February 2027";
-export const FOUNDER_SERVICE_PRICES = { priorityReview: "Rs 299", featuredWeek: "Rs 499" } as const;
+export const FOUNDER_SERVICE_PRICES = { priorityReview: "Rs 299", featuredWeek: "Rs 499", founderKit: "Rs 299", pilotPack: "Rs 499" } as const;
 export const PRIORITY_REVIEW_TRUST_LINE = "Paying changes how fast we look, never what we decide.";
 
 export const PAYHIP = {

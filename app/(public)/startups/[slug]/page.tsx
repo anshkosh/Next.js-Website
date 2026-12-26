@@ -25,8 +25,10 @@ import { getActivitySignals } from "@/lib/leaderboard";
 import { fetchOwnPendingComments, getCommentAvailability } from "@/app/actions/comment.actions";
 import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { publicStartup } from "@/lib/public-startup";
+import { cityName } from "@/lib/startup-metadata";
 import { pageNumber } from "@/lib/pagination";
 import { PUBLIC_UPDATES_PAGE_SIZE, updatesPageHref } from "@/lib/public-updates";
+import { categoryLabel } from "@/lib/category-label";
 
 // Visitor-specific cookies must be read at request time, including for new slugs.
 export const dynamic = "force-dynamic";
@@ -66,7 +68,7 @@ function readStartupMetadata(value: unknown): StartupMetadata {
     : undefined;
 
   return {
-    city: typeof record.city === "string" ? record.city : undefined,
+    city: typeof record.city === "string" ? cityName(record.city) : undefined,
     foundedYear:
       typeof record.foundedYear === "string" ||
       typeof record.foundedYear === "number"
@@ -123,7 +125,7 @@ export async function generateMetadata(props: {
   const url = `${baseUrl}/startups/${startup.slug}`;
 
   return {
-    title: `${startup.name} — ${startup.tagline} | Anshkosh`,
+    title: `${startup.name}: ${startup.tagline} — Anshkosh`,
     description: startup.description.slice(0, 160),
     openGraph: {
       title: startup.name,
@@ -268,7 +270,7 @@ export default async function StartupDetailPage(props: {
               {/* Metadata Badges */}
               <div className="flex flex-wrap items-center gap-3 mt-2">
                 <Link href={`/category/${startup.category.slug}`} className="inline-flex items-center px-3 py-1 bg-coral-700/50 hover:bg-coral-700 rounded-full text-sm font-medium transition-colors border border-coral-400/50">
-                  {startup.category.name}
+                  {categoryLabel(startup.category.name)}
                 </Link>
                 {city && (
                   <span className="inline-flex items-center px-3 py-1 bg-coral-700/50 rounded-full text-sm font-medium border border-coral-400/50">
@@ -303,7 +305,7 @@ export default async function StartupDetailPage(props: {
               href={startup.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 bg-white text-coral-600 rounded-xl font-bold text-center hover:bg-gray-50 transition-colors shadow-sm"
+              className="w-full sm:w-auto whitespace-nowrap px-6 py-3 bg-white text-coral-600 rounded-xl font-bold text-center hover:bg-gray-50 transition-colors shadow-sm"
             >
               Visit Website
             </a>

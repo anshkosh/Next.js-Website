@@ -76,7 +76,7 @@ describe("homepage public content", () => {
       tagline: "A real startup", logoUrl: null, category: { name: "SaaS" },
       upvoteCount: 6 - index, downvoteCount: 0, signalCount: 6 - index,
       updateCount: 0, founderDays: 0, backers: 0, discussions: 0,
-      activitySignals: 0, leaderboardScore: 6 - index, rank: index + 1,
+      activitySignals: 0, leaderboardScore: 6 - index, rank: index < 2 ? 1 : index + 1,
       hasUpvoted: false, hasDownvoted: false,
     }));
     queries.leaderboard.mockResolvedValue({ entries, totalCount: 6, page: 1, totalPages: 1 });
@@ -87,6 +87,8 @@ describe("homepage public content", () => {
     expect(html).toContain("Top-ranked profiles by participation");
     expect(html).toContain('href="/startups/startup-5"');
     expect(html).not.toContain('href="/startups/startup-6"');
+    // Shared ranks from the leaderboard must not be renumbered here.
+    expect([...html.matchAll(/Rank <\/span>(\d+)/g)].map(match => match[1])).toEqual(["1", "1", "3", "4", "5"]);
   });
 
   it("keeps the founder section focused on the founder steps without a profile excerpt", async () => {

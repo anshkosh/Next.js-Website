@@ -20,6 +20,7 @@ import DeleteStartupButton from "@/components/dashboard/DeleteStartupButton";
 import FounderWorkspace from "@/components/dashboard/FounderWorkspace";
 import DashboardOverview, { type DashboardNotice } from "@/components/dashboard/DashboardOverview";
 import { getActivitySignals } from "@/lib/leaderboard";
+import { categoryLabel } from "@/lib/category-label";
 import {
   Plus,
   Edit2,
@@ -159,7 +160,7 @@ export default async function DashboardPage() {
 
   const actionClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors hover:border-coral-300 hover:text-coral-700";
   const countClass = "rounded-full bg-gray-100 px-1.5 text-xs font-semibold tabular-nums text-gray-700";
-  const freeReviewTiming = await getSettingValue("free_review_timing", "Free review timing to be confirmed") || "Free review timing to be confirmed";
+  const freeReviewTiming = await getSettingValue("free_review_timing", "to be confirmed") || "to be confirmed";
   const needsReviewNote = startups.some(startup => startup.status !== "LIVE" || startup.revision);
 
   return (
@@ -199,7 +200,7 @@ export default async function DashboardPage() {
         <span className="mt-1 block text-xs text-gray-600">Sold on Payhip</span>
       </p>)}
       {startups.filter(startup => startup.status === "PENDING_REVIEW").map(startup => <div key={startup.id} className="mb-4 text-sm text-gray-700">
-        <p>{freeReviewTiming} · Free review is included for {startup.name}. <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview})</a></p>
+        <p>Free review is included for {startup.name}. Review time: {freeReviewTiming}. <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review ({FOUNDER_SERVICE_PRICES.priorityReview})</a></p>
         <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>
         <p className="mt-1">{PRIORITY_REVIEW_TRUST_LINE}</p>
       </div>)}
@@ -257,7 +258,7 @@ export default async function DashboardPage() {
                       <span className="font-semibold text-gray-800">
                         {activity === undefined ? `${countLabel(startup.signalCount, "net vote")}` : ` ${countLabel(startup.signalCount + activity, 'signal')} · ${countLabel(startup.signalCount, "vote")} + ${countLabel(activity, 'activity point')}`}
                       </span>
-                      <span>{startup.category.name}</span>
+                      <span>{categoryLabel(startup.category.name)}</span>
                     </p>
                   </div>
                 </div>

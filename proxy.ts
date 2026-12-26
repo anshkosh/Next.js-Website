@@ -15,14 +15,21 @@ export async function proxy(request: NextRequest) {
 
   const nonce = randomBytes(16).toString("base64");
   const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  const requestHeaders = new Headers(request.headers);
+  // Overwrite visitor-supplied values before Next.js extracts the SSR nonce.
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-anshkosh-path", `${pathname}${search}`);
+  requestHeaders.set("Content-Security-Policy", policy);
   const match = pathname.match(/^\/startups\/([^/]+)\/?$/);
   if (match && process.env.DATABASE_URL) {
     try {
       const result = await preflightStartupSlug(decodeURIComponent(match[1]));
       if (result.kind !== "public") {
+        // No route matches the rewrite target, so Next.js renders app/not-found
+        // with a real 404 before the profile's loading boundary can stream a 200.
         const response = result.kind === "redirect"
           ? NextResponse.redirect(new URL("/startups/" + encodeURIComponent(result.slug) + search, request.url), 308)
-          : new NextResponse('<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><title>Startup not found | Anshkosh</title></head><body><h1>Startup not found</h1><p><a href="/discover">Explore startups</a></p></body></html>', { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" } });
+          : NextResponse.rewrite(new URL("/startup-not-found", request.url), { status: 404, headers: { "X-Robots-Tag": "noindex" }, request: { headers: requestHeaders } });
         response.headers.set("Cache-Control", "private, no-store");
         response.headers.set("Content-Security-Policy", policy);
         return response;
@@ -31,11 +38,6 @@ export async function proxy(request: NextRequest) {
       // Let the page handle database outages and malformed encodings.
     }
   }
-  const requestHeaders = new Headers(request.headers);
-  // Overwrite visitor-supplied values before Next.js extracts the SSR nonce.
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("x-anshkosh-path", `${pathname}${search}`);
-  requestHeaders.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");

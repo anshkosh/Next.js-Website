@@ -20,7 +20,7 @@ export default function FoundersSection({ founders, editHref }: { founders: Foun
         <div>
           <h2 id="team-empty-title" className="font-heading text-2xl font-bold text-gray-900">Team not yet added</h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-gray-600">
-            {editHref ? "Kosh is curious who is behind this. Add your founding team so visitors know who is building it." : "Kosh is still waiting to meet the people behind this startup. You can ask the founder in Questions below."}
+            {editHref ? "Kosh is curious who is behind this. Add your founding team so visitors know who is building it." : "Kosh is still waiting to meet the people behind this startup. You can ask the founder in the Discussion below."}
           </p>
           {editHref && <Link href={editHref} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-coral-600 px-5 py-2 text-sm font-semibold text-white hover:bg-coral-700">Add your team</Link>}
         </div>

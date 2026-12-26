@@ -21,6 +21,14 @@ export function registerHref(path: string | null | undefined) {
   return next ? `/register?next=${encodeURIComponent(next)}` : "/register";
 }
 
+// "List your startup" is a new founder's first step, so signed-out visitors
+// create an account there. A saved draft means they already have one.
+export function signedOutHref(path: string | null | undefined) {
+  const next = safeReturnPath(path);
+  return isStartupSubmissionPath(next) && !new URL(next, "https://anshkosh.local").searchParams.has("draft")
+    ? registerHref(next) : loginHref(next);
+}
+
 export function isStartupSubmissionPath(path: string) {
   try {
     return new URL(path, "https://anshkosh.local").pathname === "/startup/new";

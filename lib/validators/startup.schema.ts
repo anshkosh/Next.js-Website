@@ -2,6 +2,7 @@ import { z } from "zod";
 import { startupIdSchema } from "./id.schema";
 import { pitchDeckUrlSchema } from "./pitch-deck.schema";
 import { STARTUP_STAGES, LEGACY_STARTUP_STAGES } from "../startup-stages";
+import { cityName } from "../startup-metadata";
 
 export const createStartupSchema = z.object({
   name: z.string().min(2).max(100),
@@ -49,7 +50,7 @@ export const createStartupSchema = z.object({
     .object({
       twitterUrl: z.string().url().optional(),
       linkedinUrl: z.string().url().optional(),
-      city: z.string().optional(),
+      city: z.string().transform(cityName).optional(),
       foundedYear: z.number().int().optional(),
       pitchDeckUrl: pitchDeckUrlSchema.optional(),
       pitchDeckVisibility: z.enum(["private", "public"]).optional(),

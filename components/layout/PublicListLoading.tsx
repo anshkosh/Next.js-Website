@@ -3,7 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function RankingRowsLoading({ count = 5 }: { count?: number }) {
   return (
     <div role="status" aria-busy="true" aria-label="Loading startup rankings" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <span className="sr-only">Loading startup rankings…</span>
       <div aria-hidden="true" className="space-y-3">
         {Array.from({ length: count }, (_, index) => (
           <div key={index} className="flex min-h-28 items-center gap-4 rounded-xl border border-gray-200 bg-white p-5">
@@ -30,7 +29,6 @@ export default function PublicListLoading({ rankings = false }: { rankings?: boo
       </div>
       {rankings ? <RankingRowsLoading count={8} /> : (
         <div role="status" aria-busy="true" aria-label="Loading results" className="mx-auto max-w-7xl px-4 py-12">
-          <span className="sr-only">Loading results…</span>
           <div aria-hidden="true" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="min-h-64 space-y-5 rounded-xl border border-gray-200 bg-white p-6">

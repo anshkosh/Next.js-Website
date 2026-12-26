@@ -10,6 +10,21 @@
 - Report page speed and browser errors to Grafana Faro in production, without query strings, account ids or email addresses. Off until `NEXT_PUBLIC_FARO_URL` is set before a build.
 - Save the first referring site and campaign tags with each new account, for counting which channels bring founders. Included in account downloads and deleted with the account.
 
+## Unreleased — public site audit fixes
+
+- Match homepage ranks to the leaderboard, and sort Discover and category pages by the same signal total the cards show.
+- Show the site's own page for missing startups, still with a real 404 and noindex.
+- Send signed-out visitors who choose "List your startup" to account creation. Links to a saved draft still go to login.
+- Label the free review time where founders submit, and remove the bare setting from Pricing, FAQ and Launch Support.
+- Keep empty categories out of search results and the categories page. Put page titles and social tags in the head for every visitor, with a 1200×630 JPEG share image.
+- Name startup logos for screen readers, stop reading vote totals twice, keep loading words out of page text, and space out joined labels.
+- Cut founder story links and descriptions between words, and mark links in founder content as nofollow.
+- Describe comment checks the same way everywhere: automated first, with people reviewing flagged comments.
+- Show search on the homepage and both dates on journal cards.
+- Use one page title pattern, "Page — Anshkosh", and show category names without emoji.
+- Show the price of each item in the Launch Bundle, and move the free founder call out of the paid services.
+- Link a repeated address once per founder story, and ask founders to disclose paid or promotional posts.
+
 ## Unreleased — default admin session
 
 - Remember the verified default admin account for 30 days with daily renewal. Other accounts retain the seven-day policy. Sign-out still revokes the session immediately.

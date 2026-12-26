@@ -37,6 +37,12 @@ describe("public founder entry pages", () => {
     m.entry.mockResolvedValueOnce({ ...fixture(), startup: null });
     expect(await publicFounderEntry("entry-one")).toBeNull();
   });
+  it("cuts long slugs and descriptions between words", () => {
+    const slug = founderEntrySlug("What we learned from talking to one hundred kirana store owners about inventory management");
+    expect(slug).toBe("what-we-learned-from-talking-to-one-hundred-kirana-store-owners-about-inventory");
+    expect(founderEntrySlug("a".repeat(100))).toHaveLength(80);
+    expect(founderEntryDescription(`${"word ".repeat(31)}boundary tail`, "Startup")).toBe(`${"word ".repeat(31).trim()}…`);
+  });
   it("returns 404 for private, deleted or non-live entries without returning their metadata", async () => {
     m.entry.mockResolvedValue(null);
     await expect(Page({ params: params() })).rejects.toThrow("NOT_FOUND");
@@ -61,7 +67,7 @@ describe("public founder entry pages", () => {
   });
   it("renders article schema, startup navigation and properly attributed website links", async () => {
     const html = renderToStaticMarkup(await Page({ params: params() }));
-    expect(html).toContain('"@type":"BlogPosting"'); expect(html).toContain('rel="ugc noopener noreferrer"');
+    expect(html).toContain('"@type":"BlogPosting"'); expect(html).toContain('rel="nofollow ugc noopener noreferrer"');
     expect(html).toContain('href="https://example.com/"'); expect(html).toContain('/startups/useful-startup');
     expect(html).not.toContain('"authorId"'); expect(html).not.toContain('"founderId"');
   });

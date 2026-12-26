@@ -1,5 +1,11 @@
 import type { Prisma } from "@prisma/client";
 
+// "hyderabad" and "new delhi" become "Hyderabad" and "New Delhi"; capitals a
+// founder typed, such as "NCR", are kept.
+export function cityName(value: string) {
+  return value.trim().replace(/(^|[\s-])(\p{Ll})/gu, (_, gap, letter) => gap + letter.toUpperCase());
+}
+
 // Do not erase source identifiers or metadata that is not editable in this form.
 export function mergeStartupMetadata(existing: unknown, changes: Record<string, unknown> | undefined) {
   const previous = existing && typeof existing === "object" && !Array.isArray(existing) ? existing : {};

@@ -25,6 +25,7 @@ export default async function CategoriesPage() {
     );
   }
   const categories = await db.category.findMany({
+    where: { startups: { some: publicStartupWhere } },
     orderBy: { sortOrder: "asc" },
     include: {
       _count: {
@@ -40,7 +41,7 @@ export default async function CategoriesPage() {
           Browse by <span className="text-coral-500">Category</span>
         </h1>
         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-          Explore startups across different industries and sectors. A category with 0 startups has no public listings yet; you can still browse it or add your startup.
+          Explore startups across different industries and sectors. More categories appear here as startups join them.
         </p>
       </div>
 

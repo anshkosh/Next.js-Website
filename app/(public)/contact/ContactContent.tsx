@@ -69,7 +69,7 @@ function LeftPanel() {
         </a>
 
         <a
-          href="https://twitter.com/anshkosh"
+          href="https://x.com/anshkosh"
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center gap-3 rounded-xl border border-white/25 px-4 py-3 transition-colors hover:bg-white/10"

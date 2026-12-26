@@ -3,6 +3,7 @@ import Link from "next/link";
 import UpvoteButton from "@/components/upvote/UpvoteButton";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 import SignalBreakdown from "@/components/startup/SignalBreakdown";
+import { categoryLabel } from "@/lib/category-label";
 
 export default function LeaderboardList({ entries, title = "All-time rankings" }: { entries: LeaderboardEntry[]; title?: string }) {
   return (
@@ -20,12 +21,12 @@ export default function LeaderboardList({ entries, title = "All-time rankings" }
               </span>
               <div className="relative hidden h-14 w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 sm:flex">
                 {startup.logoUrl
-                  ? <Image src={startup.logoUrl} alt="" fill sizes="56px" className="object-contain p-1" />
+                  ? <Image src={startup.logoUrl} alt={`${startup.name} logo`} fill sizes="56px" className="object-contain p-1" />
                   : <span aria-hidden="true" className="font-heading text-2xl font-semibold text-coral-700">{startup.name.charAt(0)}</span>}
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="break-words font-heading text-xl font-semibold text-gray-900 transition-colors group-hover:text-coral-700">{startup.name}</h3>
-                <p className="mt-1 break-words text-xs text-coral-700">{startup.category.name}</p>
+                <p className="mt-1 break-words text-xs text-coral-700">{categoryLabel(startup.category.name)}</p>
                 <p className="mt-1 line-clamp-2 break-words text-sm leading-relaxed text-gray-600">{startup.tagline}</p>
                 {startup.updateCount > 0 && <p className="mt-2 text-xs text-gray-500">{startup.updateCount.toLocaleString("en-IN")} founder {startup.updateCount === 1 ? "update" : "updates"}</p>}
               </div>

@@ -4,7 +4,7 @@ import LaunchToolLayout, { launchLinkStyle } from "@/components/launch/LaunchToo
 import { seoMetadata } from "@/lib/seo";
 
 export const metadata = seoMetadata({
-  title: "Free Startup Launch Card Maker with Example",
+  title: "Free Startup Launch Card Maker with Example — Anshkosh",
   description: "Make a launch card with your startup name, tagline, logo and link. Download a free square or landscape PNG without creating an account.",
   path: "/launch-support/launch-card",
 });

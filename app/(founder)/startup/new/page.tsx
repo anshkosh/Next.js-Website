@@ -1,4 +1,4 @@
-import { loginHref } from "@/lib/login-return";
+import { signedOutHref } from "@/lib/login-return";
 import { seoMetadata } from "@/lib/seo";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,7 +17,7 @@ export default async function NewStartupPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) redirect(loginHref((await headers()).get("x-anshkosh-path")));
+  if (!session?.user) redirect(signedOutHref((await headers()).get("x-anshkosh-path")));
   const profile = await db.user.findUnique({
     where: { id: session.user.id },
     select: { founderMode: true },
@@ -88,7 +88,7 @@ export default async function NewStartupPage({
     <StartupWizard
       userId={session.user.id}
       initialCategories={categories}
-      freeReviewTiming={(await getSettingValue("free_review_timing", "Free review timing to be confirmed")) || "Free review timing to be confirmed"}
+      freeReviewTiming={(await getSettingValue("free_review_timing", "to be confirmed")) || "to be confirmed"}
       initialId={draft?.id ?? null}
       initialStep={draft ? wizardStep(params.step) : 1}
       initialData={wizardFields(draft)}

@@ -11,7 +11,7 @@ export function resolveSiteUrl(configuredUrl = "https://www.anshkosh.com") {
 }
 
 export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_BASE_URL || undefined);
-export const DEFAULT_SOCIAL_IMAGE = "/images/hero-pomegranate-v2.webp";
+export const DEFAULT_SOCIAL_IMAGE = "/images/social-default.jpg";
 export const PILOT_DESCRIPTION = "Explore Indian startup profiles, share feedback in public discussions, and use free founder tools.";
 
 export function absoluteUrl(path = "/") {
@@ -43,7 +43,7 @@ export function seoMetadata({
     alternates: { canonical: url },
     openGraph: {
       title, description, url, type, siteName: "Anshkosh", locale: "en_IN",
-      images: [{ url: absoluteUrl(DEFAULT_SOCIAL_IMAGE), alt: "Anshkosh startup discovery" }],
+      images: [{ url: absoluteUrl(DEFAULT_SOCIAL_IMAGE), width: 1200, height: 630, alt: "Anshkosh startup discovery" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [absoluteUrl(DEFAULT_SOCIAL_IMAGE)] },
   };
@@ -59,7 +59,7 @@ export const organizationSchema = {
   description: PILOT_DESCRIPTION,
   email: "hello@anshkosh.com",
   sameAs: [
-    "https://twitter.com/anshkosh",
+    "https://x.com/anshkosh",
     "https://www.linkedin.com/company/143187995/",
     "https://github.com/anshkosh",
     "https://www.producthunt.com/products/anshkosh",

@@ -10,7 +10,7 @@ import { founderEntrySchema } from "@/lib/founder-journal";
 import { istDateTimeInput } from "@/lib/journal-scheduling";
 import { founderEntryPath } from "@/lib/founder-journal-seo";
 
-export const metadata = { title: "Founder Journal | Anshkosh", robots: { index: false, follow: false } };
+export const metadata = { title: "Founder Journal — Anshkosh", robots: { index: false, follow: false } };
 
 export default async function JournalPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });

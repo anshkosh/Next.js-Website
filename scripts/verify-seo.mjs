@@ -23,7 +23,7 @@ for (const path of publicPaths) {
   assert.ok(document.querySelector('meta[name="description"]')?.content, `${path}: description`);
   assert.equal(document.querySelector('link[rel="canonical"]')?.href, `${canonicalOrigin}${path}`, `${path}: canonical`);
   assert.ok(![...document.querySelectorAll('meta[name="robots"]')].some(meta => meta.content.includes("noindex")), `${path}: indexable`);
-  assert.equal(document.querySelector('meta[property="og:image"]')?.content, `${canonicalOrigin}/images/hero-pomegranate-v2.webp`, `${path}: social image`);
+  assert.equal(document.querySelector('meta[property="og:image"]')?.content, `${canonicalOrigin}/images/social-default.jpg`, `${path}: social image`);
   if (path === "/") {
     const icons = [...document.querySelectorAll('link[rel="icon"]')];
     assert.deepEqual(icons.map(icon => icon.getAttribute("href")), ["/favicon.png"], "One stable favicon URL");
@@ -93,7 +93,7 @@ const llms = await get("/llms.txt");
 assert.equal(llms.response.status, 200);
 assert.ok(!llms.text.includes("https://anshkosh.com/"));
 assert.ok(llms.text.includes("https://www.anshkosh.com/leaderboard"), "Leaderboard included in public guide");
-const image = await fetch(new URL("/images/hero-pomegranate-v2.webp", origin));
+const image = await fetch(new URL("/images/social-default.jpg", origin));
 assert.equal(image.status, 200);
 assert.ok(image.headers.get("content-type")?.startsWith("image/"));
 for (const path of ["/login", "/register", "/search"]) {
@@ -102,7 +102,7 @@ for (const path of ["/login", "/register", "/search"]) {
   assert.ok(!document.querySelector('meta[property="og:description"]')?.content.includes("before backing opens"), `${path}: current pilot social description`);
   if (path === "/search") {
     assert.equal(document.querySelector('meta[property="og:url"]')?.content, `${canonicalOrigin}/search`, "Search social URL");
-    assert.equal(document.querySelector('meta[property="og:title"]')?.content, "Search | Anshkosh", "Search social title");
+    assert.equal(document.querySelector('meta[property="og:title"]')?.content, "Search — Anshkosh", "Search social title");
   }
 }
 console.log("PASS sitemap, robots, llms.txt, image availability, and authentication/search exclusions");

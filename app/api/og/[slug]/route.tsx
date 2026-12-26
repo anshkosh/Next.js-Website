@@ -3,6 +3,7 @@ import { ImageResponse } from 'next/og';
 import { db } from '@/lib/db';
 import { NextRequest } from 'next/server';
 import { ogLogo } from '@/lib/og-logo';
+import { categoryLabel } from "@/lib/category-label";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
             gap: '8px'
           }}>
             <span>{startup.category.iconName}</span>
-            <span>{startup.category.name}</span>
+            <span>{categoryLabel(startup.category.name)}</span>
           </div>
         )}
         

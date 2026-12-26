@@ -224,7 +224,9 @@ test("legacy redirects and missing public details preserve real HTTP status code
     for (const userAgent of ["Mozilla/5.0", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"]) {
       const missing = await request.get(path, { headers: { "user-agent": userAgent } });
       expect(missing.status(), `${path} must return a real 404 before streaming`).toBe(404);
-      expect(await missing.text()).toContain("noindex");
+      const html = await missing.text();
+      expect(html).toContain("noindex");
+      if (path.startsWith("/startups/")) expect(html, "a missing startup shows the site's own page").toContain("We couldn’t find that page.");
     }
   }
 });
@@ -320,13 +322,13 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
 
 test("founder signup keeps the startup submission destination", { tag: "@accounts" }, async ({ page }) => {
   await enter(page, "/startup/new");
-  await expect(page).toHaveURL(/\/login\?next=%2Fstartup%2Fnew$/);
-  await page.getByRole("link", { name: "Register here" }).click();
   await expect(page).toHaveURL(/\/register\?next=%2Fstartup%2Fnew$/);
   await expect(page.locator('input[name="founderMode"]')).toBeChecked();
   await expect(page.locator("#register-mode-help")).toContainText("founder mode is selected");
   await page.getByRole("link", { name: "Log in", exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fstartup%2Fnew$/);
+  await page.getByRole("link", { name: "Register here" }).click();
+  await expect(page).toHaveURL(/\/register\?next=%2Fstartup%2Fnew$/);
 
   await enter(page, "/register");
   await expect(page.locator('input[name="founderMode"]')).not.toBeChecked();
@@ -688,7 +690,7 @@ test("homepage opens directly and navigation remains usable without entry overla
   await expect(page.getByRole("heading", { level: 1, name: "Back the next thing. Before it launches." })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Explore the Anshkosh pilot." })).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Site status" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Search the site", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search the site", exact: true })).toBeVisible();
   await reveal(page);
   const navigation = page.getByRole("navigation", { name: "Primary navigation" });
   await navigation.getByRole("button", { name: "Discover", exact: true }).click();

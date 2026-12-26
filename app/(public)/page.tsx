@@ -16,7 +16,7 @@ import LandingCTA from "@/components/landing/LandingCTA";
 import LandingFeaturedOn from "@/components/landing/LandingFeaturedOn";
 
 export const metadata = seoMetadata({
-  title: "Anshkosh | Explore Indian Startups and What Founders Are Building",
+  title: "Anshkosh — Explore Indian Startups and What Founders Are Building",
   description: PILOT_DESCRIPTION,
   path: "/",
 });

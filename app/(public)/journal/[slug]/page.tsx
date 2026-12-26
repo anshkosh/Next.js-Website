@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = absoluteUrl(post.canonicalUrl || `/journal/${post.slug}`);
 
   return {
-    title: `${title} | Anshkosh Journal`,
+    title: `${title} — Anshkosh Journal`,
     description,
     keywords: post.metaKeywords.length ? post.metaKeywords : undefined,
     alternates: { canonical },
@@ -162,17 +162,17 @@ export default async function JournalArticlePage({ params }: Props) {
 
               {/* Meta */}
               <div className="flex flex-wrap items-center gap-5 text-sm text-gray-600">
-                <span className="font-semibold">{post.authorName}</span>
+                <span className="font-semibold">{post.authorName}</span>{" "}
                 {post.publishedAt && (
                   <span className="flex items-center gap-1.5">
                     <Calendar size={14} />
                     {formatJournalDate(post.publishedAt)}
                   </span>
-                )}
+                )}{" "}
                 <span className="flex items-center gap-1.5">
                   <Clock size={14} />
                   {calculateReadingTime(post.contentHtml)} min read
-                </span>
+                </span>{" "}
                 {post.updatedAt && post.publishedAt && post.updatedAt.getTime() > post.publishedAt.getTime() && (
                   <span>Updated {formatJournalDate(post.updatedAt)}</span>
                 )}
@@ -217,7 +217,7 @@ export default async function JournalArticlePage({ params }: Props) {
               <Tag size={16} className="text-gray-500" />
               {post.tags.map(tag => (
                 <span key={tag} className="bg-gray-100 text-gray-600 text-sm px-3 py-1 rounded-full hover:bg-gray-200 transition-colors">
-                  #{tag}
+                  #{tag}{" "}
                 </span>
               ))}
             </div>

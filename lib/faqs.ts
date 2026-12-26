@@ -45,7 +45,7 @@ export const faqData = [
   },
   {
     question: "Can founders manipulate validation?",
-    answer: "Founders must not buy or fabricate votes, or selectively misrepresent test results. Voting cookies, request-derived hashes and rate limits help reduce abuse but do not prove that each vote comes from a unique person. Comments are reviewed before publication. Content that violates the platform’s standards may be rejected or removed.",
+    answer: "Founders must not buy or fabricate votes, or selectively misrepresent test results. Voting cookies, request-derived hashes and rate limits help reduce abuse but do not prove that each vote comes from a unique person. Comments get an automated safety check before publication, and flagged or unchecked ones wait for human review. Content that violates the platform’s standards may be rejected or removed.",
   },
   {
     question: "How are startups reviewed?",
