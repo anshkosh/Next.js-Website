@@ -9,7 +9,6 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, Mail, User, CheckCircle2 } from "lucide-react";
 import AuthHomeIcon from "@/components/auth/AuthHomeIcon";
 import PasswordField from "@/components/auth/PasswordField";
-import TurnstileWidget from "@/components/startup/TurnstileWidget";
 import { subscribeToNewsletter } from "@/app/actions/newsletter.actions";
 import { isStartupSubmissionPath, loginHref, safeReturnPath, verificationLoginHref } from "@/lib/login-return";
 
@@ -30,7 +29,6 @@ function RegisterForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [newsletterConsent, setNewsletterConsent] = useState(false);
-  const [newsletterToken, setNewsletterToken] = useState("");
   const [newsletterError, setNewsletterError] = useState("");
 
   const getPasswordStrength = () => {
@@ -69,7 +67,7 @@ function RegisterForm() {
       } else {
         if ((founderMode || founderIntent) && newsletterConsent) {
           try {
-            const result = await subscribeToNewsletter({ email, consent: true, token: newsletterToken, source: "founder" });
+            const result = await subscribeToNewsletter({ email, consent: true, source: "founder" });
             if (result.error) setNewsletterError("Newsletter signup could not be completed. You can try again from the website footer.");
           } catch { setNewsletterError("Newsletter signup could not be completed. You can try again from the website footer."); }
         }
@@ -231,10 +229,9 @@ function RegisterForm() {
             </div>
             {(founderMode || founderIntent) && <div className="space-y-3">
               <label className="flex items-start gap-3 text-sm text-gray-700">
-                <input type="checkbox" checked={newsletterConsent} onChange={event => { setNewsletterConsent(event.target.checked); setNewsletterToken(""); }} className="mt-1 h-5 w-5 accent-coral-600" />
+                <input type="checkbox" checked={newsletterConsent} onChange={event => setNewsletterConsent(event.target.checked)} className="mt-1 h-5 w-5 accent-coral-600" />
                 Send me The Anshkosh Signal, one email a month with new Indian startups and founder tips. Unsubscribe any time.
               </label>
-              {newsletterConsent && <TurnstileWidget onToken={setNewsletterToken} onExpire={() => setNewsletterToken("")} />}
             </div>}
             <div className="flex items-start">
               <div className="flex items-center h-5">
@@ -269,7 +266,7 @@ function RegisterForm() {
 
             <button
               type="submit"
-              disabled={loading || password.length < 8 || ((founderMode || founderIntent) && newsletterConsent && !newsletterToken)}
+              disabled={loading || password.length < 8}
               className="w-full min-h-12 flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-coral-600 hover:bg-coral-700 focus:ring-2 focus:ring-offset-2 focus:ring-coral-600 disabled:opacity-70 transition-colors"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}

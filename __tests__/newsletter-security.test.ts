@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ rate: vi.fn(), captcha: vi.fn(), find: vi.fn(), upsert: vi.fn(), update: vi.fn(), create: vi.fn(), pending: vi.fn(), remove: vi.fn(), queue: vi.fn() }));
+const mock = vi.hoisted(() => ({ rate: vi.fn(), find: vi.fn(), upsert: vi.fn(), update: vi.fn(), create: vi.fn(), pending: vi.fn(), remove: vi.fn(), queue: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-real-ip": "192.0.2.1" }) }));
 vi.mock("@/lib/utils/rate-limit", () => ({ checkRateLimit: mock.rate }));
-vi.mock("@/lib/utils/turnstile", () => ({ verifyTurnstileToken: mock.captcha }));
 vi.mock("@/lib/jobs/queues", () => ({ emailQueue: { add: mock.queue } }));
 vi.mock("@/lib/db", () => {
   const tx = { newsletterSubscriber: { findFirst: mock.find, upsert: mock.upsert, updateMany: mock.update }, verification: { create: mock.create, findFirst: mock.pending, deleteMany: mock.remove }, $queryRaw: vi.fn() };
@@ -14,16 +13,16 @@ import { newsletterHash, activeNewsletterWhere, NEWSLETTER_CONSENT_VERSION } fro
 const token = "a".repeat(64);
 beforeEach(() => {
   vi.clearAllMocks(); vi.stubEnv("DATABASE_URL", "test-only-not-connected");
-  mock.rate.mockResolvedValue(true); mock.captcha.mockResolvedValue(true); mock.find.mockResolvedValue(null);
+  mock.rate.mockResolvedValue(true); mock.find.mockResolvedValue(null);
   mock.create.mockResolvedValue({ id: "verification" }); mock.queue.mockResolvedValue({}); mock.remove.mockResolvedValue({ count: 1 });
   mock.upsert.mockResolvedValue({ id: "subscriber" }); mock.update.mockResolvedValue({ count: 1 });
 });
 afterEach(() => vi.unstubAllEnvs());
-it.each(["person@example.test", { email: "bad", consent: true, token: "captcha" }, { email: "person@example.test", consent: false, token: "captcha" }])("rejects invalid/unconsented requests before writes", async input => {
+it.each(["person@example.test", { email: "bad", consent: true }, { email: "person@example.test", consent: false }])("rejects invalid/unconsented requests before writes", async input => {
   expect(await subscribeToNewsletter(input)).toHaveProperty("error"); expect(mock.create).not.toHaveBeenCalled();
 });
 it("limits before sending and does not enroll a submitted third-party email", async () => {
-  const result = await subscribeToNewsletter({ email: " Person@example.test ", consent: true, token: "captcha" });
+  const result = await subscribeToNewsletter({ email: " Person@example.test ", consent: true });
   expect(result).toEqual({}); expect(mock.upsert).not.toHaveBeenCalled();
   expect(mock.rate).toHaveBeenCalledWith(expect.stringMatching(/^newsletter:ip:/), 3, 3600);
   expect(mock.rate).toHaveBeenCalledWith(expect.stringMatching(/^newsletter:email:/), 1, 86400);
@@ -34,11 +33,14 @@ it("limits before sending and does not enroll a submitted third-party email", as
   expect(JSON.parse(pending.value)).toMatchObject({ email: "person@example.test", consentVersion: NEWSLETTER_CONSENT_VERSION });
   expect(pending.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(86400000);
 });
-it("does not write or send when rate protection or CAPTCHA denies a request", async () => {
+it("does not write or send when the network limit denies a request", async () => {
   mock.rate.mockResolvedValueOnce(false);
-  expect(await subscribeToNewsletter({ email: "person@example.test", consent: true, token: "captcha" })).toHaveProperty("error");
-  mock.captcha.mockResolvedValueOnce(false);
-  expect(await subscribeToNewsletter({ email: "person@example.test", consent: true, token: "captcha" })).toHaveProperty("error");
+  expect(await subscribeToNewsletter({ email: "person@example.test", consent: true })).toHaveProperty("error");
+  expect(mock.create).not.toHaveBeenCalled(); expect(mock.queue).not.toHaveBeenCalled();
+});
+it("sends at most one confirmation a day to an address without revealing the limit", async () => {
+  mock.rate.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  expect(await subscribeToNewsletter({ email: "person@example.test", consent: true })).toEqual({});
   expect(mock.create).not.toHaveBeenCalled(); expect(mock.queue).not.toHaveBeenCalled();
 });
 it("never activates an expired or malformed token", async () => {
