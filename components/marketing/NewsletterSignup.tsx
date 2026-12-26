@@ -39,7 +39,7 @@ export default function NewsletterSignup({ initialEmail = "" }: { initialEmail?:
             <label htmlFor="newsletter-email" className="sr-only">Email for newsletter</label>
             <div className="flex items-center gap-1 rounded-xl bg-white p-1 focus-within:ring-2 focus-within:ring-coral-500">
               <Mail size={16} className="ml-2 shrink-0 text-gray-500 sm:ml-3" aria-hidden="true" />
-              <input id="newsletter-email" name="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-base text-gray-900 placeholder:text-gray-500 focus-visible:outline-none" />
+              <input id="newsletter-email" name="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-2 text-base text-gray-900 placeholder:text-gray-500 focus-visible:outline-none!" />
               <button type="submit" disabled={isPending} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-coral-600 px-4 sm:px-5 text-sm font-semibold text-white transition-colors hover:bg-coral-700 disabled:opacity-60">{isPending && <Loader2 size={14} className="animate-spin" />}Join</button>
             </div>
             <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-white"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} className="h-5 w-5 shrink-0 accent-coral-600" /> Yes, send me The Anshkosh Signal</label>
