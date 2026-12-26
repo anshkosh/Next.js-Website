@@ -1,5 +1,9 @@
 # Website changelog
 
+## Unreleased — listing edits in admin
+
+- Let admins correct the text, category, stage, city and founding year of a published listing from Startups in admin. The earlier text is kept, and an edit waits if the founder has changes in review. Adds the `StartupStaffEdit` table.
+
 ## Unreleased — newsletter signup without a challenge
 
 - Remove the Cloudflare Turnstile challenge from newsletter signup in the footer and on the register page. Email confirmation and request limits stay. Comments, contact and beta requests keep Turnstile.

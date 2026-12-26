@@ -148,6 +148,11 @@ export default async function AdminStartupsPage(props: {
                       <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />
                     </details>}
                     <div className="flex justify-end gap-2">
+                      {isAdmin && startup.status === "LIVE" && (
+                        <Link href={`/admin/startups/${startup.id}/edit`} prefetch={false} aria-label={`Edit listing for ${startup.name}`} className="rounded-md bg-gray-100 px-2.5 py-1.5 font-medium text-gray-800 hover:bg-gray-200">
+                          Edit
+                        </Link>
+                      )}
                       {startup.status === "PENDING_REVIEW" ? (
                         <Link href={`/admin/moderation/${startup.id}`} prefetch={false} aria-label={`Review full submission for ${startup.name}`} className="rounded-md bg-coral-50 px-2.5 py-1.5 font-medium text-coral-800 hover:bg-coral-100">
                           Review submission
