@@ -571,6 +571,51 @@ test("admin corrects a published listing and the earlier text is kept", { tag: "
   await expect(page.getByText(traction, { exact: true })).toBeVisible();
 });
 
+test("admin suspends with a reason, lifts to the earlier status, and removed startups leave the list", { tag: "@startup" }, async ({ page }) => {
+  const reviewer = await db.user.findUniqueOrThrow({ where: { email: adminEmail } });
+  const marker = `Admin list ${randomUUID().slice(0, 8)}`;
+  const fixtures = await Promise.all(Array.from({ length: 21 }, (_, index) => db.startup.create({ data: {
+    name: `${marker} ${String(index).padStart(2, "0")}`, slug: `admin-list-${randomUUID()}`, tagline: "An isolated admin list fixture", description: "An isolated fixture for the admin startups list.",
+    websiteUrl: "https://example.test", founderName: reviewer.name, founderId: reviewer.id, categoryId, status: "DRAFT",
+  } })));
+  const [target] = fixtures;
+  const ids = fixtures.map(fixture => fixture.id);
+  const status = async () => (await db.startup.findUniqueOrThrow({ where: { id: target.id } })).status;
+  const list = (query: string) => `/admin/startups?q=${encodeURIComponent(marker)}&sort=name_asc${query}`;
+  try {
+    await login(page, adminEmail, password, true);
+    await enter(page, list(""));
+    await page.getByRole("link", { name: "2", exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByRole("link", { name: fixtures[20].name, exact: true })).toBeVisible();
+    // The search box used to push page one again shortly after the page opened.
+    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(/page=2/);
+
+    await enter(page, list(""));
+    await page.getByRole("button", { name: `Suspend: ${target.name}` }).click();
+    await expect(page.getByRole("button", { name: "Confirm: suspend" })).toBeDisabled();
+    await page.getByLabel("Reason").fill("The website link is broken");
+    await page.getByRole("button", { name: "Confirm: suspend" }).click();
+    await expect.poll(status).toBe("SUSPENDED");
+    expect(await db.startup.findUniqueOrThrow({ where: { id: target.id } })).toMatchObject({ suspendedFrom: "DRAFT", adminNotes: "The website link is broken" });
+    await page.getByRole("button", { name: `Lift suspension: ${target.name}` }).click();
+    await page.getByRole("button", { name: "Confirm: lift suspension" }).click();
+    await expect.poll(status).toBe("DRAFT");
+
+    await page.getByRole("button", { name: `Delete ${target.name}`, exact: true }).click();
+    await page.getByLabel("Reason").fill("Removed by the browser test");
+    await page.getByRole("button", { name: "Confirm delete" }).click();
+    await expect.poll(status).toBe("SUSPENDED");
+    await expect(page.getByRole("link", { name: target.name, exact: true })).toHaveCount(0);
+    await enter(page, list("&status=SUSPENDED"));
+    await expect(page.getByText("No startups found matching your filters.")).toBeVisible();
+  } finally {
+    await db.contentRemoval.deleteMany({ where: { targetId: { in: ids } } });
+    await db.startup.deleteMany({ where: { id: { in: ids } } });
+  }
+});
+
 test("pending and rejected startup updates stay hidden in the rollback-compatible public reader", { tag: "@startup" }, async ({ page }) => {
   const pendingTitle = `Private pending update ${randomUUID()}`;
   const rejectedTitle = `Private rejected update ${randomUUID()}`;

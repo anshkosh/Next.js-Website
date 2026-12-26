@@ -1,17 +1,18 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Search } from "lucide-react";
-import { useDebounce } from "use-debounce";
+import { useDebouncedCallback } from "use-debounce";
 
 export default function StartupsClientFilters({ categories }: { categories: { id: string, name: string }[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   
-  const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
-  const [debouncedSearch] = useDebounce(searchTerm, 300);
+  const query = searchParams.get("q") ?? "";
+  const input = useRef<HTMLInputElement>(null);
+  const sent = useRef(query);
 
   const createQueryString = useCallback(
     (name: string, value: string) => {
@@ -28,10 +29,17 @@ export default function StartupsClientFilters({ categories }: { categories: { id
   );
 
   useEffect(() => {
-    if (debouncedSearch !== searchParams.get("q")) {
-      router.push(pathname + "?" + createQueryString("q", debouncedSearch));
-    }
-  }, [debouncedSearch, pathname, router, createQueryString, searchParams]);
+    // A search made elsewhere, such as admin search, shows in the box.
+    if (query !== sent.current && input.current) input.current.value = query;
+    sent.current = query;
+  }, [query]);
+
+  // Only typing changes the search, so opening another page keeps its page number.
+  const search = useDebouncedCallback((value: string) => {
+    if (value === query) return;
+    sent.current = value;
+    router.push(pathname + "?" + createQueryString("q", value));
+  }, 300);
 
   return (
     <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
@@ -40,11 +48,13 @@ export default function StartupsClientFilters({ categories }: { categories: { id
           <Search className="h-4 w-4 text-gray-500" />
         </div>
         <input
+          ref={input}
           type="text"
+          aria-label="Search startups by name"
           placeholder="Search startups by name..."
           className="pl-10 w-full border-gray-300 rounded-md p-2 border focus:ring-coral-500 focus:border-coral-500"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          defaultValue={query}
+          onChange={(e) => search(e.target.value)}
         />
       </div>
       

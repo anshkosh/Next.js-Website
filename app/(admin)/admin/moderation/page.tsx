@@ -2,11 +2,11 @@ import { db } from "@/lib/db";
 import ModerationCard from "./ModerationCard";
 import { ShieldCheck } from "lucide-react";
 import RevisionReviewCard from "@/components/startup/RevisionReviewCard";
-import { revisionPatch } from "@/lib/startup-revisions";
+import { reviewableRevisionWhere, revisionPatch } from "@/lib/startup-revisions";
 
 export default async function ModerationPage() {
   const revisions = await db.startupRevision.findMany({
-    where: { status: "PENDING_REVIEW" },
+    where: reviewableRevisionWhere,
     include: { startup: { include: { founder: { select: { name: true } } } } },
     orderBy: { updatedAt: "asc" },
   });

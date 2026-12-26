@@ -2,11 +2,15 @@ import { db } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rocket, TrendingUp, Users, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { removedStartupIds } from "@/lib/removed-startups";
+import { reviewableRevisionWhere } from "@/lib/startup-revisions";
 
 export default async function AdminDashboardPage() {
   // 1 & 2. Total Startups and Status Breakdown
+  const notRemoved = { id: { notIn: await removedStartupIds() } };
   const statusCounts = await db.startup.groupBy({
     by: ["status"],
+    where: notRemoved,
     _count: true,
   });
 
@@ -17,7 +21,7 @@ export default async function AdminDashboardPage() {
     return acc;
   }, {} as Record<string, number>);
 
-  const startupPending = statusMap["PENDING_REVIEW"] || 0;
+  const startupPending = (statusMap["PENDING_REVIEW"] || 0) + await db.startupRevision.count({ where: reviewableRevisionWhere });
   const [commentPending, contentPending, journalPending] = await Promise.all([db.comment.count({ where: { status: "PENDING", deletedAt: null } }), db.contentModeration.count({ where: { kind: { not: "JOURNAL" }, status: { in: ["PENDING","CHECKING","FLAGGED","UNAVAILABLE"] } } }), db.founderJournalRevision.count({ where: { status: { in: ["PENDING_REVIEW","SCHEDULED"] }, entry: { visibility: "PUBLIC" } } })]);
   const pendingReviewCount = startupPending + commentPending + contentPending + journalPending;
 
@@ -47,6 +51,7 @@ export default async function AdminDashboardPage() {
 
   // 6. Top 5 Startups by Signals
   const topStartups = await db.startup.findMany({
+    where: { status: "LIVE" },
     orderBy: { signalCount: "desc" },
     take: 5,
     select: { id: true, name: true, signalCount: true, status: true },
@@ -56,7 +61,7 @@ export default async function AdminDashboardPage() {
   const categories = await db.category.findMany({
     include: {
       _count: {
-        select: { startups: true },
+        select: { startups: { where: notRemoved } },
       },
     },
     orderBy: {
@@ -141,6 +146,10 @@ export default async function AdminDashboardPage() {
               <div className="flex flex-col items-center p-3 bg-red-50 rounded-lg min-w-24">
                 <span className="text-sm text-red-600 mb-1">REJECTED</span>
                 <span className="text-xl font-bold">{statusMap["REJECTED"] || 0}</span>
+              </div>
+              <div className="flex flex-col items-center p-3 bg-orange-50 rounded-lg min-w-24">
+                <span className="text-sm text-orange-800 mb-1">SUSPENDED</span>
+                <span className="text-xl font-bold">{statusMap["SUSPENDED"] || 0}</span>
               </div>
             </div>
           </CardContent>

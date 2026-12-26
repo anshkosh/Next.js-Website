@@ -1,6 +1,7 @@
 "use server";
 import { getCurrentSession, getStaffSession } from "@/lib/staff-session";
 import { removeContentRecord, restoreContentRecord, type RemovalKind } from "@/lib/content-removal";
+import { getSettingValue } from "@/app/actions/settings.actions";
 import { revalidatePath } from "next/cache";
 function refresh() {
   for (const p of ["/", "/dashboard", "/admin/startups", "/admin/content-review", "/admin/founder-journal", "/admin/removals", "/sitemap.xml"]) revalidatePath(p);
@@ -28,6 +29,6 @@ export async function restoreAsStaff(id: string) {
 export async function restoreOwnStartup(id: string) {
   const session = await getCurrentSession();
   if (!session?.user.emailVerified || session.user.banned) return { error: "Sign in required." };
-  try { const r = await restoreContentRecord(id, session.user.id, true); if ("success" in r && r.success) refresh(); return r; }
+  try { const limit = Math.max(1, parseInt(await getSettingValue("max_startups_per_user", "1"), 10) || 1); const r = await restoreContentRecord(id, session.user.id, true, limit); if ("success" in r && r.success) refresh(); return r; }
   catch { return { error: "Restore failed." }; }
 }
