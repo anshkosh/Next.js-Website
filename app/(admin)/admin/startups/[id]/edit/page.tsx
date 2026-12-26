@@ -24,7 +24,7 @@ export default async function StaffListingEditPage({ params }: { params: Promise
       </Link>
       <h1 className="break-words font-heading text-3xl font-bold text-gray-900">Edit {startup.name}</h1>
       {startup.revision?.status === "PENDING_REVIEW" ? (
-        <p className="text-gray-700">The founder has changes waiting for review. <Link href="/admin/moderation" className="font-semibold text-coral-700 underline">Review those first</Link>, then edit the listing here.</p>
+        <p className="text-gray-700">The founder has changes waiting for review. <Link href="/admin/inbox?type=changes" className="font-semibold text-coral-700 underline">Review those first</Link>, then edit the listing here.</p>
       ) : (
         <StaffListingForm id={startup.id} slug={startup.slug} initial={staffListingValues(startup)} categories={categories} />
       )}

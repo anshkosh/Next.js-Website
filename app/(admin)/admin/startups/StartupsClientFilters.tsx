@@ -61,19 +61,6 @@ export default function StartupsClientFilters({ categories }: { categories: { id
       <div className="flex gap-2 w-full md:w-auto">
         <select 
           className="border-gray-300 rounded-md p-2 border bg-white flex-1 md:flex-none min-w-[140px]"
-          value={searchParams.get("status") || ""}
-          onChange={(e) => router.push(pathname + "?" + createQueryString("status", e.target.value))}
-        >
-          <option value="">All Statuses</option>
-          <option value="DRAFT">Draft</option>
-          <option value="PENDING_REVIEW">Pending Review</option>
-          <option value="LIVE">Live</option>
-          <option value="REJECTED">Rejected</option>
-          <option value="SUSPENDED">Suspended</option>
-        </select>
-
-        <select 
-          className="border-gray-300 rounded-md p-2 border bg-white flex-1 md:flex-none min-w-[140px]"
           value={searchParams.get("categoryId") || ""}
           onChange={(e) => router.push(pathname + "?" + createQueryString("categoryId", e.target.value))}
         >

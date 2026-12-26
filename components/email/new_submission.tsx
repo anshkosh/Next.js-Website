@@ -11,7 +11,7 @@ export const NewSubmissionEmail = ({ startupName = "New startup", founderName = 
       <Text style={detailText}><strong>Founder:</strong> {founderName}</Text>
       <Text style={detailText}><strong>Category:</strong> {category}</Text>
     </Section>
-    <EmailAction href={`${getBaseUrl()}/admin/moderation`}>Review submission</EmailAction>
+    <EmailAction href={`${getBaseUrl()}/admin/inbox`}>Review submission</EmailAction>
   </EmailLayout>
 );
 export default NewSubmissionEmail;

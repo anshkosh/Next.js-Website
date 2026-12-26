@@ -74,3 +74,30 @@ export async function restoreContentRecord(id: string, actorId: string, ownerOnl
     return { success: true as const };
   });
 }
+// Permanent. Only a startup that is already removed can be deleted, after its exact name is typed.
+export async function deleteRemovedStartup(removalId: string, typedName: string): Promise<{ error: string } | { success: true; error?: undefined }> {
+  if (!validId(removalId) || typeof typedName !== "string") return { error: "Invalid removal." };
+  return db.$transaction(async tx => {
+    const first = await tx.contentRemoval.findUnique({ where: { id: removalId } });
+    if (first?.kind !== "STARTUP") return { error: "Removal unavailable." };
+    await lock(tx, "STARTUP", first.targetId);
+    const removal = await tx.contentRemoval.findUnique({ where: { id: removalId } });
+    if (!removal || removal.restoredAt) return { error: "This startup was already restored or deleted." };
+    const startupId = removal.targetId;
+    const startup = await tx.startup.findUnique({ where: { id: startupId }, select: { name: true, status: true } });
+    if (startup?.status !== "SUSPENDED") return { error: "Startup unavailable." };
+    if (typedName.trim() !== startup.name.trim()) return { error: "The name does not match." };
+    // Founders keep their writing, but it can no longer be public without its startup.
+    await tx.founderJournalRevision.updateMany({ where: { entry: { startupId }, status: { in: ["PENDING_REVIEW", "SCHEDULED"] } }, data: { status: "CHANGES_REQUESTED", scheduledAt: null, reviewerNotes: "The startup for this story was deleted." } });
+    await tx.founderJournalEntry.updateMany({ where: { startupId }, data: { startupId: null, visibility: "PRIVATE", publishedAt: null, approvedAt: null } });
+    const updates = await tx.startupUpdate.findMany({ where: { startupId }, select: { id: true } });
+    await tx.contentRemoval.deleteMany({ where: { OR: [{ kind: "STARTUP", targetId: startupId }, { kind: "UPDATE", targetId: { in: updates.map(update => update.id) } }] } });
+    // These four have no cascade in the database. Everything else goes with the startup.
+    await tx.commentStaffEvent.deleteMany({ where: { comment: { startupId } } });
+    await tx.startupRevision.deleteMany({ where: { startupId } });
+    await tx.startupStaffEdit.deleteMany({ where: { startupId } });
+    await tx.founderToolDraft.deleteMany({ where: { startupId } });
+    await tx.startup.delete({ where: { id: startupId } });
+    return { success: true as const };
+  }, { timeout: 30000 });
+}

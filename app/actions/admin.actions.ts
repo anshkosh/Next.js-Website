@@ -114,7 +114,7 @@ export async function suspendStartup(id: string, reason: string) {
     if (!startup || startup.status === "SUSPENDED") return { error: "This startup is already suspended or removed." };
     await db.startup.update({
       where: { id, status: startup.status },
-      data: { status: "SUSPENDED", suspendedFrom: startup.status, adminNotes: reason.trim() },
+      data: { status: "SUSPENDED", suspendedFrom: startup.status, suspensionReason: reason.trim() },
     });
 
     revalidatePath("/admin/startups");
@@ -141,7 +141,7 @@ export async function unsuspendStartup(id: string) {
     await db.startup.update({
       where: { id, status: "SUSPENDED" },
       // Suspended before the earlier status was recorded: review it rather than publish it.
-      data: { status: startup.suspendedFrom ?? "PENDING_REVIEW", suspendedFrom: null, adminNotes: null },
+      data: { status: startup.suspendedFrom ?? "PENDING_REVIEW", suspendedFrom: null, suspensionReason: null },
     });
 
     revalidatePath("/admin/startups");

@@ -587,18 +587,21 @@ test("admin suspends with a reason, lifts to the earlier status, and removed sta
     await enter(page, list(""));
     await page.getByRole("link", { name: "2", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByRole("link", { name: fixtures[20].name, exact: true })).toBeVisible();
+    await expect(page.getByText(fixtures[20].name, { exact: true })).toBeVisible();
     // The search box used to push page one again shortly after the page opened.
     await page.waitForTimeout(1000);
     await expect(page).toHaveURL(/page=2/);
 
     await enter(page, list(""));
+    const table = page.locator('[data-slot="table-container"]');
+    expect(await table.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.getByRole("button", { name: `More actions for ${target.name}`, exact: true }).click();
     await page.getByRole("button", { name: `Suspend: ${target.name}` }).click();
     await expect(page.getByRole("button", { name: "Confirm: suspend" })).toBeDisabled();
     await page.getByLabel("Reason").fill("The website link is broken");
     await page.getByRole("button", { name: "Confirm: suspend" }).click();
     await expect.poll(status).toBe("SUSPENDED");
-    expect(await db.startup.findUniqueOrThrow({ where: { id: target.id } })).toMatchObject({ suspendedFrom: "DRAFT", adminNotes: "The website link is broken" });
+    expect(await db.startup.findUniqueOrThrow({ where: { id: target.id } })).toMatchObject({ suspendedFrom: "DRAFT", suspensionReason: "The website link is broken" });
     await page.getByRole("button", { name: `Lift suspension: ${target.name}` }).click();
     await page.getByRole("button", { name: "Confirm: lift suspension" }).click();
     await expect.poll(status).toBe("DRAFT");
@@ -607,12 +610,78 @@ test("admin suspends with a reason, lifts to the earlier status, and removed sta
     await page.getByLabel("Reason").fill("Removed by the browser test");
     await page.getByRole("button", { name: "Confirm delete" }).click();
     await expect.poll(status).toBe("SUSPENDED");
-    await expect(page.getByRole("link", { name: target.name, exact: true })).toHaveCount(0);
+    await expect(page.getByText(target.name, { exact: true })).toHaveCount(0);
     await enter(page, list("&status=SUSPENDED"));
     await expect(page.getByText("No startups found matching your filters.")).toBeVisible();
+
+    // Restore from the Removed tab, then remove again and delete for good with everything that hangs off it.
+    await enter(page, list("&status=REMOVED"));
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: `Restore ${target.name}`, exact: true }).click();
+    await expect.poll(status).toBe("DRAFT");
+    const { removeContentRecord } = await import("../lib/content-removal");
+    const comment = await db.comment.create({ data: { startupId: target.id, authorName: "Fixture", authorEmail: "fixture@example.test", body: "A fixture comment" } });
+    await db.commentStaffEvent.create({ data: { commentId: comment.id, action: "EDIT", actorId: reviewer.id } });
+    await db.startupRevision.create({ data: { startupId: target.id, data: {} } });
+    await db.startupStaffEdit.create({ data: { startupId: target.id, actorId: reviewer.id, before: {}, after: {} } });
+    const story = await db.founderJournalEntry.create({ data: { authorId: reviewer.id, startupId: target.id, title: "Kept story", body: "The founder keeps this.", visibility: "PUBLIC", approvedAt: new Date(), publishedAt: new Date() } });
+    expect(await removeContentRecord("STARTUP", target.id, reviewer.id, "Removed again by the test")).toHaveProperty("success", true);
+    await enter(page, list("&status=REMOVED"));
+    await page.getByRole("button", { name: `Delete ${target.name} forever`, exact: true }).click();
+    const confirm = page.getByRole("button", { name: "Delete forever", exact: true });
+    await expect(confirm).toBeDisabled();
+    await page.getByLabel("Type the startup name to confirm").fill(target.name);
+    await confirm.click();
+    await expect.poll(async () => db.startup.count({ where: { id: target.id } })).toBe(0);
+    expect(await db.comment.count({ where: { id: comment.id } })).toBe(0);
+    expect(await db.contentRemoval.count({ where: { targetId: target.id } })).toBe(0);
+    expect(await db.founderJournalEntry.findUniqueOrThrow({ where: { id: story.id } })).toMatchObject({ startupId: null, visibility: "PRIVATE", publishedAt: null });
+    await expect(page.getByText("No removed startups.")).toBeVisible();
   } finally {
+    await db.founderJournalEntry.deleteMany({ where: { authorId: reviewer.id, title: "Kept story" } });
+    await db.commentStaffEvent.deleteMany({ where: { comment: { startupId: { in: ids } } } });
+    await db.startupRevision.deleteMany({ where: { startupId: { in: ids } } });
+    await db.startupStaffEdit.deleteMany({ where: { startupId: { in: ids } } });
     await db.contentRemoval.deleteMany({ where: { targetId: { in: ids } } });
     await db.startup.deleteMany({ where: { id: { in: ids } } });
+  }
+});
+
+test("inbox lists what is waiting and decides comments and updates in place", { tag: "@startup" }, async ({ page }) => {
+  const { queueModeration } = await import("../lib/moderation-store");
+  const { commentContent, updateContent } = await import("../lib/moderation-policy");
+  const text = `Inbox fixture ${randomUUID()}`;
+  const [approved, rejected] = await Promise.all(["approve", "reject"].map(word => db.comment.create({ data: { startupId, authorName: `Inbox ${word}`, authorEmail: "inbox@example.test", body: `${text} ${word}`, status: "PENDING" } })));
+  const update = await db.startupUpdate.create({ data: { startupId, title: text, body: "A pending update waiting in the inbox.", status: "PENDING" } });
+  await db.$transaction(async tx => {
+    await queueModeration(tx, "COMMENT", approved.id, commentContent(approved));
+    await queueModeration(tx, "UPDATE", update.id, updateContent(update));
+  });
+  const card = (content: string) => page.getByRole("article").filter({ hasText: content });
+  try {
+    await login(page, adminEmail, password, true);
+    await enter(page, "/admin/inbox");
+    // A comment that is also in the text check appears once.
+    await expect(card(`${text} approve`)).toHaveCount(1);
+    await expect(page.getByRole("article").filter({ hasText: "A pending update waiting" })).toHaveCount(1);
+    await card(`${text} approve`).getByRole("button", { name: "Approve and publish" }).click();
+    await expect.poll(async () => (await db.comment.findUniqueOrThrow({ where: { id: approved.id } })).status).toBe("APPROVED");
+    await expect(card(`${text} approve`)).toHaveCount(0);
+    await card(`${text} reject`).getByRole("button", { name: "Reject", exact: true }).click();
+    await card(`${text} reject`).getByLabel("Reason").fill("Not about the startup");
+    await card(`${text} reject`).getByRole("button", { name: "Confirm rejection" }).click();
+    await expect.poll(async () => (await db.comment.findUniqueOrThrow({ where: { id: rejected.id } })).status).toBe("REJECTED");
+    await enter(page, "/admin/inbox?type=updates");
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("article").filter({ hasText: "A pending update waiting" }).getByRole("button", { name: "Approve and publish" }).click();
+    await expect.poll(async () => (await db.startupUpdate.findUniqueOrThrow({ where: { id: update.id } })).status).toBe("APPROVED");
+  } finally {
+    const ids = [approved.id, rejected.id];
+    await db.commentStaffEvent.deleteMany({ where: { commentId: { in: ids } } });
+    await db.comment.deleteMany({ where: { id: { in: ids } } });
+    await db.startupUpdate.delete({ where: { id: update.id } });
+    await db.startup.update({ where: { id: startupId }, data: { updateCount: await db.startupUpdate.count({ where: { startupId, status: "APPROVED" } }) } });
   }
 });
 

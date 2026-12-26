@@ -2,19 +2,20 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
-const mock = vi.hoisted(() => ({ featured: vi.fn(), startups: vi.fn(), count: vi.fn(), categories: vi.fn(), program: vi.fn(), requests: vi.fn(), removals: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { $transaction: async (callback: (tx: object) => unknown) => callback({ $queryRaw: async () => [] }), featuredStartup: { findMany: mock.featured }, startup: { findMany: mock.startups, count: mock.count, findFirst: async () => ({ id: "startup", name: "Startup", slug: "startup", status: "LIVE" }) }, category: { findMany: mock.categories }, betaTesterProgram: { findUnique: mock.program }, betaTesterRequest: { count: mock.requests }, contentRemoval: { findMany: mock.removals } } }));
+const mock = vi.hoisted(() => ({ featured: vi.fn(), startups: vi.fn(), count: vi.fn(), categories: vi.fn(), program: vi.fn(), requests: vi.fn(), removals: vi.fn(), removed: vi.fn() }));
+vi.mock("@/lib/db", () => ({ db: { $transaction: async (callback: (tx: object) => unknown) => callback({ $queryRaw: async () => [] }), featuredStartup: { findMany: mock.featured }, startup: { findMany: mock.startups, count: mock.count, findFirst: async () => ({ id: "startup", name: "Startup", slug: "startup", status: "LIVE" }) }, category: { findMany: mock.categories }, betaTesterProgram: { findUnique: mock.program }, betaTesterRequest: { count: mock.requests }, contentRemoval: { findMany: mock.removals, count: mock.removed } } }));
 vi.mock("@/lib/public-signals", () => ({ publicSignals: async (tx: { $queryRaw: () => Promise<unknown> }) => tx.$queryRaw() }));
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: async () => ({ user: { id: "owner", role: "admin", emailVerified: true, twoFactorEnabled: true }, session: { twoFactorVerified: true } }) } } }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/components/landing/FeaturedStartups", () => ({ default: () => null }));
 vi.mock("@/components/startup/StartupCard", () => ({ default: () => null }));
+vi.mock("@/app/(admin)/admin/startups/RemovedStartups", () => ({ default: () => null }));
 vi.mock("@/app/actions/admin.actions", () => ({ suspendStartup: vi.fn(), unsuspendStartup: vi.fn() }));
 vi.mock("@/components/dashboard/BetaTesterManager", () => ({ default: () => null }));
 import DiscoverPage from "@/app/(public)/discover/page";
 import AdminStartupsPage from "@/app/(admin)/admin/startups/page";
 import BetaTestersPage from "@/app/(founder)/startup/[id]/beta-testers/page";
-beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("DATABASE_URL", "test-only"); mock.startups.mockResolvedValue([]); mock.featured.mockResolvedValue([]); mock.count.mockResolvedValue(0); mock.categories.mockResolvedValue([]); mock.program.mockResolvedValue(null); mock.removals.mockResolvedValue([]); });
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("DATABASE_URL", "test-only"); mock.startups.mockResolvedValue([]); mock.featured.mockResolvedValue([]); mock.count.mockResolvedValue(0); mock.categories.mockResolvedValue([]); mock.program.mockResolvedValue(null); mock.removals.mockResolvedValue([]); mock.removed.mockResolvedValue(0); });
 afterEach(() => vi.unstubAllEnvs());
 it.each(["abc", "0", "-1", "10001", "9007199254740993"])("never sends malformed page %s to Prisma", async page => {
   await DiscoverPage({ searchParams: Promise.resolve({ page, sort: "newest" }) });

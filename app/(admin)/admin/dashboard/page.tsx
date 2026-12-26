@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rocket, TrendingUp, Users, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { removedStartupIds } from "@/lib/removed-startups";
-import { reviewableRevisionWhere } from "@/lib/startup-revisions";
+import { inboxCounts } from "@/lib/admin-inbox";
 
 export default async function AdminDashboardPage() {
   // 1 & 2. Total Startups and Status Breakdown
@@ -21,9 +21,7 @@ export default async function AdminDashboardPage() {
     return acc;
   }, {} as Record<string, number>);
 
-  const startupPending = (statusMap["PENDING_REVIEW"] || 0) + await db.startupRevision.count({ where: reviewableRevisionWhere });
-  const [commentPending, contentPending, journalPending] = await Promise.all([db.comment.count({ where: { status: "PENDING", deletedAt: null } }), db.contentModeration.count({ where: { kind: { not: "JOURNAL" }, status: { in: ["PENDING","CHECKING","FLAGGED","UNAVAILABLE"] } } }), db.founderJournalRevision.count({ where: { status: { in: ["PENDING_REVIEW","SCHEDULED"] }, entry: { visibility: "PUBLIC" } } })]);
-  const pendingReviewCount = startupPending + commentPending + contentPending + journalPending;
+  const waiting = await inboxCounts();
 
   // 4. Total Upvotes Today
   const today = new Date();
@@ -89,15 +87,15 @@ export default async function AdminDashboardPage() {
         </Card>
 
         {/* Pending Reviews */}
-        <Card className={pendingReviewCount > 0 ? "border-coral-500 border-2" : ""}>
+        <Card className={waiting.total > 0 ? "border-coral-500 border-2" : ""}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-gray-500">Pending Reviews</CardTitle>
-            <AlertCircle className={`h-4 w-4 ${pendingReviewCount > 0 ? "text-coral-500" : "text-gray-500"}`} />
+            <AlertCircle className={`h-4 w-4 ${waiting.total > 0 ? "text-coral-500" : "text-gray-500"}`} />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold mb-2">{pendingReviewCount}</div><div className="mb-2 flex flex-wrap gap-2 text-sm">{[["Startups",startupPending,"/admin/moderation"],["Comments",commentPending,"/admin/comments"],["Content",contentPending,"/admin/content-review"],["Journal",journalPending,"/admin/founder-journal"]].map(([label,count,href]) => <Link key={label} href={String(href)} className="underline">{label}: {count}</Link>)}</div>
-            <Link href="/admin/moderation" className="text-sm text-coral-500 hover:underline font-medium">
-              View moderation queue →
+            <div className="text-3xl font-bold mb-2">{waiting.total}</div><div className="mb-2 flex flex-wrap gap-2 text-sm">{([["Startups", "startups"], ["Listing changes", "changes"], ["Comments", "comments"], ["Updates", "updates"], ["Stories", "stories"]] as const).map(([label, type]) => <Link key={type} href={`/admin/inbox?type=${type}`} className="underline">{label}: {waiting[type]}</Link>)}</div>
+            <Link href="/admin/inbox" className="text-sm text-coral-500 hover:underline font-medium">
+              Open the inbox →
             </Link>
           </CardContent>
         </Card>

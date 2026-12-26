@@ -7,11 +7,12 @@ import RemovalButton from "@/components/admin/RemovalButton";
 import SuspensionButton from "@/components/admin/SuspensionButton";
 import { removedStartupIds } from "@/lib/removed-startups";
 import Image from "next/image";
-import { ExternalLink } from "lucide-react";
 import { FeatureControls } from "@/components/admin/PaidPlacementControls";
 import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { paidFeaturedWhere } from "@/lib/founder-services";
 import StartupsClientFilters from "./StartupsClientFilters";
+import MoreActions from "./MoreActions";
+import RemovedStartups from "./RemovedStartups";
 import { requireStaffPage } from "@/lib/staff-session";
 import { pageNumber, pageHref, searchText } from "@/lib/pagination";
 
@@ -40,6 +41,7 @@ export default async function AdminStartupsPage(props: {
   if (categoryId) {
     where.categoryId = categoryId;
   }
+  const showRemoved = isAdmin && status === "REMOVED";
 
   let orderBy: Prisma.StartupOrderByWithRelationInput = {};
   switch (sort) {
@@ -53,7 +55,7 @@ export default async function AdminStartupsPage(props: {
     case "date_desc": default: orderBy = { createdAt: "desc" }; break;
   }
 
-  const [startups, totalCount, categories] = await Promise.all([
+  const [startups, totalCount, categories, removedCount] = await Promise.all([
     db.startup.findMany({
       where,
       orderBy,
@@ -62,7 +64,8 @@ export default async function AdminStartupsPage(props: {
       include: { category: true, founder: { select: { name: true } } },
     }),
     db.startup.count({ where }),
-    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } })
+    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.contentRemoval.count({ where: { kind: "STARTUP", restoredAt: null } }),
   ]);
 
   const featuredCount = await db.startup.count({ where: { status: "LIVE", ...paidFeaturedWhere() } });
@@ -79,91 +82,78 @@ export default async function AdminStartupsPage(props: {
     }
   };
 
+  const tabs = [["", "All"], ["LIVE", "Live"], ["PENDING_REVIEW", "Pending"], ["DRAFT", "Draft"], ["REJECTED", "Rejected"], ["SUSPENDED", "Suspended"], ...(isAdmin ? [["REMOVED", `Removed (${removedCount})`]] : [])];
+  const header = <>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h1 className="text-2xl font-bold font-heading">Startups</h1>
+      {!showRemoved && <span className="text-sm text-gray-600">{totalCount} startups found · {featuredCount} of 3 paid places in use</span>}
+    </div>
+    <nav aria-label="Startup status" className="flex flex-wrap gap-2">
+      {tabs.map(([value, label]) => <Link key={value} href={pageHref("/admin/startups", 1, { q, status: value, categoryId, sort })} aria-current={status === value ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold ${status === value ? "border-coral-700 bg-coral-700 text-white" : "bg-white text-gray-700 hover:bg-gray-100"}`}>{label}</Link>)}
+    </nav>
+    <StartupsClientFilters categories={categories} />
+  </>;
+  if (showRemoved) return <div className="space-y-6">{header}<RemovedStartups q={q} /></div>;
+
   return (
-    <BulkSelection kind="startups"><div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold font-heading">Startups</h1>
-        <span className="text-sm text-gray-500">{totalCount} startups found</span>
-      </div>
-
-      <p className="text-sm text-gray-600">Currently featured for paid placement: {featuredCount} / 3</p>
-      <StartupsClientFilters categories={categories} />
-
+    <div className="space-y-6">{header}<BulkSelection kind="startups"><div className="space-y-6">
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">Logo</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Upvotes</TableHead>
-              <TableHead>Downvotes</TableHead>
-              <TableHead>Net votes</TableHead>
+              <TableHead>Startup</TableHead>
               <TableHead>Founder</TableHead>
-              <TableHead>Created</TableHead>
+              <TableHead>Votes</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {startups.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={4} className="text-center py-8 text-gray-500">
                   No startups found matching your filters.
                 </TableCell>
               </TableRow>
             ) : (
               startups.map(startup => (
                 <TableRow key={startup.id}>
+                  <TableCell className="whitespace-normal">
+                    <div className="flex min-w-48 items-center gap-3">
+                      <BulkCheck id={startup.id} name={startup.name} />
+                      {startup.logoUrl ? (
+                        <Image src={startup.logoUrl} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-md bg-gray-100 object-cover" />
+                      ) : (
+                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-100 text-xs font-bold text-gray-500">{startup.name.substring(0, 2).toUpperCase()}</span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="break-words font-medium">{startup.status === "LIVE" ? <Link href={`/startups/${startup.slug}`} className="hover:underline">{startup.name}</Link> : startup.name}</p>
+                        <p className="text-xs text-gray-600">{startup.category.name} · added {startup.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-2">{getStatusBadge(startup.status)}<PaidPlacementBadge startup={startup} />{startup.priorityReview && <span className="text-xs font-semibold text-amber-800">Priority review</span>}</div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{startup.founder?.name || "Unknown"}</TableCell>
+                  <TableCell><span className="font-medium">{startup.signalCount}</span><span className="block text-xs text-gray-600">{startup.upvoteCount} up, {startup.downvoteCount} down</span></TableCell>
                   <TableCell>
-                    {startup.logoUrl ? (
-                      <div className="w-8 h-8 rounded-md bg-gray-100 flex overflow-hidden">
-                        <Image src={startup.logoUrl} alt={startup.name} width={32} height={32} className="object-cover" />
-                      </div>
-                    ) : (
-                      <div className="w-8 h-8 rounded-md bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500">
-                        {startup.name.substring(0, 2).toUpperCase()}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-medium"><BulkCheck id={startup.id} name={startup.name} />
-                    <Link
-                      href={startup.status === "PENDING_REVIEW" ? `/admin/moderation/${startup.id}` : `/startups/${startup.slug}`}
-                      prefetch={startup.status === "PENDING_REVIEW" ? false : undefined}
-                      className="hover:underline"
-                    >
-                      {startup.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{startup.category.name}</TableCell>
-                  <TableCell>{getStatusBadge(startup.status)}<PaidPlacementBadge startup={startup} />{startup.priorityReview && <span className="block text-xs font-semibold text-amber-800">Priority review</span>}</TableCell>
-                  <TableCell>{startup.upvoteCount}</TableCell>
-                  <TableCell>{startup.downvoteCount}</TableCell>
-                  <TableCell>{startup.signalCount}</TableCell>
-                  <TableCell>{startup.founder?.name || "Unknown"}</TableCell>
-                  <TableCell>{startup.createdAt.toLocaleDateString()}</TableCell>
-                  <TableCell className="text-right">
-                    {isAdmin && <RemovalButton kind="STARTUP" id={startup.id} name={startup.name} />}
-                    {isAdmin && startup.status === "LIVE" && <details className="mb-2 text-left">
-                      <summary className="cursor-pointer text-sm font-medium">Paid placement</summary>
-                      <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />
-                    </details>}
-                    <div className="flex justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2">
                       {isAdmin && startup.status === "LIVE" && (
-                        <Link href={`/admin/startups/${startup.id}/edit`} prefetch={false} aria-label={`Edit listing for ${startup.name}`} className="rounded-md bg-gray-100 px-2.5 py-1.5 font-medium text-gray-800 hover:bg-gray-200">
+                        <Link href={`/admin/startups/${startup.id}/edit`} prefetch={false} aria-label={`Edit listing for ${startup.name}`} className="inline-flex min-h-10 items-center rounded-lg bg-gray-100 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-200">
                           Edit
                         </Link>
                       )}
-                      {startup.status === "PENDING_REVIEW" ? (
-                        <Link href={`/admin/moderation/${startup.id}`} prefetch={false} aria-label={`Review full submission for ${startup.name}`} className="rounded-md bg-coral-50 px-2.5 py-1.5 font-medium text-coral-800 hover:bg-coral-100">
-                          Review submission
+                      {startup.status === "PENDING_REVIEW" && (
+                        <Link href={`/admin/moderation/${startup.id}`} prefetch={false} aria-label={`Review full submission for ${startup.name}`} className="inline-flex min-h-10 items-center rounded-lg bg-coral-50 px-3 text-sm font-semibold text-coral-800 hover:bg-coral-100">
+                          Review
                         </Link>
-                      ) : (
-                        <a href={`/startups/${startup.slug}`} target="_blank" rel="noreferrer" className="p-1.5 text-gray-500 hover:text-gray-900 bg-gray-100 rounded" aria-label={`View public page for ${startup.name}`}>
-                          <ExternalLink size={16} aria-hidden="true" />
-                        </a>
                       )}
-                      {isAdmin && <SuspensionButton id={startup.id} name={startup.name} suspended={startup.status === "SUSPENDED"} />}
+                      {isAdmin && <MoreActions name={startup.name}>
+                        {startup.status === "LIVE" && <details className="w-full">
+                          <summary className="cursor-pointer text-sm font-semibold">Paid placement</summary>
+                          <FeatureControls id={startup.id} active={Boolean(startup.featuredUntil && startup.featuredUntil > new Date())} />
+                        </details>}
+                        <SuspensionButton id={startup.id} name={startup.name} suspended={startup.status === "SUSPENDED"} />
+                        <RemovalButton kind="STARTUP" id={startup.id} name={startup.name} />
+                      </MoreActions>}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -186,7 +176,7 @@ export default async function AdminStartupsPage(props: {
           ))}
         </div>
       )}
-    </div></BulkSelection>
+    </div></BulkSelection></div>
   );
 }
 

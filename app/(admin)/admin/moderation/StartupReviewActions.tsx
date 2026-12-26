@@ -30,7 +30,8 @@ export default function StartupReviewActions({ id, name, returnToQueue = false }
         alert("Review saved. The founder’s notification is delayed and will be retried automatically.");
       }
       setRejecting(false);
-      if (returnToQueue) router.replace("/admin/moderation");
+      if (returnToQueue) router.replace("/admin/inbox");
+      else router.refresh();
     } catch {
       setError("Unable to confirm the result. Refresh before trying again.");
     } finally {

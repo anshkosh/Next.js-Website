@@ -15,7 +15,7 @@ it("needs a reason and remembers the status a startup was suspended from", async
   expect(await suspendStartup("startup", "  no ")).toHaveProperty("error");
   expect(mock.update).not.toHaveBeenCalled();
   expect(await suspendStartup("startup", " Broken website ")).toEqual({ success: true });
-  expect(mock.update).toHaveBeenCalledWith({ where: { id: "startup", status: "DRAFT" }, data: { status: "SUSPENDED", suspendedFrom: "DRAFT", adminNotes: "Broken website" } });
+  expect(mock.update).toHaveBeenCalledWith({ where: { id: "startup", status: "DRAFT" }, data: { status: "SUSPENDED", suspendedFrom: "DRAFT", suspensionReason: "Broken website" } });
 });
 it("does not suspend twice, which would lose the earlier status", async () => {
   mock.find.mockResolvedValue({ status: "SUSPENDED" });
@@ -25,7 +25,7 @@ it("does not suspend twice, which would lose the earlier status", async () => {
 it.each([["DRAFT", "DRAFT"], ["LIVE", "LIVE"], [null, "PENDING_REVIEW"]])("lifting a suspension from %s returns the startup to %s", async (suspendedFrom, status) => {
   mock.find.mockResolvedValue({ status: "SUSPENDED", suspendedFrom });
   expect(await unsuspendStartup("startup")).toEqual({ success: true });
-  expect(mock.update.mock.calls[0][0].data).toEqual({ status, suspendedFrom: null, adminNotes: null });
+  expect(mock.update.mock.calls[0][0].data).toEqual({ status, suspendedFrom: null, suspensionReason: null });
 });
 it("keeps a removed startup out of the lift action", async () => {
   mock.removal.mockResolvedValue({ id: "removal" });
