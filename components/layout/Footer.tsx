@@ -51,7 +51,8 @@ export default async function Footer() {
   return (
     <footer className="mt-auto w-full border-t border-gray-200 bg-gray-50">
       <div className="container mx-auto max-w-7xl px-4 pt-12 pb-24">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] lg:gap-8">
+        <NewsletterSignup initialEmail={session?.user.email || ""} />
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] lg:gap-8">
           <div className="space-y-4">
             <Link href="/" aria-label="Anshkosh home" className="inline-flex items-center gap-2">
               <Image src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
@@ -63,7 +64,6 @@ export default async function Footer() {
             <p className="max-w-xs text-sm leading-relaxed text-gray-600">
               Explore Indian startups. See what founders are building.
             </p>
-            <NewsletterSignup initialEmail={session?.user.email || ""} />
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:contents">

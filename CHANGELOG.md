@@ -1,5 +1,9 @@
 # Website changelog
 
+## Unreleased — newsletter panel in the footer
+
+- Give the newsletter signup its own dark panel across the footer, above the links, with Join inside the email box and a larger consent box. Wording and signup behaviour are unchanged.
+
 ## Unreleased — Startup Wall on one screen
 
 - Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger tile in the middle. The floating Contact button is hidden on this page so it does not cover startups.
