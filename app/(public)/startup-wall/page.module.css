@@ -4,8 +4,8 @@
 .wallHeader { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 10px 0; }
 .wallHeader h1 { font-size: clamp(1.1rem, 5.2vw, 2.25rem); }
 .mosaicSection { flex: 1; min-height: 0; }
-.mosaic { --rows: var(--rows-wide); display: flex; height: 100%; flex-wrap: wrap; align-content: flex-start; padding: 2px; border: 2px solid #222; background: #222; box-shadow: 0 8px 22px rgb(34 34 34 / 13%); }
-.tile { --tile-bg: #f4ca35; --tile-width: var(--width-wide); position: relative; width: var(--tile-width); height: calc(100% / var(--rows)); min-width: 0; flex: 1 0 var(--tile-width); overflow: hidden; border: 1.5px solid #222; background: var(--tile-bg); color: #151515; container-type: size; text-decoration: none; isolation: isolate; transition: filter 140ms ease, transform 140ms ease; }
+.mosaic { position: relative; height: 100%; border: 3px solid #222; background: #222; box-shadow: 0 8px 22px rgb(34 34 34 / 13%); }
+.tile { --tile-bg: #f4ca35; position: absolute; inset: var(--wide); overflow: hidden; border: 1.5px solid #222; background: var(--tile-bg); color: #151515; container-type: size; text-decoration: none; isolation: isolate; transition: filter 140ms ease, transform 140ms ease; }
 .tile:nth-child(8n + 2) { --tile-bg: #ff7043; }
 .tile:nth-child(8n + 3) { --tile-bg: #71d5d0; }
 .tile:nth-child(8n + 4) { --tile-bg: #92d35e; }
@@ -14,8 +14,11 @@
 .tile:nth-child(8n + 7) { --tile-bg: #ffed84; }
 .tile:nth-child(8n + 8) { --tile-bg: #f3f0e5; }
 .tile:hover { z-index: 2; filter: saturate(1.14); transform: scale(1.06); }
+.tilePromoted:hover { transform: scale(1.02); }
 .tile:focus-visible { z-index: 3; outline: 3px solid #171717; outline-offset: -4px; }
-.tileSpotlight::after { position: absolute; inset: 0; border: clamp(2px, 2cqmin, 4px) solid #e8521e; content: ""; pointer-events: none; }
+.tilePromoted::after { position: absolute; inset: 0; border: clamp(2px, 1.5cqmin, 4px) solid #e8521e; content: ""; pointer-events: none; }
+.tilePromoted .logoFrame { max-width: 360px; max-height: 360px; }
+.tilePromoted .name { font-size: clamp(.72rem, 9cqmin, 1.35rem); }
 .tileMedia { position: absolute; inset: 0 0 clamp(17px, 21cqh, 36px); display: grid; padding: 5cqmin; place-items: center; }
 .logoFrame { position: relative; display: grid; width: 100%; height: 100%; max-width: 220px; max-height: 220px; place-items: center; }
 .logo { object-fit: contain; }
@@ -25,15 +28,14 @@
 .category { display: none; flex: 0 0 auto; max-width: 42%; overflow: hidden; color: #5f5a52; font-size: .58rem; font-weight: 750; letter-spacing: .04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .tileArrow { position: absolute; top: 6px; right: 6px; display: none; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 92%); color: #171717; opacity: 0; transition: opacity 140ms ease; }
 .tile:hover .tileArrow, .tile:focus-visible .tileArrow { opacity: 1; }
-.spotlightFlag { position: absolute; top: 5px; left: 5px; display: none; padding: 4px 6px; background: #171717; color: #fff; font-size: .58rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.promotionLabel { flex: none; padding: 3px 6px; border-radius: 3px; background: #171717; color: #fff; font-size: .58rem; font-weight: 750; letter-spacing: .03em; line-height: 1.2; white-space: nowrap; }
 .emptyState { padding: 48px 20px; border: 2px solid #222; background: #fffdf8; text-align: center; }
 .emptyState p { margin: 0; font-family: var(--font-oswald), sans-serif; font-size: 1.5rem; font-weight: 650; }
 .emptyState span { display: block; margin-top: 5px; color: #625e56; }
 @container (min-width: 130px) and (min-height: 90px) { .tileArrow { display: grid; } }
-@container (min-width: 360px) and (min-height: 90px) { .spotlightFlag { display: block; } }
 @container (min-width: 210px) { .category { display: block; } }
 /* Too small for a readable name: show the logo alone. The link keeps its label. */
 @container (max-width: 58px) or (max-height: 52px) { .nameplate { display: none; } .tileMedia { bottom: 0; } }
-@media (max-aspect-ratio: 5/4) { .mosaic { --rows: var(--rows-tablet); } .tile { --tile-width: var(--width-tablet); } }
-@media (max-aspect-ratio: 2/3) { .mosaic { --rows: var(--rows-phone); } .tile { --tile-width: var(--width-phone); } }
+@media (max-aspect-ratio: 5/4) { .tile { inset: var(--tablet); } }
+@media (max-aspect-ratio: 2/3) { .tile { inset: var(--phone); } }
 @media (prefers-reduced-motion: reduce) { .tile, .tileArrow { transition: none; } }

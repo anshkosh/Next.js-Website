@@ -7,7 +7,7 @@ import { revalidateSavedPath } from "@/lib/cache-after-save";
 import { hasFeatureCapacity } from "@/lib/founder-services";
 
 function refresh() {
-  for (const path of ["/admin/startups", "/admin/moderation", "/discover", "/startups/[slug]"]) revalidateSavedPath(path);
+  for (const path of ["/admin/startups", "/admin/moderation", "/discover", "/startup-wall", "/startups/[slug]"]) revalidateSavedPath(path);
 }
 
 export async function setPaidFeature(id: string, start: string | null) {

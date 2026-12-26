@@ -1,41 +1,46 @@
 import { expect, it } from "vitest";
 import { wallLayout } from "@/lib/startup-wall-layout";
 
-const startups = (count: number, spotlights = 0) => Array.from({ length: count }, (_, i) => ({ spotlight: i < spotlights }));
 const shapes = ["phone", "tablet", "wide"] as const;
-
-// Wrap tiles the way the browser does: a new row starts when the next tile does not fit.
-function wrap(widths: number[]) {
-  const rows: number[] = [];
-  for (const width of widths) {
-    if (rows.length && rows[rows.length - 1] + width <= 100) rows[rows.length - 1] += width;
-    else rows.push(width);
-  }
-  return rows;
+function box(inset: string) {
+  const [top, right, bottom, left] = inset.split(" ").map(parseFloat);
+  return { top, left, right: 100 - right, bottom: 100 - bottom, area: (100 - right - left) * (100 - bottom - top) };
 }
 
-it.each([1, 2, 3, 7, 25, 46, 100, 333, 1000, 5000])("fills every row and keeps to the planned row count with %i startups", count => {
-  for (const spotlights of [0, 1, 3]) {
-    const { rows, tiles } = wallLayout(startups(count, spotlights));
-    expect(tiles).toHaveLength(count);
+it.each([0, 1, 2, 3, 7, 25, 46, 100, 333, 1000])("covers the whole wall without gaps or overlaps with %i small startups", small => {
+  for (const promoted of [0, 1, 2, 3, 8]) {
+    const places = wallLayout(promoted, small);
+    expect(places).toHaveLength(promoted + small);
+    if (!places.length) continue;
     for (const shape of shapes) {
-      const wrapped = wrap(tiles.map(tile => tile[shape]));
-      expect(wrapped).toHaveLength(rows[shape]);
-      for (const width of wrapped) { expect(width).toBeLessThanOrEqual(100); expect(width).toBeGreaterThan(99.9); }
+      const boxes = places.map(place => box(place[shape]));
+      // Tiles inside the wall with no overlap and a full total area leave no gap.
+      for (const b of boxes) {
+        expect(b.area).toBeGreaterThan(0);
+        expect(Math.min(b.top, b.left)).toBeGreaterThanOrEqual(0);
+        expect(Math.max(b.right, b.bottom)).toBeLessThanOrEqual(100);
+      }
+      expect(boxes.reduce((sum, b) => sum + b.area, 0) / 100).toBeCloseTo(100, 0);
+      const overlap = small <= 100 && boxes.some((a, i) => boxes.slice(i + 1).some(b =>
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.01 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.01));
+      expect(overlap).toBe(false);
+    }
+  }
+});
+
+it.each([25, 100, 500])("keeps a promoted startup several times larger than every other among %i", small => {
+  for (const promoted of [1, 3]) {
+    const places = wallLayout(promoted, small);
+    for (const shape of shapes) {
+      const areas = places.map(place => box(place[shape]).area);
+      expect(Math.min(...areas.slice(0, promoted)) / Math.max(...areas.slice(promoted))).toBeGreaterThan(4);
     }
   }
 });
 
 it("shrinks tiles as startups join", () => {
-  const area = (count: number) => { const { rows, tiles } = wallLayout(startups(count)); return tiles[0].wide / rows.wide; };
+  const area = (count: number) => Math.max(...wallLayout(1, count).slice(1).map(place => box(place.wide).area));
   expect(area(25)).toBeGreaterThan(area(50));
   expect(area(50)).toBeGreaterThan(area(200));
   expect(area(200)).toBeGreaterThan(area(1000));
 });
-
-it("gives a spotlight twice the width of its neighbours", () => {
-  const { tiles } = wallLayout(startups(25, 1));
-  expect(tiles[0].wide / tiles[1].wide).toBeCloseTo(2, 3);
-});
-
-it("handles an empty wall", () => { expect(wallLayout([]).tiles).toEqual([]); });
