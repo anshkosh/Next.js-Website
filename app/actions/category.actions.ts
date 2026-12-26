@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { categorySchema } from "@/lib/validators/category.schema";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 function generateCategorySlug(name: string): string {
@@ -52,6 +53,7 @@ export async function createCategory(formData: FormData) {
       }
     });
 
+    await recordStaffActivity(session.user, "Added startup category", { name: validated.data.name });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");
@@ -101,6 +103,7 @@ export async function updateCategory(formData: FormData) {
       }
     });
 
+    await recordStaffActivity(session.user, "Edited startup category", { name: validated.data.name });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");
@@ -124,10 +127,11 @@ export async function deleteCategory(id: string) {
       return { error: `Cannot delete category. There are ${count} startups in this category.` };
     }
 
-    await db.category.delete({
+    const removed = await db.category.delete({
       where: { id }
     });
 
+    await recordStaffActivity(session.user, "Deleted startup category", { name: removed.name });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");

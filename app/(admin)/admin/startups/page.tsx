@@ -102,8 +102,8 @@ export default async function AdminStartupsPage(props: {
           <TableHeader>
             <TableRow>
               <TableHead>Startup</TableHead>
-              <TableHead>Founder</TableHead>
-              <TableHead>Votes</TableHead>
+              <TableHead className="hidden sm:table-cell">Founder</TableHead>
+              <TableHead className="hidden sm:table-cell">Votes</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -132,8 +132,8 @@ export default async function AdminStartupsPage(props: {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-normal">{startup.founder?.name || "Unknown"}</TableCell>
-                  <TableCell><span className="font-medium">{startup.signalCount}</span><span className="block text-xs text-gray-600">{startup.upvoteCount} up, {startup.downvoteCount} down</span></TableCell>
+                  <TableCell className="hidden whitespace-normal sm:table-cell">{startup.founder?.name || "Unknown"}</TableCell>
+                  <TableCell className="hidden sm:table-cell"><span className="font-medium">{startup.signalCount}</span><span className="block text-xs text-gray-600">{startup.upvoteCount} up, {startup.downvoteCount} down</span></TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {isAdmin && startup.status === "LIVE" && (

@@ -353,6 +353,10 @@ test("private data export and confirmed deletion isolate owners, roll back failu
   } });
   const entry = await db.founderJournalEntry.create({ data: { authorId: owner.id, startupId: owned.id, title: "Owned journal", body: "Owned private journal content", revision: { create: { data: { title: "Pending journal" } } } } });
   const controlOwner = await db.user.findUniqueOrThrow({ where: { email: adminEmail } });
+  // Staff history on a comment has no cascade, and used to block the deletion.
+  const ownedComment = await db.comment.findFirstOrThrow({ where: { startupId: owned.id } });
+  await db.commentStaffEvent.create({ data: { commentId: ownedComment.id, action: "APPROVE", actorId: controlOwner.id } });
+  const activity = await db.staffActivity.create({ data: { actorId: controlOwner.id, action: "Approved startup", target: owned.name, subjectId: owned.id, detail: "Private note" } });
   const control = await db.startup.create({ data: { founderId: controlOwner.id, categoryId, name: "Unrelated privacy control", slug: `privacy-control-${randomUUID()}`, tagline: "Unrelated owner remains intact", description: "An isolated control that must survive another member's deletion.", websiteUrl: "https://example.test", founderName: controlOwner.name, galleryImages: [] } });
   const otherDevice = await isolatedContext(browser);
   try {
@@ -411,6 +415,7 @@ test("private data export and confirmed deletion isolate owners, roll back failu
     expect(await db.session.count({ where: { userId: owner.id } })).toBe(0);
     expect(await db.startup.count({ where: { id: owned.id } })).toBe(0);
     expect(await db.founderJournalEntry.count({ where: { id: entry.id } })).toBe(0);
+    expect(await db.staffActivity.findUniqueOrThrow({ where: { id: activity.id } })).toMatchObject({ target: "Deleted account", detail: null });
     expect(await db.startup.count({ where: { id: control.id } })).toBe(1);
     expect(await (await otherPage.request.get("/api/auth/get-session")).json()).toBeNull();
     expect((await page.request.get(`/api/uploads/serve/${media.key}`)).status()).toBe(404);
@@ -641,7 +646,18 @@ test("admin suspends with a reason, lifts to the earlier status, and removed sta
     expect(await db.contentRemoval.count({ where: { targetId: target.id } })).toBe(0);
     expect(await db.founderJournalEntry.findUniqueOrThrow({ where: { id: story.id } })).toMatchObject({ startupId: null, visibility: "PRIVATE", publishedAt: null });
     await expect(page.getByText("No removed startups.")).toBeVisible();
+
+    // Every step above is in the activity log, newest first, and the log fits a phone.
+    await enter(page, `/admin/activity?q=${encodeURIComponent(marker)}`);
+    const log = page.getByRole("main").getByRole("listitem");
+    await expect(log).toHaveCount(6);
+    for (const [index, action] of ["Deleted startup forever", "Removed startup", "Restored startup", "Removed startup", "Lifted suspension", "Suspended startup"].entries()) await expect(log.nth(index)).toContainText(action);
+    await expect(log.last()).toContainText("The website link is broken");
+    await expect(log.last()).toContainText(reviewer.name);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   } finally {
+    await db.staffActivity.deleteMany({ where: { target: target.name } });
     await db.founderJournalEntry.deleteMany({ where: { authorId: reviewer.id, title: "Kept story" } });
     await db.commentStaffEvent.deleteMany({ where: { comment: { startupId: { in: ids } } } });
     await db.startupRevision.deleteMany({ where: { startupId: { in: ids } } });

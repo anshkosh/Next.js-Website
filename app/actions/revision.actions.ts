@@ -5,6 +5,7 @@ import { revisionPatch } from "@/lib/startup-revisions";
 import { mergeStartupMetadata } from "@/lib/startup-metadata";
 import { emailQueue } from "@/lib/jobs/queues";
 import { logger } from "@/lib/logger";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 export async function reviewRevision(id: string, version: string, decision: "approve" | "reject", notes = "") {
@@ -31,6 +32,7 @@ export async function reviewRevision(id: string, version: string, decision: "app
       }
       return current;
     });
+    await recordStaffActivity(session.user, decision === "approve" ? "Approved listing changes" : "Rejected listing changes", { kind: "startup", id: startup.id }, notes);
     await emailQueue.add(decision === "approve" ? "startup_approved" : "startup_rejected", {
       template: decision === "approve" ? "startup_approved" : "startup_rejected",
       to: startup.founder.email,

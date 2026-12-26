@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { Plus, ExternalLink, Clock, Star } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import AdminTabs from "@/components/admin/AdminTabs";
 import JournalAdminActions from "./JournalAdminActions";
 import JournalCategorySelect from "./JournalCategorySelect";
 import { calculateReadingTime } from "@/lib/journal-reading-time.mjs";
@@ -13,7 +14,7 @@ export default async function AdminJournalPage(props: {
   searchParams: Promise<{ q?: string; status?: string; categoryId?: string; page?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  await requireStaffPage({ adminOnly: true });
+  const session = await requireStaffPage({ adminOnly: true });
 
   const q = searchParams.q ?? "";
   const status = searchParams.status ?? "";
@@ -70,14 +71,13 @@ export default async function AdminJournalPage(props: {
           <p className="text-sm text-gray-500 mt-0.5">{totalCount} post{totalCount !== 1 ? "s" : ""}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/admin/journal/categories" className="px-3 py-2 text-sm border border-gray-200 rounded-md hover:bg-gray-50 text-gray-700">
-            Categories
-          </Link>
           <Link href="/admin/journal/new" className="flex items-center gap-1.5 px-4 py-2 bg-coral-600 text-white rounded-md text-sm font-medium hover:bg-coral-700 transition-colors">
             <Plus size={16} /> New Post
           </Link>
         </div>
       </div>
+
+      <AdminTabs group="journal" current="/admin/journal" role={session.user.role} />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">

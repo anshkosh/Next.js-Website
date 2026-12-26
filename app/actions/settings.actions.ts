@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 /**
@@ -30,6 +31,7 @@ export async function updateSetting(key: string, value: string) {
       create: { key, value },
     });
 
+    await recordStaffActivity(session.user, "Changed setting", { name: key.replaceAll("_", " ") }, `New value: ${value || "empty"}`);
     revalidatePath("/admin/settings");
     return { success: true };
   } catch (error) {

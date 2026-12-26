@@ -703,6 +703,20 @@ model ContentRemoval {
   @@index([kind, targetId, restoredAt])
 }
 
+// What staff changed. Written by lib/staff-activity.ts and shown at /admin/activity.
+model StaffActivity {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String   @db.VarChar(80)
+  target    String   @db.VarChar(200)
+  subjectId String?
+  detail    String?  @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([subjectId])
+}
+
 model FounderToolDraft {
   startupId String
   key String

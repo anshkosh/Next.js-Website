@@ -180,7 +180,7 @@ export default function FeaturedManager({
         </div>
       </section>
 
-      <p className="text-sm text-gray-600">Drag entries to reorder, or use the move buttons. Schedules use UTC.</p>
+      <p className="text-sm text-gray-600">Drag entries to reorder, or use the move buttons. Schedules use IST.</p>
       {/* Featured List */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/50 p-4">

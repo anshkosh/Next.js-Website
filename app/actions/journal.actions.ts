@@ -6,6 +6,7 @@ import { logger } from "@/lib/logger";
 import { calculateReadingTime } from "@/lib/journal-reading-time.mjs";
 import { parseJournalSchedule } from "@/lib/journal-scheduling";
 import { sanitizeJournalHtml } from "@/lib/journal-html";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 // ---------------------------------------------------------------------------
@@ -40,7 +41,7 @@ async function requireAdmin() {
 
 export async function createJournalPost(formData: FormData) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const title = (formData.get("title") as string)?.trim();
     if (!title) return { error: "Title is required" };
@@ -92,6 +93,7 @@ export async function createJournalPost(formData: FormData) {
       },
     });
 
+    await recordStaffActivity(session.user, "Created Journal draft", { name: title });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
 
@@ -107,7 +109,7 @@ export async function createJournalPost(formData: FormData) {
 
 export async function updateJournalPost(id: string, formData: FormData) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const title = (formData.get("title") as string)?.trim();
     if (!title) return { error: "Title is required" };
@@ -161,6 +163,7 @@ export async function updateJournalPost(id: string, formData: FormData) {
       },
     });
 
+    await recordStaffActivity(session.user, "Edited Journal post", { name: title });
     revalidatePath("/admin/journal");
     revalidatePath(`/admin/journal/${id}/edit`);
     revalidatePath("/journal");
@@ -178,7 +181,7 @@ export async function updateJournalPost(id: string, formData: FormData) {
 
 export async function publishJournalPost(id: string) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const post = await db.journalPost.update({
       where: { id },
@@ -189,6 +192,7 @@ export async function publishJournalPost(id: string) {
       },
     });
 
+    await recordStaffActivity(session.user, "Published Journal post", { name: post.title });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -205,7 +209,7 @@ export async function publishJournalPost(id: string) {
 
 export async function unpublishJournalPost(id: string) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const post = await db.journalPost.update({
       where: { id },
@@ -216,6 +220,7 @@ export async function unpublishJournalPost(id: string) {
       },
     });
 
+    await recordStaffActivity(session.user, "Unpublished Journal post", { name: post.title });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -232,12 +237,13 @@ export async function unpublishJournalPost(id: string) {
 
 export async function scheduleJournalPost(id: string, when: string) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const scheduledAt = parseJournalSchedule(when);
-    const post = await db.journalPost.findUnique({ where: { id }, select: { slug: true, status: true } });
+    const post = await db.journalPost.findUnique({ where: { id }, select: { slug: true, status: true, title: true } });
     if (!post || post.status === "PUBLISHED") return { error: "Only drafts or scheduled posts can be scheduled. Unpublish a live post first." };
     const result = await db.journalPost.updateMany({ where: { id, status: "DRAFT" }, data: { scheduledAt, publishedAt: null } });
     if (result.count !== 1) return { error: "Post changed. Refresh before scheduling." };
+    await recordStaffActivity(session.user, "Scheduled Journal post", { name: post.title });
     revalidatePath("/admin/journal"); revalidatePath(`/admin/journal/${id}/edit`); revalidatePath("/journal"); revalidatePath("/sitemap.xml");
     return { success: true };
   } catch (error) {
@@ -247,13 +253,14 @@ export async function scheduleJournalPost(id: string, when: string) {
 
 export async function deleteJournalPost(id: string) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
-    const post = await db.journalPost.findUnique({ where: { id }, select: { slug: true } });
+    const post = await db.journalPost.findUnique({ where: { id }, select: { slug: true, title: true } });
     if (!post) return { error: "Post not found" };
 
     await db.journalPost.delete({ where: { id } });
 
+    await recordStaffActivity(session.user, "Deleted Journal post", { name: post.title });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -278,7 +285,7 @@ export async function createJournalCategory(data: {
   sortOrder?: number;
 }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const { name, description, sortOrder = 0 } = data;
     if (!name?.trim()) return { error: "Category name is required" };
@@ -292,6 +299,7 @@ export async function createJournalCategory(data: {
       data: { name: name.trim(), slug, description: description?.trim() || null, sortOrder },
     });
 
+    await recordStaffActivity(session.user, "Added Journal category", { name: category.name });
     revalidatePath("/admin/journal/categories");
     revalidatePath("/journal");
 
@@ -310,7 +318,7 @@ export async function updateJournalCategory(
   data: { name: string; description?: string; sortOrder?: number }
 ) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const { name, description, sortOrder } = data;
     if (!name?.trim()) return { error: "Category name is required" };
@@ -324,6 +332,7 @@ export async function updateJournalCategory(
       },
     });
 
+    await recordStaffActivity(session.user, "Edited Journal category", { name: name.trim() });
     revalidatePath("/admin/journal/categories");
     revalidatePath("/journal");
 
@@ -339,7 +348,7 @@ export async function updateJournalCategory(
 
 export async function deleteJournalCategory(id: string) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     // Check for linked posts
     const postCount = await db.journalPost.count({ where: { categoryId: id } });
@@ -349,8 +358,9 @@ export async function deleteJournalCategory(id: string) {
       };
     }
 
-    await db.journalCategory.delete({ where: { id } });
+    const removed = await db.journalCategory.delete({ where: { id } });
 
+    await recordStaffActivity(session.user, "Deleted Journal category", { name: removed.name });
     revalidatePath("/admin/journal/categories");
 
     return { success: true };

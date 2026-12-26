@@ -24,6 +24,7 @@ import { commenterEmailHash } from "@/lib/commenter-restrictions";
 import { deliverNotification } from "@/lib/notification-outbox";
 import { storeApprovedCommentEmail } from "@/lib/comment-notifications";
 import { z } from "zod";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 import { hasStaffAccess } from "@/lib/staff-access";
 
@@ -323,6 +324,7 @@ async function changeLegacyCommentStatus(commentId: string, nextStatus: "APPROVE
       return { slug: current.startup.slug, notificationId: notification?.id ?? null };
     });
     if ("error" in result) return result;
+    await recordStaffActivity(session.user, nextStatus === "APPROVED" ? "Approved comment" : "Hid comment", { kind: "comment", id: commentId });
     const notificationDelivered = result.notificationId ? await deliverNotification(result.notificationId) : true;
     revalidatePath(`/startups/${result.slug}`);
     revalidatePath("/admin/comments");

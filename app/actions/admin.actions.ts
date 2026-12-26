@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { revalidateSavedPath as revalidatePath } from "@/lib/cache-after-save";
 import { storeNotification, deliverNotification } from "@/lib/notification-outbox";
 import { addFeaturedStartup, unfeatureStartupById, setFeaturedStartupSortOrder } from "./featured";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 
 export async function approveStartup(id: string) {
@@ -40,6 +41,7 @@ export async function approveStartup(id: string) {
     return { event };
     });
     const delivered = await deliverNotification(event.id);
+    await recordStaffActivity(session.user, "Approved startup", { kind: "startup", id });
     revalidatePath("/admin/moderation");
     revalidatePath("/");
     
@@ -92,6 +94,7 @@ export async function rejectStartup(formData: FormData) {
     return { event };
     });
     const delivered = await deliverNotification(event.id);
+    await recordStaffActivity(session.user, "Rejected startup", { kind: "startup", id }, adminNotes);
     revalidatePath("/admin/moderation");
     
     return { success: true, ...(!delivered ? { notificationPending: true } : {}) };
@@ -117,6 +120,7 @@ export async function suspendStartup(id: string, reason: string) {
       data: { status: "SUSPENDED", suspendedFrom: startup.status, suspensionReason: reason.trim() },
     });
 
+    await recordStaffActivity(session.user, "Suspended startup", { kind: "startup", id }, reason);
     revalidatePath("/admin/startups");
     revalidatePath("/");
     
@@ -144,6 +148,7 @@ export async function unsuspendStartup(id: string) {
       data: { status: startup.suspendedFrom ?? "PENDING_REVIEW", suspendedFrom: null, suspensionReason: null },
     });
 
+    await recordStaffActivity(session.user, "Lifted suspension", { kind: "startup", id });
     revalidatePath("/admin/startups");
     revalidatePath("/admin/moderation");
     revalidatePath("/");

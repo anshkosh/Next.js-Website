@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 const m = vi.hoisted(() => {
   const many = () => ({ findMany: vi.fn(), deleteMany: vi.fn(), updateMany: vi.fn() });
   return {
-    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), signupSource: { findUnique: vi.fn(), deleteMany: vi.fn() }, referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), startupStaffEdit: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
+    tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn(), delete: vi.fn() }, session: { findFirst: vi.fn() }, verification: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), delete: vi.fn() }, account: many(), founderToolDraft: many(), referralSignup: many(), signupSource: { findUnique: vi.fn(), deleteMany: vi.fn() }, referralInvite: many(), startup: many(), startupUpdate: many(), comment: many(), commentManagementToken: many(), commentRevision: many(), commenterBlock: many(), moderationAccountBan: many(), founderJournalEntry: many(), founderJournalRevision: many(), startupRevision: many(), startupStaffEdit: many(), commentStaffEvent: many(), staffActivity: many(), journalPost: many(), mediaUpload: many(), notificationOutbox: many() },
     transaction: vi.fn(),
   };
 });
@@ -99,7 +99,10 @@ it("rejects oversized content before materializing owned rows in the web process
 it("erases only the current member and handles dependent content before the user inside one transaction", async () => {
   m.tx.verification.findFirst.mockResolvedValue(proof("delete"));
   m.tx.comment.findMany.mockResolvedValue([{ id: "comment", authorEmail: "owner@example.test" }]);
+  m.tx.startup.findMany.mockResolvedValue([{ id: "owned" }]);
   expect(await eraseAccount(actor, code)).toEqual({ success: true });
+  expect(m.tx.commentStaffEvent.deleteMany).toHaveBeenCalledWith({ where: { comment: { startup: { founderId: "member" } } } });
+  expect(m.tx.staffActivity.updateMany).toHaveBeenCalledWith({ where: { subjectId: { in: ["member", "owned"] } }, data: { target: "Deleted account", detail: null } });
   expect(m.tx.user.delete).toHaveBeenCalledWith({ where: { id: "member" } });
   expect(m.tx.founderToolDraft.deleteMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } } });
   expect(m.tx.signupSource.deleteMany).toHaveBeenCalledWith({ where: { userId: "member" } });
@@ -118,6 +121,7 @@ it("erases only the current member and handles dependent content before the user
 });
 it("propagates database failures so the transaction can roll back", async () => {
   m.tx.verification.findFirst.mockResolvedValue(proof("delete"));
+  m.tx.startup.findMany.mockResolvedValue([]);
   m.tx.startup.deleteMany.mockRejectedValue(new Error("database failure"));
   await expect(eraseAccount(actor, code)).rejects.toThrow("database failure");
   expect(m.tx.user.delete).not.toHaveBeenCalled();

@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
 import { isStaffRole } from "@/lib/staff-access";
 import { resetTwoFactor, validResetReason } from "@/lib/two-factor-reset";
@@ -31,6 +32,7 @@ export async function setAdminRole(formData: FormData) {
       data: { role },
     });
 
+    await recordStaffActivity(session.user, role === "admin" ? "Made admin" : "Made reviewer", { kind: "user", id: user.id });
     revalidatePath("/admin/admins");
     return { success: true };
   } catch (error) {
@@ -56,6 +58,7 @@ export async function removeAdminRole(id: string) {
       data: { role: "user" },
     });
 
+    await recordStaffActivity(session.user, "Removed staff access", { kind: "user", id });
     revalidatePath("/admin/admins");
     return { success: true };
   } catch (error) {
@@ -84,6 +87,7 @@ export async function resetStaffTwoFactor(id: string, reason: string) {
       });
     });
     if (!result) return { error: "Only admin and reviewer accounts can be reset here." };
+    await recordStaffActivity(session.user, "Reset two-factor", { kind: "user", id }, reason);
     revalidatePath("/admin/admins");
     return { success: true };
   } catch (error) {

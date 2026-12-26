@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requireStaffPage } from "@/lib/staff-session";
+import AdminTabs from "@/components/admin/AdminTabs";
 import TwoFactorSettings from "@/components/admin/TwoFactorSettings";
 
 export const metadata = { title: "Security — Admin" };
@@ -10,8 +11,10 @@ export default async function AdminSecurityPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
+      <h1 className="text-2xl font-bold font-heading">Staff access</h1>
+      <AdminTabs group="staff" current="/admin/security" role={session.user.role} />
       <div>
-        <h1 className="text-2xl font-bold font-heading">Two-factor authentication</h1>
+        <h2 className="text-lg font-bold font-heading">Two-factor authentication</h2>
         <p className="mt-1 text-sm text-gray-600">
           {session.user.role === "admin" ? "Required for admin accounts." : "Optional for reviewers. Once on, every admin sign-in needs a code."}
         </p>
