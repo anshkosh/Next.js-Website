@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import PublicPageIntro from "@/components/layout/PublicPageIntro";
+import { wallLayout, type WallTileWidths } from "@/lib/startup-wall-layout";
 import styles from "@/app/(public)/startup-wall/page.module.css";
 
 interface WallStartup {
@@ -16,8 +16,6 @@ interface WallStartup {
   wallImageUrl: string;
   spotlight: boolean;
 }
-
-const mosaicSizes = ["wide", "small", "tall", "small", "large", "small", "wide", "small", "tall", "small", "large", "small"] as const;
 
 function sampleLogoColor(image: HTMLImageElement) {
   const canvas = document.createElement("canvas");
@@ -59,32 +57,37 @@ function sampleLogoColor(image: HTMLImageElement) {
 }
 
 export default function StartupWallGallery({ items, promoteHref }: { items: WallStartup[]; promoteHref: string | null }) {
-  const logoSize = Math.round(Math.max(96, Math.min(152, 152 * Math.sqrt(14 / Math.max(1, items.length)))));
+  const { rows, tiles } = wallLayout(items);
+  // Roughly the logo's width on a laptop, so a crowded wall loads small files.
+  const imageSizes = `${Math.round(Math.max(32, Math.min(220, 1000 / Math.sqrt(items.length || 1))))}px`;
 
   return <div className={styles.page}>
-    <PublicPageIntro compact title={<>Anshkosh Startup <span className="text-coral-500">Wall</span></>} />
-    {promoteHref && <div className={styles.wallToolbar}>
-      <Link href={promoteHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-coral-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600">
+    <div className={styles.wallHeader}>
+      <h1 className="page-title">Anshkosh Startup <span className="text-coral-500">Wall</span></h1>
+      {promoteHref && <Link href={promoteHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-coral-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 md:px-5">
         Promote your startup
-      </Link>
-    </div>}
+      </Link>}
+    </div>
 
     <section id="mosaic" className={styles.mosaicSection} aria-label="Startup mosaic">
-      {items.length ? <div className={styles.mosaic} style={{ "--wall-logo-size": `${logoSize}px` } as CSSProperties}>
-        {items.map((startup, index) => <StartupTile key={startup.id} startup={startup} size={startup.spotlight ? "spotlight" : mosaicSizes[index % mosaicSizes.length]} />)}
+      {items.length ? <div className={styles.mosaic} style={{ "--rows-phone": rows.phone, "--rows-tablet": rows.tablet, "--rows-wide": rows.wide } as CSSProperties}>
+        {items.map((startup, index) => <StartupTile key={startup.id} startup={startup} widths={tiles[index]} imageSizes={imageSizes} />)}
       </div> : <div className={styles.emptyState}><p>The wall is ready for its first startup.</p><span>Approved startups will show up here.</span></div>}
     </section>
   </div>;
 }
 
-function StartupTile({ startup, size }: { startup: WallStartup; size: typeof mosaicSizes[number] | "spotlight" }) {
+function StartupTile({ startup, widths, imageSizes }: { startup: WallStartup; widths: WallTileWidths; imageSizes: string }) {
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [sample, setSample] = useState<{ url: string; color: string }>();
   const imageUrl = [startup.logoUrl, startup.wallImageUrl].find(url => url && !failedImages.includes(url));
-  const tileStyle = sample && sample.url === imageUrl ? { "--tile-bg": `color-mix(in srgb, ${sample.color} 36%, white)` } as CSSProperties : undefined;
+  const tileStyle = {
+    "--width-phone": `${widths.phone}%`, "--width-tablet": `${widths.tablet}%`, "--width-wide": `${widths.wide}%`,
+    ...(sample && sample.url === imageUrl ? { "--tile-bg": `color-mix(in srgb, ${sample.color} 36%, white)` } : {}),
+  } as CSSProperties;
   const initials = startup.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
-  return <Link href={`/startups/${startup.slug}`} className={`${styles.tile} ${styles[`tile${size[0].toUpperCase()}${size.slice(1)}`]}`} style={tileStyle} aria-label={`Visit ${startup.name}`}>
+  return <Link href={`/startups/${startup.slug}`} className={startup.spotlight ? `${styles.tile} ${styles.tileSpotlight}` : styles.tile} style={tileStyle} title={startup.name} aria-label={`Visit ${startup.name}`}>
     <span className={styles.tileMedia}>
       <span className={styles.logoFrame}>
         {!imageUrl ? <span className={styles.imageFallback}>{initials}</span> : (
@@ -93,7 +96,7 @@ function StartupTile({ startup, size }: { startup: WallStartup; size: typeof mos
             src={imageUrl}
             alt=""
             fill
-            sizes="152px"
+            sizes={imageSizes}
             className={styles.logo}
             onLoad={event => {
               const color = sampleLogoColor(event.currentTarget);
