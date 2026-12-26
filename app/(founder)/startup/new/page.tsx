@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { removedStartupIds } from "@/lib/removed-startups";
 import { db } from "@/lib/db";
 import { getSettingValue } from "@/app/actions/settings.actions";
 import { wizardFields, wizardStep } from "@/lib/startup-wizard";
@@ -54,7 +55,7 @@ export default async function NewStartupPage({
       parseInt(await getSettingValue("max_startups_per_user", "1"), 10) || 1,
     );
     const count = await db.startup.count({
-      where: { founderId: session.user.id },
+      where: { founderId: session.user.id, id: { notIn: await removedStartupIds() } },
     });
     if (count >= limit) {
       const existingDraft = await db.startup.findFirst({

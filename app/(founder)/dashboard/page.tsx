@@ -82,7 +82,7 @@ export default async function DashboardPage() {
     </div>
   );
 
-  const startups = await db.startup.findMany({
+  const ownedStartups = await db.startup.findMany({
     where: { founderId: session.user.id },
     include: {
       category: true,
@@ -96,6 +96,12 @@ export default async function DashboardPage() {
     },
     orderBy: { createdAt: "desc" },
   });
+
+  const removals = await db.contentRemoval.findMany({
+    where: { kind: "STARTUP", restoredAt: null, targetId: { in: ownedStartups.map(startup => startup.id) } },
+    select: { targetId: true, actorId: true },
+  });
+  const startups = ownedStartups.filter(startup => !removals.some(removal => removal.targetId === startup.id));
 
   const totalStartups = startups.length;
   const maxStartupsSetting = await getSettingValue(
@@ -125,6 +131,9 @@ export default async function DashboardPage() {
     if (startup.status === "SUSPENDED") return [{ id: startup.id, title: `${startup.name}: listing suspended`, detail: "Contact us for help with your listing.", href: "/contact" }];
     return [];
   });
+  for (const startup of ownedStartups) {
+    if (removals.some(removal => removal.targetId === startup.id && removal.actorId !== session.user.id)) notices.push({ id: startup.id, title: `${startup.name}: listing removed by our team`, detail: "Contact us if you have a question about this.", href: "/contact" });
+  }
   for (const review of journalReviews) {
     const scheduled = review.status === "SCHEDULED";
     notices.push({ id: review.id, title: scheduled ? "Journal entry scheduled" : review.status === "CHANGES_REQUESTED" ? "Journal feedback is ready" : "Journal entry awaiting review", detail: scheduled && review.scheduledAt ? `Scheduled for ${review.scheduledAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST.` : review.reviewerNotes || "Open your journal to check the submission.", href: "/dashboard/journal", scheduled });
@@ -340,7 +349,7 @@ export default async function DashboardPage() {
                   {startup.status === "SUSPENDED" && (
                     <p className="flex items-start gap-2 rounded-xl border border-orange-100 bg-orange-50 px-3 py-2.5 text-sm text-orange-900">
                       <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-                      <span>This listing is suspended and hidden from the public. <Link href="/contact" className="font-semibold underline underline-offset-2">Contact us</Link> for help.</span>
+                      <span>This listing is suspended and hidden from the public.{startup.adminNotes && ` Reason: ${startup.adminNotes}`} <Link href="/contact" className="font-semibold underline underline-offset-2">Contact us</Link> for help.</span>
                     </p>
                   )}
                 </div>

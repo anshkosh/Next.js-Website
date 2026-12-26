@@ -1,5 +1,6 @@
 import { requireStaffPage } from "@/lib/staff-session";
 import { db } from "@/lib/db";
+import { reviewableRevisionWhere } from "@/lib/startup-revisions";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 
@@ -14,12 +15,14 @@ export default async function AdminLayout({
 
   const role = session.user.role;
 
-  const pendingReviewCount = await db.startup.count({
-    where: { status: "PENDING_REVIEW" },
-  });
+  const [pendingStartupCount, pendingRevisionCount] = await Promise.all([
+    db.startup.count({ where: { status: "PENDING_REVIEW" } }),
+    db.startupRevision.count({ where: reviewableRevisionWhere }),
+  ]);
+  const pendingReviewCount = pendingStartupCount + pendingRevisionCount;
 
   const pendingCommentCount = await db.comment.count({
-    where: { status: "PENDING" },
+    where: { status: "PENDING", deletedAt: null },
   });
   const contentReviewCount = await db.contentModeration.count({
     where: { OR: [

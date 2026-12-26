@@ -19,6 +19,7 @@ vi.mock("@/lib/db", () => ({
     user: { findUnique: state.profile },
     startup: { findFirst: state.find, count: state.count },
     category: { findMany: async () => [] },
+    contentRemoval: { findMany: async () => [{ targetId: "removed" }] },
   },
 }));
 vi.mock("@/app/actions/settings.actions", () => ({
@@ -88,4 +89,5 @@ it("explains an exhausted allowance before showing a new submission form", async
     "Your startup allowance is in use",
   );
   expect(renderToStaticMarkup(page)).not.toContain("wizard-fixture");
+  expect(state.count).toHaveBeenCalledWith({ where: { founderId: "owner", id: { notIn: ["removed"] } } });
 });

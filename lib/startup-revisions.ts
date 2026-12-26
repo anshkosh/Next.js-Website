@@ -2,6 +2,9 @@ import { Prisma, type Startup } from "@prisma/client";
 import { updateStartupSchema } from "./validators/startup.schema";
 import { mergeStartupMetadata } from "./startup-metadata";
 
+// Changes to a suspended or removed listing cannot be decided until it is live again.
+export const reviewableRevisionWhere = { status: "PENDING_REVIEW", startup: { status: "LIVE" } } satisfies Prisma.StartupRevisionWhereInput;
+
 export function revisionPatch(value: unknown, startupId: string) {
   const parsed = updateStartupSchema.parse({ ...(value as Record<string, unknown>), id: startupId });
   const { id, ...patch } = parsed;

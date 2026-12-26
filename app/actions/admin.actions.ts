@@ -101,8 +101,8 @@ export async function rejectStartup(formData: FormData) {
   }
 }
 
-export async function suspendStartup(id: string, reason?: string) {
-  if (reason !== undefined && (typeof reason !== "string" || reason.trim().length < 5 || reason.length > 500)) return { error: "Enter a valid reason." };
+export async function suspendStartup(id: string, reason: string) {
+  if (typeof reason !== "string" || reason.trim().length < 5 || reason.length > 500) return { error: "Enter a reason of 5 to 500 characters." };
   const session = await getStaffSession({ adminOnly: true });
 
   if (!session) {
@@ -110,12 +110,11 @@ export async function suspendStartup(id: string, reason?: string) {
   }
 
   try {
+    const startup = await db.startup.findUnique({ where: { id }, select: { status: true } });
+    if (!startup || startup.status === "SUSPENDED") return { error: "This startup is already suspended or removed." };
     await db.startup.update({
-      where: { id },
-      data: {
-        status: "SUSPENDED",
-        ...(reason ? { adminNotes: reason.trim() } : {}),
-      },
+      where: { id, status: startup.status },
+      data: { status: "SUSPENDED", suspendedFrom: startup.status, adminNotes: reason.trim() },
     });
 
     revalidatePath("/admin/startups");
@@ -137,14 +136,16 @@ export async function unsuspendStartup(id: string) {
 
   try {
     if (await db.contentRemoval.findFirst({ where: { kind: "STARTUP", targetId: id, restoredAt: null } })) return { error: "Restore this startup from removed content first." };
+    const startup = await db.startup.findUnique({ where: { id }, select: { status: true, suspendedFrom: true } });
+    if (startup?.status !== "SUSPENDED") return { error: "This startup is not suspended." };
     await db.startup.update({
-      where: { id },
-      data: {
-        status: "LIVE", // Assuming unsuspend makes it live again. Or it could go back to previous status if tracked.
-      },
+      where: { id, status: "SUSPENDED" },
+      // Suspended before the earlier status was recorded: review it rather than publish it.
+      data: { status: startup.suspendedFrom ?? "PENDING_REVIEW", suspendedFrom: null, adminNotes: null },
     });
 
     revalidatePath("/admin/startups");
+    revalidatePath("/admin/moderation");
     revalidatePath("/");
     
     return { success: true };

@@ -72,12 +72,12 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
         if (!Array.isArray(parsed) || !parsed.every(n => Number.isSafeInteger(n) && n > 0 && n <= 1000000) || new Set(parsed).size !== parsed.length) {
           setMessages(prev => ({ ...prev, [key]: { type: 'error', text: 'Enter distinct positive whole numbers.' } }));
           setIsSaving(prev => ({ ...prev, [key]: false }));
-          return;
+          return false;
         }
       } catch {
         setMessages(prev => ({ ...prev, [key]: { type: 'error', text: 'Invalid JSON format.' } }));
         setIsSaving(prev => ({ ...prev, [key]: false }));
-        return;
+        return false;
       }
     }
 
@@ -86,7 +86,7 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
       if (!Number.isInteger(num) || num < 1) {
         setMessages(prev => ({ ...prev, [key]: { type: 'error', text: 'Must be a whole number of at least 1.' } }));
         setIsSaving(prev => ({ ...prev, [key]: false }));
-        return;
+        return false;
       }
     }
 
@@ -104,6 +104,13 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
     }
     
     setIsSaving(prev => ({ ...prev, [key]: false }));
+    return !res.error;
+  };
+
+  // The switch shows the saved state, so it moves only once the change is saved.
+  const toggleMaintenance = async () => {
+    const next = settings.maintenance_mode === "true" ? "false" : "true";
+    if (await handleSave("maintenance_mode", next)) setSettings(prev => ({ ...prev, maintenance_mode: next }));
   };
 
   return (
@@ -121,26 +128,24 @@ export default function SettingsEditor({ initialSettings }: { initialSettings: R
         <div className="flex justify-between items-start mb-4">
           <div>
             <h3 className="text-lg font-bold">Maintenance Mode</h3>
-            <p className="text-sm text-gray-500">Enable to show a maintenance page to all non-admin users.</p>
+            <p className="text-sm text-gray-500">The website does not check this setting yet, so switching it on does not take the site down.</p>
           </div>
-          <button
-            onClick={() => { const next = settings.maintenance_mode === "true" ? "false" : "true"; if (next === "true" && !window.confirm("Enable maintenance mode? Non-admin visitors will see the maintenance page.")) return; handleSave("maintenance_mode", next); }}
-            disabled={isSaving["maintenance_mode"]}
-            className="px-4 py-2 bg-coral-600 text-white rounded-md font-medium hover:bg-coral-700 disabled:opacity-50"
-          >
-            {isSaving["maintenance_mode"] ? "Saving..." : "Toggle & Save"}
-          </button>
         </div>
         
         <div className="flex items-center gap-3 mt-4">
-          <div 
-            className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-colors ${settings.maintenance_mode === "true" ? "bg-red-500" : "bg-gray-300"}`}
-            onClick={() => setSettings(prev => ({ ...prev, maintenance_mode: prev.maintenance_mode === "true" ? "false" : "true" }))}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.maintenance_mode === "true"}
+            aria-label="Maintenance mode"
+            disabled={isSaving["maintenance_mode"]}
+            onClick={toggleMaintenance}
+            className={`w-12 h-6 rounded-full p-1 transition-colors disabled:opacity-50 ${settings.maintenance_mode === "true" ? "bg-red-500" : "bg-gray-300"}`}
           >
-            <div className={`bg-white w-4 h-4 rounded-full shadow-sm transition-transform ${settings.maintenance_mode === "true" ? "translate-x-6" : ""}`}></div>
-          </div>
+            <span className={`block bg-white w-4 h-4 rounded-full shadow-sm transition-transform ${settings.maintenance_mode === "true" ? "translate-x-6" : ""}`} />
+          </button>
           <span className="font-medium text-gray-700">
-            {settings.maintenance_mode === "true" ? "Enabled (Site is down)" : "Disabled (Site is live)"}
+            {settings.maintenance_mode === "true" ? "On" : "Off"}
           </span>
         </div>
         

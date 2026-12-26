@@ -1,12 +1,13 @@
 import { Prisma, StartupStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { suspendStartup, unsuspendStartup } from "@/app/actions/admin.actions";
 import Link from "next/link";
 import BulkSelection, { BulkCheck } from "@/components/admin/BulkSelection";
 import RemovalButton from "@/components/admin/RemovalButton";
+import SuspensionButton from "@/components/admin/SuspensionButton";
+import { removedStartupIds } from "@/lib/removed-startups";
 import Image from "next/image";
-import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { FeatureControls } from "@/components/admin/PaidPlacementControls";
 import PaidPlacementBadge from "@/components/startup/PaidPlacementBadge";
 import { paidFeaturedWhere } from "@/lib/founder-services";
@@ -29,7 +30,7 @@ export default async function AdminStartupsPage(props: {
   const session = await requireStaffPage();
   const isAdmin = session.user.role === "admin";
 
-  const where: Prisma.StartupWhereInput = {};
+  const where: Prisma.StartupWhereInput = { id: { notIn: await removedStartupIds() } };
   if (q) {
     where.name = { contains: q, mode: "insensitive" };
   }
@@ -162,26 +163,7 @@ export default async function AdminStartupsPage(props: {
                           <ExternalLink size={16} aria-hidden="true" />
                         </a>
                       )}
-                      {isAdmin && startup.status !== "SUSPENDED" && (
-                        <form action={async () => {
-                          "use server";
-                          await suspendStartup(startup.id);
-                        }}>
-                          <button type="submit" className="p-1.5 text-red-500 hover:text-red-700 bg-red-50 rounded" title="Suspend Startup">
-                            <ShieldAlert size={16} />
-                          </button>
-                        </form>
-                      )}
-                      {isAdmin && startup.status === "SUSPENDED" && (
-                        <form action={async () => {
-                          "use server";
-                          await unsuspendStartup(startup.id);
-                        }}>
-                          <button type="submit" className="p-1.5 text-green-600 hover:text-green-700 bg-green-50 rounded" title="Unsuspend Startup">
-                            <ShieldCheck size={16} />
-                          </button>
-                        </form>
-                      )}
+                      {isAdmin && <SuspensionButton id={startup.id} name={startup.name} suspended={startup.status === "SUSPENDED"} />}
                     </div>
                   </TableCell>
                 </TableRow>

@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ staff: vi.fn(), remove: vi.fn(), restore: vi.fn(), revalidate: vi.fn(), current: vi.fn() }));
+const mocks = vi.hoisted(() => ({ staff: vi.fn(), remove: vi.fn(), restore: vi.fn(), revalidate: vi.fn(), current: vi.fn(), setting: vi.fn() }));
+vi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: mocks.setting }));
 vi.mock("@/lib/staff-session", () => ({ getStaffSession: mocks.staff, getCurrentSession: mocks.current }));
 vi.mock("@/lib/content-removal", () => ({ removeContentRecord: mocks.remove, restoreContentRecord: mocks.restore }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
@@ -26,4 +27,11 @@ it("does not restore an owner startup without a verified session", async () => {
   mocks.current.mockResolvedValue({ user: { id: "owner", emailVerified: false } });
   expect(await restoreOwnStartup("r")).toHaveProperty("error");
   expect(mocks.restore).not.toHaveBeenCalled();
+});
+it("holds an owner restore to the current startup allowance", async () => {
+  mocks.current.mockResolvedValue({ user: { id: "owner", emailVerified: true } });
+  mocks.setting.mockResolvedValue("2");
+  mocks.restore.mockResolvedValue({ success: true });
+  await restoreOwnStartup("r");
+  expect(mocks.restore).toHaveBeenCalledWith("r", "owner", true, 2);
 });

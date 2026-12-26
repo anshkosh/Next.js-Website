@@ -1,5 +1,6 @@
 import type { Prisma, StartupStatus, CommentStatus } from "@prisma/client";
 import { db } from "@/lib/db";
+import { removedStartupIds } from "@/lib/removed-startups";
 export type RemovalKind = "STARTUP" | "UPDATE" | "JOURNAL";
 export const validRemovalReason = (r: unknown): r is string => typeof r === "string" && r.trim().length >= 5 && r.trim().length <= 500;
 const validId = (id: unknown): id is string => typeof id === "string" && id.length > 0 && id.length <= 128;
@@ -39,7 +40,7 @@ export async function removeContentRecord(kind: RemovalKind, id: string, actorId
     return { success: true as const, removalId: removal.id, name };
   });
 }
-export async function restoreContentRecord(id: string, actorId: string, ownerOnly = false) {
+export async function restoreContentRecord(id: string, actorId: string, ownerOnly = false, ownerLimit = Infinity) {
   if (!validId(id)) return { error: "Invalid removal." };
   return db.$transaction(async tx => {
     const first = await tx.contentRemoval.findUnique({ where: { id } });
@@ -50,6 +51,12 @@ export async function restoreContentRecord(id: string, actorId: string, ownerOnl
     if (ownerOnly && (r.actorId !== actorId || r.kind !== "STARTUP" || !await tx.startup.findFirst({ where: { id: r.targetId, founderId: actorId } }))) return { error: "Unauthorized." };
     const s = r.snapshot as Snapshot;
     if (r.kind === "STARTUP" && s.status) {
+      if (ownerOnly) {
+        // Removed startups free the founder's allowance, so restoring one must fit it again.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`startup-quota:${actorId}`}))::text`;
+        const active = await tx.startup.count({ where: { founderId: actorId, id: { notIn: await removedStartupIds(tx) } } });
+        if (active >= ownerLimit) return { error: "Your startup allowance is in use. Contact us to restore this startup." };
+      }
       await tx.startup.update({ where: { id: r.targetId }, data: { status: s.status as StartupStatus } });
     } else if (r.kind === "UPDATE" && s.status) {
       const row = await tx.startupUpdate.update({ where: { id: r.targetId }, data: { status: s.status as CommentStatus } });
