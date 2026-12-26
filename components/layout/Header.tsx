@@ -4,7 +4,7 @@ import { viewerSession } from "@/lib/viewer-session";
 import MobileNav from "./MobileNav";
 import FullSiteSearch from "./FullSiteSearch";
 import NavigationLinks from "./NavigationLinks";
-import AccountMenu from "./AccountMenu";
+import HeaderAccountMenu from "./HeaderAccountMenu";
 
 export default async function Header() {
   const session = await viewerSession();
@@ -23,7 +23,7 @@ export default async function Header() {
           <NavigationLinks authenticated={Boolean(session)} />
           <FullSiteSearch />
           {session ? (
-            <AccountMenu name={session.user.name} email={session.user.email} image={session.user.image} />
+            <HeaderAccountMenu name={session.user.name} email={session.user.email} image={session.user.image} />
           ) : (
             <><Link href="/register" className="inline-flex min-h-11 items-center rounded-xl px-3 py-2 font-medium text-coral-700 hover:bg-coral-50">Sign up</Link><Link href="/login" className="inline-flex min-h-11 items-center rounded-xl bg-gray-900 px-4 py-2 font-medium text-white transition-colors hover:bg-gray-800">
               Log in
