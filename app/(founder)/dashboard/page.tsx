@@ -349,7 +349,7 @@ export default async function DashboardPage() {
                   {startup.status === "SUSPENDED" && (
                     <p className="flex items-start gap-2 rounded-xl border border-orange-100 bg-orange-50 px-3 py-2.5 text-sm text-orange-900">
                       <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-                      <span>This listing is suspended and hidden from the public.{startup.adminNotes && ` Reason: ${startup.adminNotes}`} <Link href="/contact" className="font-semibold underline underline-offset-2">Contact us</Link> for help.</span>
+                      <span>This listing is suspended and hidden from the public.{(startup.suspensionReason ?? startup.adminNotes) && ` Reason: ${startup.suspensionReason ?? startup.adminNotes}`} <Link href="/contact" className="font-semibold underline underline-offset-2">Contact us</Link> for help.</span>
                     </p>
                   )}
                 </div>

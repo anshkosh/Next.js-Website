@@ -1,6 +1,6 @@
 "use server";
 import { getCurrentSession, getStaffSession } from "@/lib/staff-session";
-import { removeContentRecord, restoreContentRecord, type RemovalKind } from "@/lib/content-removal";
+import { deleteRemovedStartup, removeContentRecord, restoreContentRecord, type RemovalKind } from "@/lib/content-removal";
 import { getSettingValue } from "@/app/actions/settings.actions";
 import { revalidatePath } from "next/cache";
 function refresh() {
@@ -25,6 +25,12 @@ export async function restoreAsStaff(id: string) {
   }
   try { const r = await restoreContentRecord(id, staff.user.id); if ("success" in r && r.success) refresh(); return r; }
   catch { return { error: "Restore failed." }; }
+}
+export async function deleteStartupForever(removalId: string, typedName: string) {
+  const staff = await getStaffSession({ adminOnly: true });
+  if (!staff) return { error: "Admin access required." };
+  try { const r = await deleteRemovedStartup(removalId, typedName); if ("success" in r) refresh(); return r; }
+  catch { return { error: "The startup could not be deleted. Nothing was changed." }; }
 }
 export async function restoreOwnStartup(id: string) {
   const session = await getCurrentSession();

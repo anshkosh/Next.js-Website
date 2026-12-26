@@ -3,7 +3,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { searchAdmin } from "@/app/actions/admin-search.actions";
 const pages = [
- ["Dashboard","/admin/dashboard"],["Startups","/admin/startups"],["Moderation","/admin/moderation"],["Comments","/admin/comments"],["Content review","/admin/content-review"],["Founder Journal","/admin/founder-journal"],["Startup Wall","/admin/featured"],["Users","/admin/users"],["Settings","/admin/settings"],["Admins","/admin/admins"],["Categories","/admin/categories"],["Bans","/admin/bans"],["Security","/admin/security"]
+ ["Dashboard","/admin/dashboard"],["Startups","/admin/startups"],["Inbox","/admin/inbox"],["Comments","/admin/comments"],["Published updates and replies","/admin/content-review?view=published"],["Founder stories","/admin/founder-journal"],["Startup Wall","/admin/featured"],["Users","/admin/users"],["Settings","/admin/settings"],["Admins","/admin/admins"],["Categories","/admin/categories"],["Bans","/admin/bans"],["Security","/admin/security"]
 ];
 export default function AdminCommandPalette({role}:{role:string}) {
  const [open,setOpen]=useState(false),[q,setQ]=useState(""),[results,setResults]=useState<{label:string;kind:string;href:string}[]>([]);

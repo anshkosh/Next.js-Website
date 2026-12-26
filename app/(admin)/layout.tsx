@@ -1,6 +1,5 @@
 import { requireStaffPage } from "@/lib/staff-session";
-import { db } from "@/lib/db";
-import { reviewableRevisionWhere } from "@/lib/startup-revisions";
+import { inboxCounts } from "@/lib/admin-inbox";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 
@@ -15,25 +14,11 @@ export default async function AdminLayout({
 
   const role = session.user.role;
 
-  const [pendingStartupCount, pendingRevisionCount] = await Promise.all([
-    db.startup.count({ where: { status: "PENDING_REVIEW" } }),
-    db.startupRevision.count({ where: reviewableRevisionWhere }),
-  ]);
-  const pendingReviewCount = pendingStartupCount + pendingRevisionCount;
-
-  const pendingCommentCount = await db.comment.count({
-    where: { status: "PENDING", deletedAt: null },
-  });
-  const contentReviewCount = await db.contentModeration.count({
-    where: { OR: [
-      { kind: { not: "JOURNAL" }, status: { in: ["PENDING", "CHECKING", "FLAGGED", "UNAVAILABLE"] } },
-      { kind: "JOURNAL", status: "SAFE", revision: { status: "PENDING_REVIEW", entry: { visibility: "PUBLIC" } } },
-    ] },
-  });
+  const { total: inboxCount } = await inboxCounts();
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">
-      <AdminSidebar role={role} pendingReviewCount={pendingReviewCount} pendingCommentCount={pendingCommentCount} contentReviewCount={contentReviewCount} />
+      <AdminSidebar role={role} inboxCount={inboxCount} />
       
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <AdminTopbar user={{ name: session.user.name, role: session.user.role }} />

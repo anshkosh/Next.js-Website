@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Rocket,
-  ShieldCheck,
+  Inbox,
   Tags,
   Settings,
   Users,
@@ -18,25 +18,22 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-export default function AdminSidebar({ role, pendingReviewCount, pendingCommentCount, contentReviewCount }: { role: string, pendingReviewCount: number, pendingCommentCount: number, contentReviewCount: number }) {
+export default function AdminSidebar({ role, inboxCount }: { role: string, inboxCount: number }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, roles: ["admin", "reviewer"] },
+    { name: "Inbox", href: "/admin/inbox", icon: Inbox, roles: ["admin", "reviewer"], badge: inboxCount },
     { name: "Startups", href: "/admin/startups", icon: Rocket, roles: ["admin", "reviewer"] },
     { name: "Startup Wall", href: "/admin/featured", icon: Star, roles: ["admin"] },
-    { name: "Moderation", href: "/admin/moderation", icon: ShieldCheck, roles: ["admin", "reviewer"], badge: pendingReviewCount },
-    { name: "Comments", href: "/admin/comments", icon: MessageSquare, roles: ["admin", "reviewer"], badge: pendingCommentCount },
-    { name: "Content review", href: "/admin/content-review", icon: ShieldCheck, roles: ["admin", "reviewer"], badge: contentReviewCount },
+    { name: "Comments", href: "/admin/comments", icon: MessageSquare, roles: ["admin", "reviewer"] },
     { name: "Bans", href: "/admin/bans", icon: ShieldAlert, roles: ["admin", "reviewer"] },
     { name: "Categories", href: "/admin/categories", icon: Tags, roles: ["admin", "reviewer"] },
     { name: "Journal", href: "/admin/journal", icon: BookOpen, roles: ["admin"] },
-    { name: "Founder Journal review", href: "/admin/founder-journal", icon: BookOpen, roles: ["admin", "reviewer"] },
     { name: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
     { name: "Users", href: "/admin/users", icon: Users, roles: ["admin"] },
-    { name: "Removed content", href: "/admin/removals", icon: ShieldAlert, roles: ["admin"] },
     { name: "Admins", href: "/admin/admins", icon: Users, roles: ["admin"] },
     { name: "Security", href: "/admin/security", icon: KeyRound, roles: ["admin", "reviewer"] },
   ];

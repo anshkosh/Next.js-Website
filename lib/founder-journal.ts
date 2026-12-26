@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { journalDeltaSchema, journalPlainText } from "@/lib/journal-rich-text";
+import { journalDeltaSchema, journalPlainText } from "./journal-rich-text";
 
 export const JOURNAL_PROMPTS = {
   FREE_WRITE: { label: "Free writing", text: "" },

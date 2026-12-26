@@ -149,6 +149,7 @@ model Startup {
   category      Category      @relation(fields: [categoryId], references: [id])
   status        StartupStatus @default(DRAFT)
   suspendedFrom StartupStatus?
+  suspensionReason String? @db.VarChar(500)
   metadata      Json?
   upvoteCount   Int           @default(0)
   downvoteCount Int           @default(0)

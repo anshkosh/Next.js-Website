@@ -84,8 +84,8 @@ export default async function StartupSubmissionPage({ params }: { params: Promis
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Link href="/admin/moderation" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-coral-700 hover:underline">
-        <ArrowLeft size={16} aria-hidden="true" /> Moderation Queue
+      <Link href="/admin/inbox" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-coral-700 hover:underline">
+        <ArrowLeft size={16} aria-hidden="true" /> Inbox
       </Link>
       <header className="space-y-2">
         <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Pending review</span>
