@@ -1,8 +1,8 @@
 /* The page is one screen tall: the site header is 4rem plus its 1px border. The
    wall takes what the title row leaves, and lib/startup-wall-layout.ts divides it. */
 .page { display: flex; height: calc(100svh - 4rem - 1px); flex-direction: column; padding: 0 clamp(10px, 2vw, 32px) clamp(10px, 1.6vw, 20px); background: #fff; color: #111827; }
-.wallHeader { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; }
-.wallHeader h1 { font-size: clamp(1.35rem, 3vw, 2.25rem); }
+.wallHeader { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 10px 0; }
+.wallHeader h1 { font-size: clamp(1.1rem, 5.2vw, 2.25rem); }
 .mosaicSection { flex: 1; min-height: 0; }
 .mosaic { --rows: var(--rows-wide); display: flex; height: 100%; flex-wrap: wrap; align-content: flex-start; padding: 2px; border: 2px solid #222; background: #222; box-shadow: 0 8px 22px rgb(34 34 34 / 13%); }
 .tile { --tile-bg: #f4ca35; --tile-width: var(--width-wide); position: relative; width: var(--tile-width); height: calc(100% / var(--rows)); min-width: 0; flex: 1 0 var(--tile-width); overflow: hidden; border: 1.5px solid #222; background: var(--tile-bg); color: #151515; container-type: size; text-decoration: none; isolation: isolate; transition: filter 140ms ease, transform 140ms ease; }
@@ -15,7 +15,7 @@
 .tile:nth-child(8n + 8) { --tile-bg: #f3f0e5; }
 .tile:hover { z-index: 2; filter: saturate(1.14); transform: scale(1.06); }
 .tile:focus-visible { z-index: 3; outline: 3px solid #171717; outline-offset: -4px; }
-.tileSpotlight { outline: 3px solid #e8521e; outline-offset: -4px; }
+.tileSpotlight::after { position: absolute; inset: 0; border: clamp(2px, 2cqmin, 4px) solid #e8521e; content: ""; pointer-events: none; }
 .tileMedia { position: absolute; inset: 0 0 clamp(17px, 21cqh, 36px); display: grid; padding: 5cqmin; place-items: center; }
 .logoFrame { position: relative; display: grid; width: 100%; height: 100%; max-width: 220px; max-height: 220px; place-items: center; }
 .logo { object-fit: contain; }
@@ -29,7 +29,8 @@
 .emptyState { padding: 48px 20px; border: 2px solid #222; background: #fffdf8; text-align: center; }
 .emptyState p { margin: 0; font-family: var(--font-oswald), sans-serif; font-size: 1.5rem; font-weight: 650; }
 .emptyState span { display: block; margin-top: 5px; color: #625e56; }
-@container (min-width: 130px) and (min-height: 90px) { .tileArrow { display: grid; } .spotlightFlag { display: block; } }
+@container (min-width: 130px) and (min-height: 90px) { .tileArrow { display: grid; } }
+@container (min-width: 360px) and (min-height: 90px) { .spotlightFlag { display: block; } }
 @container (min-width: 210px) { .category { display: block; } }
 /* Too small for a readable name: show the logo alone. The link keeps its label. */
 @container (max-width: 58px) or (max-height: 52px) { .nameplate { display: none; } .tileMedia { bottom: 0; } }

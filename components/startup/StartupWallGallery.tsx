@@ -64,7 +64,7 @@ export default function StartupWallGallery({ items, promoteHref }: { items: Wall
   return <div className={styles.page}>
     <div className={styles.wallHeader}>
       <h1 className="page-title">Anshkosh Startup <span className="text-coral-500">Wall</span></h1>
-      {promoteHref && <Link href={promoteHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-coral-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 md:px-5">
+      {promoteHref && <Link href={promoteHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-coral-600 px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 md:px-5 md:text-sm">
         Promote your startup
       </Link>}
     </div>
