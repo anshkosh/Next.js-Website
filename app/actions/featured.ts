@@ -52,9 +52,9 @@ export async function featureLatestStartupForOneDay(): Promise<
   if (!staff) return { error: "Unauthorized" };
   try {
     const result = await featureLatestLiveStartup();
-    await recordStaffActivity(staff, "Spotlighted for 24 hours", { name: result.startupName });
+    await recordStaffActivity(staff, "Spotlighted for 24 hours", { name: result.startupName, subjectId: result.startupId });
     refreshFeatured();
-    return { success: true, ...result };
+    return { success: true, startupName: result.startupName, featuredUntil: result.featuredUntil };
   } catch (error) { return failure(error, "Failed to spotlight the newest eligible startup."); }
 }
 export async function removeFeaturedStartup(id: string): Promise<FeaturedResult> {

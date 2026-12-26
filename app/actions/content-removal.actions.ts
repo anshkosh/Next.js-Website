@@ -39,7 +39,7 @@ export async function restoreAsStaff(id: string) {
 export async function deleteStartupForever(removalId: string, typedName: string) {
   const staff = await getStaffSession({ adminOnly: true });
   if (!staff) return { error: "Admin access required." };
-  try { const r = await deleteRemovedStartup(removalId, typedName); if ("success" in r) { await recordStaffActivity(staff.user, "Deleted startup forever", { name: typedName.trim() }); refresh(); } return r; }
+  try { const r = await deleteRemovedStartup(removalId, typedName); if ("success" in r) { await recordStaffActivity(staff.user, "Deleted startup forever", { name: typedName.trim(), subjectId: r.founderId }); refresh(); } return r; }
   catch { return { error: "The startup could not be deleted. Nothing was changed." }; }
 }
 export async function restoreOwnStartup(id: string) {

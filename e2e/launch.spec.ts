@@ -654,6 +654,8 @@ test("admin suspends with a reason, lifts to the earlier status, and removed sta
     for (const [index, action] of ["Deleted startup forever", "Removed startup", "Restored startup", "Removed startup", "Lifted suspension", "Suspended startup"].entries()) await expect(log.nth(index)).toContainText(action);
     await expect(log.last()).toContainText("The website link is broken");
     await expect(log.last()).toContainText(reviewer.name);
+    // The startup is gone, so its entries belong to the founder and are cleared with that account.
+    expect(await db.staffActivity.count({ where: { target: target.name, subjectId: reviewer.id } })).toBe(6);
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   } finally {

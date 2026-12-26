@@ -55,7 +55,7 @@ export async function featureLatestLiveStartup(client: Client = db) {
     const startup = await tx.startup.findFirst({ where: wallStartupWhere, orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }], select: { id: true } });
     if (!startup) throw new FeaturedStartupError("There are no eligible startups for the Wall yet.");
     const result = await allocate(tx, startup.id, true);
-    return { startupName: result.startupName, featuredUntil: result.featuredUntil! };
+    return { startupId: startup.id, startupName: result.startupName, featuredUntil: result.featuredUntil! };
   });
 }
 export async function removeFeaturedEntry(where: { id: string } | { startupId: string }, client: Client = db) {
