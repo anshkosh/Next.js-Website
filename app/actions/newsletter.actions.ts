@@ -5,10 +5,10 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/utils/client-ip";
-import { checkRateLimit } from "@/lib/utils/rate-limit";
+import { checkRateLimit, releaseRateLimit } from "@/lib/utils/rate-limit";
 import { emailQueue } from "@/lib/jobs/queues";
 import { SITE_URL } from "@/lib/seo";
-import { activeNewsletterWhere, newsletterHash, newsletterToken, NEWSLETTER_CONSENT_VERSION, NEWSLETTER_FOUNDER_CONSENT_VERSION } from "@/lib/newsletter";
+import { activeNewsletterWhere, newsletterEmailLimitKey, newsletterHash, newsletterToken, NEWSLETTER_CONSENT_VERSION, NEWSLETTER_FOUNDER_CONSENT_VERSION } from "@/lib/newsletter";
 import { lockNewsletterEmail, syncNewsletterSubscriber, withdrawNewsletter } from "@/lib/brevo-marketing";
 
 const signup = z.object({ email: z.string().trim().toLowerCase().email().max(254), consent: z.literal(true), source: z.enum(["footer", "founder"]).optional() });
@@ -21,21 +21,27 @@ export async function subscribeToNewsletter(input: unknown): Promise<{ error?: s
     const fingerprint = newsletterHash(clientIp(await headers()));
     if (!await checkRateLimit(`newsletter:ip:${fingerprint}`, 3, 3600)) return { error: "Too many requests. Please try again later." };
     const email = parsed.data.email;
-    if (!await checkRateLimit(`newsletter:email:${newsletterHash(email)}`, 1, 86400)) return {};
-    if (await db.newsletterSubscriber.findFirst({ where: { email, ...activeNewsletterWhere }, select: { id: true } })) return {};
-    const token = randomBytes(32).toString("hex");
-    const hash = newsletterHash(token);
-    const verification = await db.verification.create({ data: {
-      id: randomUUID(), identifier: `newsletter:${hash}`,
-      value: JSON.stringify({ email, consentVersion: parsed.data.source === "founder" ? NEWSLETTER_FOUNDER_CONSENT_VERSION : NEWSLETTER_CONSENT_VERSION, requestedAt: new Date().toISOString() }),
-      expiresAt: new Date(Date.now() + 86400000),
-    } });
+    if (!await checkRateLimit(newsletterEmailLimitKey(email), 1, 86400)) return {};
     try {
-      await emailQueue.add("newsletter_confirmation", { template: "newsletter_confirmation", to: email,
-        data: { confirmationUrl: `${SITE_URL}/newsletter/confirm?token=${token}` } }, { jobId: `newsletter-${verification.id}` });
-    } catch {
-      await db.verification.deleteMany({ where: { id: verification.id } });
-      return { error: "Confirmation email is delayed. Please try again tomorrow or contact hello@anshkosh.com." };
+      if (await db.newsletterSubscriber.findFirst({ where: { email, ...activeNewsletterWhere }, select: { id: true } })) return {};
+      const token = randomBytes(32).toString("hex");
+      const hash = newsletterHash(token);
+      const verification = await db.verification.create({ data: {
+        id: randomUUID(), identifier: `newsletter:${hash}`,
+        value: JSON.stringify({ email, consentVersion: parsed.data.source === "founder" ? NEWSLETTER_FOUNDER_CONSENT_VERSION : NEWSLETTER_CONSENT_VERSION, requestedAt: new Date().toISOString() }),
+        expiresAt: new Date(Date.now() + 86400000),
+      } });
+      try {
+        await emailQueue.add("newsletter_confirmation", { template: "newsletter_confirmation", to: email,
+          data: { confirmationUrl: `${SITE_URL}/newsletter/confirm?token=${token}` } }, { jobId: `newsletter-${verification.id}` });
+      } catch (error) {
+        await db.verification.deleteMany({ where: { id: verification.id } });
+        throw error;
+      }
+    } catch (error) {
+      // Nothing was sent, so do not hold the address to its daily limit.
+      await releaseRateLimit(newsletterEmailLimitKey(email));
+      throw error;
     }
     return {};
   } catch { return { error: "We couldn’t process your request. Please try again later." }; }

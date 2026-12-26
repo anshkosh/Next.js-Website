@@ -43,8 +43,10 @@ async function sendWithBrevo(params: SendEmailParams, apiKey: string | undefined
   });
 
   if (!response.ok) {
-    await response.body?.cancel();
-    throw new Error(`Email provider request failed (${response.status})`);
+    // Keep only the short reason code. The provider's message can contain the recipient.
+    const { code } = await response.json().catch(() => ({})) as { code?: unknown };
+    const reason = typeof code === "string" && /^[a-z_]{1,40}$/i.test(code) ? ` ${code}` : "";
+    throw new Error(`Email provider request failed (${response.status}${reason})`);
   }
 
   const result = await response.json().catch(() => ({}));

@@ -6,7 +6,13 @@ Newsletter confirmations use the marketing Brevo account. Other transactional em
 
 Set `BREVO_MARKETING_API_KEY` to the marketing account key and `BREVO_NEWSLETTER_LIST_ID` to the newsletter list ID (3 for Anshkosh). Configure the sender newsletter@marketing.anshkosh.com in that account. Set `BREVO_MARKETING_WEBHOOK_TOKEN` to a random secret of at least 32 characters.
 
+If the marketing key is restricted, it needs two permissions: sending transactional email (Brevo names it `transactional.email`), for confirmations, and contacts, for the list. A key with contacts alone stores subscribers but every confirmation fails with `Email provider request failed (403 permission_denied)` in the worker-email log.
+
 Configure a Brevo marketing unsubscribe webhook to POST to `https://www.anshkosh.com/api/newsletter/brevo-webhook` with the Authorization header set to Bearer followed by the token. Subscribe to the unsubscribed event. Keep these values in the private runtime environment.
+
+## Confirmation limits
+
+An address gets at most one confirmation email a day, and a network can make three requests an hour. When every delivery try for a confirmation fails, the worker gives the address its daily limit back so the person can sign up again. It keeps the limit after a timeout, because Brevo may have accepted the email. The form shows the same message whether or not the address is already subscribed.
 
 ## Release and maintenance
 

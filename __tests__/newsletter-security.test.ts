@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ rate: vi.fn(), find: vi.fn(), upsert: vi.fn(), update: vi.fn(), create: vi.fn(), pending: vi.fn(), remove: vi.fn(), queue: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-real-ip": "192.0.2.1" }) }));
-vi.mock("@/lib/utils/rate-limit", () => ({ checkRateLimit: mock.rate }));
+vi.mock("@/lib/utils/rate-limit", () => ({ checkRateLimit: mock.rate, releaseRateLimit: vi.fn() }));
 vi.mock("@/lib/jobs/queues", () => ({ emailQueue: { add: mock.queue } }));
 vi.mock("@/lib/db", () => {
   const tx = { newsletterSubscriber: { findFirst: mock.find, upsert: mock.upsert, updateMany: mock.update }, verification: { create: mock.create, findFirst: mock.pending, deleteMany: mock.remove }, $queryRaw: vi.fn() };

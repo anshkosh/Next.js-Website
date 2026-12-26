@@ -21,6 +21,15 @@ export async function readRateLimit(key: string, limit: number): Promise<{ allow
   }
 }
 
+/** Gives back a used limit. If Redis is unavailable the limit stays until it expires. */
+export async function releaseRateLimit(key: string): Promise<void> {
+  try {
+    await rateLimiter().del(key);
+  } catch {
+    limiter?.disconnect(); limiter = undefined;
+  }
+}
+
 export async function checkRateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
   try {
     const count = Number(await rateLimiter().eval("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n", 1, key, windowSeconds));
