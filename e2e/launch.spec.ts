@@ -553,6 +553,23 @@ test("admin approves, edits remain unpublished, recovery survives refresh, revis
   await anonymous.close(); await ownerContext.close();
 });
 
+test("admin corrects a published listing and the earlier text is kept", { tag: "@startup" }, async ({ page }) => {
+  const before = await db.startup.findUniqueOrThrow({ where: { id: startupId } });
+  const traction = "We have reached out to local pilots and started onboarding some of them.";
+  await login(page, adminEmail, password, true);
+  await enter(page, "/admin/startups");
+  await page.getByRole("link", { name: `Edit listing for ${startupName}` }).click();
+  await page.getByLabel("Proof Points & Traction").fill(traction);
+  await expect(page.getByRole("heading", { name: "Check your changes" })).toBeVisible();
+  await page.getByRole("button", { name: "Save and publish" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  const after = await db.startup.findUniqueOrThrow({ where: { id: startupId } });
+  expect(after).toMatchObject({ status: "LIVE", tractionEvidence: traction, tagline: before.tagline, metadata: before.metadata });
+  expect(await db.startupStaffEdit.findFirstOrThrow({ where: { startupId } })).toMatchObject({ before: { tractionEvidence: before.tractionEvidence ?? "" }, after: { tractionEvidence: traction } });
+  await enter(page, `/startups/${slug}`);
+  await expect(page.getByText(traction, { exact: true })).toBeVisible();
+});
+
 test("pending and rejected startup updates stay hidden in the rollback-compatible public reader", { tag: "@startup" }, async ({ page }) => {
   const pendingTitle = `Private pending update ${randomUUID()}`;
   const rejectedTitle = `Private rejected update ${randomUUID()}`;

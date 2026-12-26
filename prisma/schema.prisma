@@ -184,6 +184,7 @@ model Startup {
   updates        StartupUpdate[]
   comments       Comment[]
   revision       StartupRevision?
+  staffEdits     StartupStaffEdit[]
   founderEntries FounderJournalEntry[]
   betaTesterProgram BetaTesterProgram?
   toolDrafts FounderToolDraft[]
@@ -209,6 +210,19 @@ model StartupRevision {
   updatedAt DateTime @updatedAt
 
   @@index([status, updatedAt])
+}
+
+// Text a listing had before and after an administrator edited it.
+model StartupStaffEdit {
+  id        String   @id @default(cuid())
+  startupId String
+  startup   Startup  @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  actorId   String?
+  before    Json
+  after     Json
+  createdAt DateTime @default(now())
+
+  @@index([startupId, createdAt(sort: Desc)])
 }
 
 model MediaUpload {
