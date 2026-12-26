@@ -28,9 +28,10 @@ type StartupCardProps = {
     latestUpdate?: { title: string; date: string } | null;
   };
   preloadLogo?: boolean;
+  hideCategory?: boolean;
 };
 
-export default function StartupCard({ startup, preloadLogo = false }: StartupCardProps) {
+export default function StartupCard({ startup, preloadLogo = false, hideCategory = false }: StartupCardProps) {
   const metadata = startup.metadata && typeof startup.metadata === "object" && !Array.isArray(startup.metadata)
     ? startup.metadata as Record<string, unknown> : {};
   const city = typeof metadata.city === "string" ? metadata.city : undefined;
@@ -53,7 +54,7 @@ export default function StartupCard({ startup, preloadLogo = false }: StartupCar
           <h3 className="truncate font-heading text-xl font-bold text-gray-900 transition-colors duration-(--duration-quick) group-hover:text-coral-700">
             <Link href={`/startups/${startup.slug}`} className="after:absolute after:inset-0 after:rounded-xl">{startup.name}</Link>
           </h3>
-          <p className="truncate text-xs font-medium text-coral-700">{categoryLabel(startup.category.name)}</p>
+          {!hideCategory && <p className="truncate text-xs font-medium text-coral-700">{categoryLabel(startup.category.name)}</p>}
         </div>
       </div>
 
@@ -93,6 +94,7 @@ export default function StartupCard({ startup, preloadLogo = false }: StartupCar
             initialDownvoted={startup.hasDownvoted}
             startupName={startup.name}
             activitySignals={startup.activitySignals}
+            floorAtZero
           />
         </div>
       </div>

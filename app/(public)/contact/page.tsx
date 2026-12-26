@@ -17,6 +17,6 @@ export default async function ContactPage({
   const initialSubject = typeof subject === "string" &&
     CONTACT_SUBJECTS.includes(subject as ContactSubject)
     ? subject as ContactSubject
-    : "";
+    : "General";
   return <ContactContent key={initialSubject} initialSubject={initialSubject} />;
 }

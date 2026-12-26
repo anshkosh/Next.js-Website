@@ -76,7 +76,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
       <div className="flex flex-col gap-4">
         {formattedStartups.length > 0 ? (
           formattedStartups.map((startup, index) => (
-            <StartupCard key={startup.id} startup={startup} preloadLogo={index < 3} />
+            <StartupCard key={startup.id} startup={startup} preloadLogo={index < 3} hideCategory />
           ))
         ) : (
           <div className="rounded-xl border border-gray-100 bg-white">

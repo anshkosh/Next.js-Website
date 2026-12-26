@@ -30,8 +30,11 @@ export function publicJournalHtml(value: string): string {
       if (!links || content.replace(/<a\b[^>]*>\[\d+\]<\/a>/g, "").trim()) return original;
       return `<sup>${links.sort((a, b) => Number(/>\[(\d+)\]<\/a>$/.exec(a)?.[1]) - Number(/>\[(\d+)\]<\/a>$/.exec(b)?.[1])).join(" ")}</sup>`;
     });
+  // Journal posts have no comments, and saved teardowns end by inviting one. Point readers at what exists.
+  const closing = clean.replace("Subscribe to the Startup Forensics newsletter, or leave a comment telling us which startup we should investigate next.",
+    '<a href="#newsletter-signup">Subscribe to our newsletter</a>, or <a href="/contact">tell us which startup we should investigate next</a>.');
   let inLink = false;
-  return clean.replace(/<\/?a\b[^>]*>|<img\b[^>]*>/g, tag => {
+  return closing.replace(/<\/?a\b[^>]*>|<img\b[^>]*>/g, tag => {
     if (/^<a\b/.test(tag)) { inLink = true; return tag; }
     if (/^<\/a\b/.test(tag)) { inLink = false; return tag; }
     const src = /\bsrc="([^"]+)"/.exec(tag)?.[1];

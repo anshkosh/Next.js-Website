@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     return [
       // Only map legacy campaigns with a verified current equivalent.
       { source: "/campaigns/cane-theory", destination: "/startups/cane-theory", permanent: true },
+      { source: "/admin", destination: "/admin/dashboard", permanent: true },
+      { source: "/categories/:slug", destination: "/category/:slug", permanent: true },
     ];
   },
   async headers() {

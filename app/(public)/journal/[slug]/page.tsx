@@ -130,7 +130,7 @@ export default async function JournalArticlePage({ params }: Props) {
         {/* Article Container */}
         <div className="container mx-auto px-4 max-w-4xl">
           {/* Article Header */}
-          <header className={`${post.coverImageUrl ? "-mt-32 relative z-10 rounded-xl bg-white px-6 pt-8 mb-8 shadow-sm md:px-8" : "pt-12"} pb-8`}>
+          <header className={`${post.coverImageUrl ? "mt-6 rounded-xl bg-white px-6 pt-8 mb-8 shadow-sm md:px-8" : "pt-12"} pb-8`}>
             <div className="text-gray-900">
               {/* Breadcrumb */}
               <Link
@@ -173,7 +173,7 @@ export default async function JournalArticlePage({ params }: Props) {
                   <Clock size={14} />
                   {calculateReadingTime(post.contentHtml)} min read
                 </span>{" "}
-                {post.updatedAt && post.publishedAt && post.updatedAt.getTime() > post.publishedAt.getTime() && (
+                {post.updatedAt && post.publishedAt && post.updatedAt > post.publishedAt && formatJournalDate(post.updatedAt) !== formatJournalDate(post.publishedAt) && (
                   <span>Updated {formatJournalDate(post.updatedAt)}</span>
                 )}
                 <ArticleShare title={post.title} url={`${BASE_URL}/journal/${post.slug}`} />
