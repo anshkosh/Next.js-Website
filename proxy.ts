@@ -27,9 +27,13 @@ export async function proxy(request: NextRequest) {
       if (result.kind !== "public") {
         // No route matches the rewrite target, so Next.js renders app/not-found
         // with a real 404 before the profile's loading boundary can stream a 200.
+        // Next.js fetches the target from this server, which speaks plain HTTP
+        // even when nginx reports the visitor's request as HTTPS.
+        const notFoundUrl = new URL("/startup-not-found", request.url);
+        notFoundUrl.protocol = "http:";
         const response = result.kind === "redirect"
           ? NextResponse.redirect(new URL("/startups/" + encodeURIComponent(result.slug) + search, request.url), 308)
-          : NextResponse.rewrite(new URL("/startup-not-found", request.url), { status: 404, headers: { "X-Robots-Tag": "noindex" }, request: { headers: requestHeaders } });
+          : NextResponse.rewrite(notFoundUrl, { status: 404, headers: { "X-Robots-Tag": "noindex" }, request: { headers: requestHeaders } });
         response.headers.set("Cache-Control", "private, no-store");
         response.headers.set("Content-Security-Policy", policy);
         return response;

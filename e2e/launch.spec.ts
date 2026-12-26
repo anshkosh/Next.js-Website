@@ -222,7 +222,8 @@ test("legacy redirects and missing public details preserve real HTTP status code
   // Exercise HTTP responses, not only the metadata function's thrown signal.
   for (const path of ["/journal/seo-check-nonexistent-article", "/startups/seo-check-nonexistent-startup", "/category/seo-check-nonexistent-category", "/seo-check-nonexistent-page"]) {
     for (const userAgent of ["Mozilla/5.0", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"]) {
-      const missing = await request.get(path, { headers: { "user-agent": userAgent } });
+      // nginx adds this header in production, where a missing startup once returned a 500.
+      const missing = await request.get(path, { headers: { "user-agent": userAgent, "x-forwarded-proto": "https" } });
       expect(missing.status(), `${path} must return a real 404 before streaming`).toBe(404);
       const html = await missing.text();
       expect(html).toContain("noindex");
