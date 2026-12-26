@@ -35,7 +35,7 @@
 @container (min-width: 130px) and (min-height: 90px) { .tileArrow { display: grid; } }
 @container (min-width: 210px) { .category { display: block; } }
 /* Too small for a readable name: show the logo alone. The link keeps its label. */
-@container (max-width: 58px) or (max-height: 52px) { .nameplate { display: none; } .tileMedia { bottom: 0; } }
+@container (max-width: 58px) or (max-height: 44px) { .nameplate { display: none; } .tileMedia { bottom: 0; } }
 @media (max-aspect-ratio: 5/4) { .tile { inset: var(--tablet); } }
 @media (max-aspect-ratio: 2/3) { .tile { inset: var(--phone); } }
 @media (prefers-reduced-motion: reduce) { .tile, .tileArrow { transition: none; } }
