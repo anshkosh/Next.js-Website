@@ -10,6 +10,7 @@ import Link from "next/link";
 import CategoryIcon from "@/components/category/CategoryIcon";
 import { seoMetadata } from "@/lib/seo";
 import ErrorState, { recoveryLinkClass, secondaryRecoveryLinkClass } from "@/components/site/ErrorState";
+import { categoryLabel } from "@/lib/category-label";
 
 // Visitor-specific cookies must be read at request time, including for new slugs.
 export const dynamic = "force-dynamic";
@@ -19,8 +20,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const { slug } = await props.params;
   const category = await db.category.findUnique({ where: { slug }, select: { name: true, description: true, _count: { select: { startups: { where: publicStartupWhere } } } } });
   if (!category) notFound();
-  // Some category names carry an emoji, which reads as noise in search results.
-  const name = category.name.replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, "").trim();
+  const name = categoryLabel(category.name);
   return {
     ...seoMetadata({
       title: `${name} Startups — Anshkosh`,
@@ -64,7 +64,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
     <div className="container mx-auto px-4 py-12 max-w-5xl">
       <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm mb-8 text-center">
         <div className="mb-4 flex justify-center text-coral-500"><CategoryIcon name={category.iconName} className="h-12 w-12" aria-hidden="true" /></div>
-        <h1 className="text-3xl font-bold mb-2">{category.name}</h1>
+        <h1 className="text-3xl font-bold mb-2">{categoryLabel(category.name)}</h1>
         {category.description && (
           <p className="text-gray-600 max-w-2xl mx-auto mb-4">{category.description}</p>
         )}
@@ -85,7 +85,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
               headingLevel={2}
               status="No startups found"
               title="Kosh is first on the scene."
-              message={`There aren’t any public startups in ${category.name} yet. Explore other categories, or put yours on the map.`}
+              message={`There aren’t any public startups in ${categoryLabel(category.name)} yet. Explore other categories, or put yours on the map.`}
               foxComment="First one here. I’m claiming the window seat."
             >
               <Link href="/discover" className={recoveryLinkClass}>Explore startups</Link>

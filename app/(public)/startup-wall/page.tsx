@@ -5,6 +5,7 @@ import { loginHref } from "@/lib/login-return";
 import { db } from "@/lib/db";
 import { seoMetadata } from "@/lib/seo";
 import { visibleWallStartupWhere, orderWallTiles } from "@/lib/startup-wall";
+import { categoryLabel } from "@/lib/category-label";
 export const dynamic = "force-dynamic";
 export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", description: "Discover startups through their logos and creatives. Visit a startup profile to learn more.", path: "/startup-wall" });
 export default async function StartupWallPage() {
@@ -24,7 +25,7 @@ export default async function StartupWallPage() {
   const tiles = orderWallTiles(rows, now).filter(row => row.wallImageUrl || row.logoUrl);
   const wallItems = tiles.map(({ category, featuredEntry, ...startup }) => ({
     ...startup,
-    category: category.name,
+    category: categoryLabel(category.name),
     spotlight: !!featuredEntry?.featuredUntil && featuredEntry.featuredUntil > now,
   }));
   const session = process.env.DATABASE_URL ? await auth.api.getSession({ headers: await headers() }) : null;

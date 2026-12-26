@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import UpvoteButton from "@/components/upvote/UpvoteButton";
 import { MessageSquare } from "lucide-react";
+import { categoryLabel } from "@/lib/category-label";
 
 type StartupCardProps = {
   startup: {
@@ -52,7 +53,7 @@ export default function StartupCard({ startup, preloadLogo = false }: StartupCar
           <h3 className="truncate font-heading text-xl font-bold text-gray-900 transition-colors duration-(--duration-quick) group-hover:text-coral-700">
             <Link href={`/startups/${startup.slug}`} className="after:absolute after:inset-0 after:rounded-xl">{startup.name}</Link>
           </h3>
-          <p className="truncate text-xs font-medium text-coral-700">{startup.category.name}</p>
+          <p className="truncate text-xs font-medium text-coral-700">{categoryLabel(startup.category.name)}</p>
         </div>
       </div>
 

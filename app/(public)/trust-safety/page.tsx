@@ -23,7 +23,7 @@ const sections = [
   { title: "Discussion and conduct", paragraphs: [
     "Comments, founder replies and startup updates receive automated text safety checks before publication. Flagged submissions and unavailable checks wait for human review. Public founder journal entries always need editorial approval. Images and videos need human review. Automated checks can make mistakes; contact hello@anshkosh.com to request reconsideration.",
     "Approved comments display the commenter’s name, text and posting date; comment email addresses remain private. Published founder replies are public too.",
-    "Keep discussions respectful and useful. Do not submit harassment, hate speech, spam, deceptive impersonation, fabricated claims or material you do not have permission to share. Content that violates these standards may be rejected or removed.",
+    "Keep discussions respectful and useful. Say so clearly when a post is paid, sponsored or written to promote a service. Do not submit harassment, hate speech, spam, deceptive impersonation, fabricated claims or material you do not have permission to share. Content that violates these standards may be rejected or removed.",
   ] },
   { title: "No endorsement or guarantee", paragraphs: [
     "Publication, featured placement and voting totals are not an endorsement or a guarantee that a startup will succeed or deliver a product. Featured placement can be paid. Paid placements are labelled 'Featured · Paid placement' and never change votes, leaderboard rankings or review decisions. Founders remain responsible for their public commitments. Visitors should assess the evidence and the risks for themselves.",

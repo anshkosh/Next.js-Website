@@ -23,6 +23,7 @@ const availableIcons = [
 ];
 import { createStartupSchema } from "@/lib/validators/startup.schema";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
+import { categoryLabel } from "@/lib/category-label";
 import {
   createStartup,
   updateStartup,
@@ -389,7 +390,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
                 <option value="">Select a category</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
-                    {cat.name}
+                    {categoryLabel(cat.name)}
                   </option>
                 ))}
               </select>
@@ -805,7 +806,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               <h2 className="text-xl font-bold font-heading">Step 6: Review &amp; Submit</h2>
               <span className="text-xs font-semibold text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0 ml-3">{STEP_META[5].pill}</span>
             </div>
-            <StartupReview data={formData} startupId={startupId!} category={categories.find(category => category.id === formData.categoryId)?.name || ""} version={reviewVersion} onEdit={next => { setEditingReview(true); changeStep(next); }} />
+            <StartupReview data={formData} startupId={startupId!} category={categoryLabel(categories.find(category => category.id === formData.categoryId)?.name || "")} version={reviewVersion} onEdit={next => { setEditingReview(true); changeStep(next); }} />
             <aside className="rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
               <p>Free review time: {freeReviewTiming}. Want a decision within 2 working days? <a href={PAYHIP.priorityReview} target="_blank" rel="noopener" className="font-semibold text-coral-700 underline">Priority Review costs {FOUNDER_SERVICE_PRICES.priorityReview}</a>.</p>
               <p className="mt-1 text-xs text-gray-600">Sold on Payhip</p>

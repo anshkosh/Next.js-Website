@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useCallback, useState, useEffect, useRef, type FormEvent } from "react";
 import { useDebounce } from "use-debounce";
+import { categoryLabel } from "@/lib/category-label";
 
 interface Category {
   id: string;
@@ -186,7 +187,7 @@ export default function SearchBar({ categories = [] }: SearchBarProps) {
                     <option value="all">All Categories</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.slug}>
-                        {cat.name.replace(/[\p{Extended_Pictographic}️‍]/gu, "").trim()}
+                        {categoryLabel(cat.name)}
                       </option>
                     ))}
                   </select>

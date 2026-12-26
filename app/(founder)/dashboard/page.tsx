@@ -20,6 +20,7 @@ import DeleteStartupButton from "@/components/dashboard/DeleteStartupButton";
 import FounderWorkspace from "@/components/dashboard/FounderWorkspace";
 import DashboardOverview, { type DashboardNotice } from "@/components/dashboard/DashboardOverview";
 import { getActivitySignals } from "@/lib/leaderboard";
+import { categoryLabel } from "@/lib/category-label";
 import {
   Plus,
   Edit2,
@@ -257,7 +258,7 @@ export default async function DashboardPage() {
                       <span className="font-semibold text-gray-800">
                         {activity === undefined ? `${countLabel(startup.signalCount, "net vote")}` : ` ${countLabel(startup.signalCount + activity, 'signal')} · ${countLabel(startup.signalCount, "vote")} + ${countLabel(activity, 'activity point')}`}
                       </span>
-                      <span>{startup.category.name}</span>
+                      <span>{categoryLabel(startup.category.name)}</span>
                     </p>
                   </div>
                 </div>

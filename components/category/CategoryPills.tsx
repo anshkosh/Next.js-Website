@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import CategoryIcon from "./CategoryIcon";
+import { categoryLabel } from "@/lib/category-label";
 
 type Category = {
   id: string;
@@ -42,7 +43,7 @@ export default function CategoryPills({ categories }: { categories: Category[] }
             }`}
           >
             <CategoryIcon name={cat.iconName} className="w-4 h-4" />
-            {cat.name}
+            {categoryLabel(cat.name)}
           </Link>
         ))}
       </div>

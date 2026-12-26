@@ -25,6 +25,13 @@ describe("founder rich text boundaries", () => {
     expect(html.match(/<ol /g)).toHaveLength(1); expect(html.match(/<li>/g)).toHaveLength(2); expect(html).toContain('href="https://example.com"');
     expect(journalPlainText(journalDeltaSchema.parse(delta))).toContain("A heading\nBold and italic");
   });
+  it("links a repeated address once and keeps a formatted link whole", () => {
+    const link = "https://example.com";
+    const delta = { ops: [{ insert: "Our ", attributes: { link } }, { insert: "guide", attributes: { link, bold: true } }, { insert: " then " }, { insert: "guide again", attributes: { link } }, { insert: "\n" }] };
+    const html = renderToStaticMarkup(<JournalRichContent content={delta} fallback="" />);
+    expect(html.match(/<a /g)).toHaveLength(2);
+    expect(html).toContain("<span>guide again</span>");
+  });
   it.each(["javascript:alert(1)", "data:text/html,bad", "vbscript:bad", "/relative"])('rejects unsafe link %s', link => {
     expect(journalDeltaSchema.safeParse({ ops: [{ insert: "Click", attributes: { link } }] }).success).toBe(false);
   });

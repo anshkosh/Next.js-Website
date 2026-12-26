@@ -10,6 +10,9 @@ import { characterCount, limitCharacters } from "@/lib/characters";
 import { commentLanguageReasons, COMMENT_LANGUAGE_WARNING } from "@/lib/comment-language";
 import CommentActions from "@/components/startup/CommentActions";
 
+// Saved as the author of replies moved from the old site. It means nothing to readers.
+const IMPORTED_REPLY_AUTHOR = "Reply imported from the original site";
+
 type CommentAvailability = Awaited<ReturnType<typeof getCommentAvailability>>;
 type CommentViewer = { name: string; email: string };
 
@@ -96,7 +99,7 @@ function CommentCard({ comment, replyHref, onEdited, onDeleted }: {
                   👋
                 </div>
                 <span className="font-semibold text-coral-800 text-sm">
-                  {comment.repliedBy ?? "Founder"}
+                  {!comment.repliedBy || comment.repliedBy === IMPORTED_REPLY_AUTHOR ? "Reply" : comment.repliedBy}
                 </span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-coral-100 border border-coral-200 text-coral-700 text-[11px] font-bold uppercase tracking-wide">
                   Founder

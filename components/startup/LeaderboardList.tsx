@@ -3,6 +3,7 @@ import Link from "next/link";
 import UpvoteButton from "@/components/upvote/UpvoteButton";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 import SignalBreakdown from "@/components/startup/SignalBreakdown";
+import { categoryLabel } from "@/lib/category-label";
 
 export default function LeaderboardList({ entries, title = "All-time rankings" }: { entries: LeaderboardEntry[]; title?: string }) {
   return (
@@ -25,7 +26,7 @@ export default function LeaderboardList({ entries, title = "All-time rankings" }
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="break-words font-heading text-xl font-semibold text-gray-900 transition-colors group-hover:text-coral-700">{startup.name}</h3>
-                <p className="mt-1 break-words text-xs text-coral-700">{startup.category.name}</p>
+                <p className="mt-1 break-words text-xs text-coral-700">{categoryLabel(startup.category.name)}</p>
                 <p className="mt-1 line-clamp-2 break-words text-sm leading-relaxed text-gray-600">{startup.tagline}</p>
                 {startup.updateCount > 0 && <p className="mt-2 text-xs text-gray-500">{startup.updateCount.toLocaleString("en-IN")} founder {startup.updateCount === 1 ? "update" : "updates"}</p>}
               </div>

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = absoluteUrl(founderEntryPath(entry));
   const description = founderEntryDescription(entry.body, entry.startup.name);
   return {
-    title: { absolute: `${entry.title} | ${entry.startup.name} | Anshkosh` }, description,
+    title: { absolute: `${entry.title} · ${entry.startup.name} — Anshkosh` }, description,
     alternates: { canonical }, robots: { index: true, follow: true },
     openGraph: {
       type: "article", title: entry.title, description, url: canonical, siteName: "Anshkosh",

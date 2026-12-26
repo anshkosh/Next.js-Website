@@ -5,7 +5,7 @@ import { getCurrentSession } from "@/lib/staff-session";
 import { loginHref } from "@/lib/login-return";
 import { referralOverview } from "@/lib/referrals";
 import CopyInvite from "@/components/account/CopyInvite";
-export const metadata={title:"Your invitations | Anshkosh",robots:{index:false,follow:false}};
+export const metadata={title:"Your invitations — Anshkosh",robots:{index:false,follow:false}};
 export const dynamic="force-dynamic";
 export default async function ReferralsPage(){
  const session=await getCurrentSession();

@@ -28,6 +28,7 @@ import { publicStartup } from "@/lib/public-startup";
 import { cityName } from "@/lib/startup-metadata";
 import { pageNumber } from "@/lib/pagination";
 import { PUBLIC_UPDATES_PAGE_SIZE, updatesPageHref } from "@/lib/public-updates";
+import { categoryLabel } from "@/lib/category-label";
 
 // Visitor-specific cookies must be read at request time, including for new slugs.
 export const dynamic = "force-dynamic";
@@ -124,7 +125,7 @@ export async function generateMetadata(props: {
   const url = `${baseUrl}/startups/${startup.slug}`;
 
   return {
-    title: `${startup.name} — ${startup.tagline} | Anshkosh`,
+    title: `${startup.name}: ${startup.tagline} — Anshkosh`,
     description: startup.description.slice(0, 160),
     openGraph: {
       title: startup.name,
@@ -269,7 +270,7 @@ export default async function StartupDetailPage(props: {
               {/* Metadata Badges */}
               <div className="flex flex-wrap items-center gap-3 mt-2">
                 <Link href={`/category/${startup.category.slug}`} className="inline-flex items-center px-3 py-1 bg-coral-700/50 hover:bg-coral-700 rounded-full text-sm font-medium transition-colors border border-coral-400/50">
-                  {startup.category.name}
+                  {categoryLabel(startup.category.name)}
                 </Link>
                 {city && (
                   <span className="inline-flex items-center px-3 py-1 bg-coral-700/50 rounded-full text-sm font-medium border border-coral-400/50">

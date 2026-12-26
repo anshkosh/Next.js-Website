@@ -102,7 +102,7 @@ for (const path of ["/login", "/register", "/search"]) {
   assert.ok(!document.querySelector('meta[property="og:description"]')?.content.includes("before backing opens"), `${path}: current pilot social description`);
   if (path === "/search") {
     assert.equal(document.querySelector('meta[property="og:url"]')?.content, `${canonicalOrigin}/search`, "Search social URL");
-    assert.equal(document.querySelector('meta[property="og:title"]')?.content, "Search | Anshkosh", "Search social title");
+    assert.equal(document.querySelector('meta[property="og:title"]')?.content, "Search — Anshkosh", "Search social title");
   }
 }
 console.log("PASS sitemap, robots, llms.txt, image availability, and authentication/search exclusions");

@@ -16,6 +16,9 @@
 - Cut founder story links and descriptions between words, and mark links in founder content as nofollow.
 - Describe comment checks the same way everywhere: automated first, with people reviewing flagged comments.
 - Show search on the homepage and both dates on journal cards.
+- Use one page title pattern, "Page — Anshkosh", and show category names without emoji.
+- Show the price of each item in the Launch Bundle, and move the free founder call out of the paid services.
+- Link a repeated address once per founder story, and ask founders to disclose paid or promotional posts.
 
 ## Unreleased — default admin session
 

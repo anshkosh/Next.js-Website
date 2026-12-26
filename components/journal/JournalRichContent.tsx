@@ -8,8 +8,15 @@ export default function JournalRichContent({ content, fallback }: { content?: un
   const lines: { children: ReactNode[]; attributes: Attrs }[] = [];
   let current: ReactNode[] = [];
   let key = 0;
+  // A repeated link stays a link once; later mentions are plain text.
+  const linked = new Set<string>();
+  let previousLink: string | undefined;
   for (const op of parsed.data.ops) {
     const attrs = op.attributes ?? {};
+    // Neighbouring pieces of one link, such as a bold word inside it, stay linked.
+    const link = attrs.link && safeJournalLink(attrs.link) && (attrs.link === previousLink || !linked.has(attrs.link)) ? attrs.link : undefined;
+    previousLink = link;
+    if (link) linked.add(link);
     if (typeof op.insert !== "string") {
       if ("image" in op.insert) {
         // Next image optimization would cache private bytes; use the protected route directly.
@@ -29,7 +36,7 @@ export default function JournalRichContent({ content, fallback }: { content?: un
         if (attrs.italic) node = <em>{node}</em>;
         if (attrs.underline) node = <u>{node}</u>;
         if (attrs.strike) node = <s>{node}</s>;
-        if (attrs.link && safeJournalLink(attrs.link)) node = <a href={attrs.link} target="_blank" rel="nofollow ugc noopener noreferrer" className="text-coral-700 underline">{node}</a>;
+        if (link) node = <a href={link} target="_blank" rel="nofollow ugc noopener noreferrer" className="text-coral-700 underline">{node}</a>;
         current.push(<span key={key++}>{node}</span>);
       }
       if (index < parts.length - 1) { lines.push({ children: current, attributes: attrs }); current = []; }

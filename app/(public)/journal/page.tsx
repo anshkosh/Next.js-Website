@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: {
 }) {
   const params = journalListParams(await searchParams);
   return seoMetadata({
-    title: "Journal | Anshkosh — Startup Insights & Founder Stories",
+    title: "Journal: Startup Insights & Founder Stories — Anshkosh",
     description: "Explore articles, founder stories, industry trends, and startup insights from the Anshkosh team.",
     path: journalListHref(params),
   });

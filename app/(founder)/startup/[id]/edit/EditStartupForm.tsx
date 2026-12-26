@@ -20,6 +20,7 @@ import type { Startup } from "@prisma/client";
 import { startupFieldErrors, startupFieldLabel } from "@/lib/startup-wizard";
 import { startupMetadataFields } from "@/lib/startup-metadata";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
+import { categoryLabel } from "@/lib/category-label";
 
 const availableIcons = [
   "Zap", "Shield", "Rocket", "Globe", "Users", "Smartphone", "CheckCircle", "Star", "Heart", 
@@ -295,7 +296,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
           <option value="">Select a category</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
-              {cat.name}
+              {categoryLabel(cat.name)}
             </option>
           ))}
         </select>

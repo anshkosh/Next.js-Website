@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = absoluteUrl(post.canonicalUrl || `/journal/${post.slug}`);
 
   return {
-    title: `${title} | Anshkosh Journal`,
+    title: `${title} — Anshkosh Journal`,
     description,
     keywords: post.metaKeywords.length ? post.metaKeywords : undefined,
     alternates: { canonical },
