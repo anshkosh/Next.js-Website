@@ -711,6 +711,9 @@ test("homepage opens directly and navigation remains usable without entry overla
   await expect(page.getByRole("button", { name: "Search the site", exact: true })).toBeVisible();
   await reveal(page);
   const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  // A 1280px laptop with a browser sidebar and 125% zoom leaves about 980px.
+  await page.setViewportSize({ width: 980, height: 720 });
+  await expect(navigation).toBeVisible();
   await navigation.getByRole("button", { name: "Discover", exact: true }).click();
   await navigation.getByRole("link", { name: "All startups", exact: true }).click();
   await expect(page).toHaveURL(/\/discover$/);

@@ -27,7 +27,7 @@ export default function AccountMenu({ name, email, image }: { name: string; emai
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pr-3 pl-1.5 text-sm font-medium text-gray-800 transition-colors hover:border-gray-300 hover:bg-gray-50"
       >
         <AccountAvatar name={name || email} image={image} />
-        <span className="max-w-32 truncate">{name}</span>
+        <span className="hidden max-w-32 truncate min-[1100px]:inline">{name}</span>
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-500" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">

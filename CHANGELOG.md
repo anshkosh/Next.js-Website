@@ -1,5 +1,9 @@
 # Website changelog
 
+## Unreleased — navigation on laptop screens
+
+- Show the full top navigation from 960px wide instead of 1280px, so laptops keep it with a browser sidebar, a smaller window or 125% zoom. Below 1100px the account button shows only the photo or initial.
+
 ## Unreleased — listing edits in admin
 
 - Let admins correct the text, category, stage, city and founding year of a published listing from Startups in admin. The earlier text is kept, and an edit waits if the founder has changes in review. Adds the `StartupStaffEdit` table.
