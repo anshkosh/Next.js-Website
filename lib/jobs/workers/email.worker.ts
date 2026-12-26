@@ -5,6 +5,8 @@ import { renderEmailTemplate, getSubject, TemplateName } from "@/lib/email/templ
 import { logger } from "@/lib/logger";
 import { toPlainText } from "@react-email/components";
 import { emailPreferenceAllows } from "@/lib/email/preferences";
+import { newsletterEmailLimitKey } from "@/lib/newsletter";
+import { releaseRateLimit } from "@/lib/utils/rate-limit";
 
 export const emailWorker = new Worker(
   "email",
@@ -29,6 +31,12 @@ export const emailWorker = new Worker(
       logger.info("Email sent successfully", { jobId: job.id, template });
     } catch (error) {
       logger.error(`Failed to send email for job ${job.id}`, { error });
+      // Let the address sign up again once every try has failed. After a timeout the
+      // email may still have been accepted, so the daily limit stays.
+      const lastTry = job.attemptsMade + 1 >= (job.opts.attempts ?? 1);
+      if (lastTry && job.data.template === "newsletter_confirmation" && (error as Error)?.name !== "TimeoutError") {
+        await releaseRateLimit(newsletterEmailLimitKey(job.data.to));
+      }
       throw error;
     }
   },

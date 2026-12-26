@@ -1,5 +1,11 @@
 # Website changelog
 
+## Unreleased — newsletter signup that can be retried
+
+- Let an address sign up for the newsletter again when its confirmation email could not be sent. Before, it was held for 24 hours while the form still said to check the inbox. An address still gets at most one confirmation a day.
+- Show a message beside the newsletter consent box when Join is pressed without ticking it, and say what to do if no confirmation email arrives.
+- Record the email provider's reason code when it refuses a message.
+
 ## Unreleased — Startup Wall on one screen
 
 - Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger tile in the middle. The floating Contact button is hidden on this page so it does not cover startups.
