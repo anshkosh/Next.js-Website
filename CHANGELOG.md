@@ -1,5 +1,9 @@
 # Website changelog
 
+## Unreleased — Startup Wall on one screen
+
+- Fit the whole Startup Wall on one screen without scrolling. Every tile shrinks as more startups join. Startups with an active paid placement, and 24-hour spotlights, get a much larger tile in the middle. The floating Contact button is hidden on this page so it does not cover startups.
+
 ## Unreleased — comment dates and lighter public pages
 
 - Show comment and founder update dates in India time on the server and in the browser, so a date no longer changes as the page loads.

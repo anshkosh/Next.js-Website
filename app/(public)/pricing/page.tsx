@@ -28,7 +28,7 @@ export default function PricingPage() {
       <p className="mt-2 text-xs text-gray-600">Booked on Calendly</p>
     </section>
     <section className="mt-12 max-w-3xl"><h2 className="font-heading text-2xl font-bold">How paid placement works</h2>
-      <p className="mt-3 text-gray-700">Featured startups are marked &apos;Featured · Paid placement&apos;. Featuring doesn&apos;t change votes, the leaderboard or review decisions, and it isn&apos;t an endorsement. After you buy, email <a className="underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> and we&apos;ll confirm the details. Refund terms are on each product page.</p>
+      <p className="mt-3 text-gray-700">Featured startups are marked &apos;Featured · Paid placement&apos; on Discover. If they are on the Startup Wall, they get a larger tile there. Featuring doesn&apos;t change votes, the leaderboard or review decisions, and it isn&apos;t an endorsement. After you buy, email <a className="underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> and we&apos;ll confirm the details. Refund terms are on each product page.</p>
     </section>
   </div>;
 }

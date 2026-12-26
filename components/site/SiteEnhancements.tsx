@@ -88,7 +88,7 @@ export function SiteEnhancements() {
 
   return (
     <>
-      {!isFounderWorkspace && !cookiesVisible && pathname !== "/contact" && <div className="fixed bottom-5 right-5 z-40 hidden flex-col gap-3 md:flex print:hidden">
+      {!isFounderWorkspace && !cookiesVisible && pathname !== "/contact" && pathname !== "/startup-wall" && <div className="fixed bottom-5 right-5 z-40 hidden flex-col gap-3 md:flex print:hidden">
         <a href="/contact" aria-label="Contact Anshkosh" className="group flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-coral-600 px-4 py-3 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-coral-700">
           <MessageCircle size={18} aria-hidden="true" />
           <span className="hidden sm:inline">Contact us</span>

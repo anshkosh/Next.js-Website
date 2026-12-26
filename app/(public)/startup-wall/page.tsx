@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { seoMetadata } from "@/lib/seo";
 import { visibleWallStartupWhere, orderWallTiles } from "@/lib/startup-wall";
 import { categoryLabel } from "@/lib/category-label";
+import { isPaidFeatured } from "@/lib/founder-services";
 export const dynamic = "force-dynamic";
 export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", description: "Discover startups through their logos and creatives. Visit a startup profile to learn more.", path: "/startup-wall" });
 export default async function StartupWallPage() {
@@ -13,7 +14,7 @@ export default async function StartupWallPage() {
   const placements = process.env.DATABASE_URL ? await db.featuredStartup.findMany({
     where: { startup: visibleWallStartupWhere, OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }], AND: [{ OR: [{ featuredFrom: null }, { featuredFrom: { lte: now } }] }] },
     select: { sortOrder: true, featuredUntil: true, startup: {
-      select: { id: true, name: true, slug: true, logoUrl: true, wallImageUrl: true, wallOptIn: true, category: { select: { name: true } } },
+      select: { id: true, name: true, slug: true, logoUrl: true, wallImageUrl: true, wallOptIn: true, featuredFrom: true, featuredUntil: true, category: { select: { name: true } } },
     } },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
   }) : [];
@@ -23,10 +24,11 @@ export default async function StartupWallPage() {
     featuredEntry: { sortOrder, featuredUntil },
   }));
   const tiles = orderWallTiles(rows, now).filter(row => row.wallImageUrl || row.logoUrl);
-  const wallItems = tiles.map(({ category, featuredEntry, ...startup }) => ({
+  const wallItems = tiles.map(({ category, featuredEntry, featuredFrom, featuredUntil, ...startup }) => ({
     ...startup,
     category: categoryLabel(category.name),
-    spotlight: !!featuredEntry?.featuredUntil && featuredEntry.featuredUntil > now,
+    promotion: isPaidFeatured({ featuredFrom, featuredUntil }, now) ? "paid" as const
+      : featuredEntry?.featuredUntil && featuredEntry.featuredUntil > now ? "spotlight" as const : null,
   }));
   const session = process.env.DATABASE_URL ? await auth.api.getSession({ headers: await headers() }) : null;
   let promoteHref: string | null = loginHref("/startup-wall");
