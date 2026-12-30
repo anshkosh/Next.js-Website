@@ -1,5 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import PolicyReminder from "@/components/site/PolicyReminder";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -10,6 +11,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         Skip to main content
       </a>
       <Header />
+      <PolicyReminder />
       <main id="main-content" className="flex-1">
         {children}
       </main>
