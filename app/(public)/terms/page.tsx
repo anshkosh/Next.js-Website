@@ -21,6 +21,10 @@ const sections = [
   { title: "Reporting and takedown", paragraphs: [
     "Email hello@anshkosh.com with the page link, the content and your reason for reporting it. We review valid notices and act on applicable court orders and lawful government directions. We may restrict or remove content that violates these terms or law. Ask the Grievance Officer to review a decision. If you disagree with the decision or your grievance remains unresolved within the applicable period, you may appeal to the Grievance Appellate Committee under Rule 3A. The rule specifies 30 days from receipt of the officer’s communication.",
   ] },
+  { title: "Policy and safety reminders", paragraphs: [
+    "If you breach these terms or our policies, we may immediately suspend access or remove or disable the content. If your conduct violates the law, you may face penalties under applicable law. Where the law requires an offence to be reported, it must be reported to the appropriate authority.",
+    "Our Privacy Notice explains how we handle personal information. Review it and these terms for the rules that apply to your use of Anshkosh.",
+  ] },
   { title: "Suspension and termination", paragraphs: [
     "You may delete your account in settings or contact us for help. We may suspend or terminate access for serious or repeated violations, abuse or legal requirements. Contact the Grievance Officer if you believe a decision was mistaken.",
   ] },
