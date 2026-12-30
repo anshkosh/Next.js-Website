@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Preservation migration and rollback-only SQL checks passed in disposable PostgreSQL. Next connect worker expiry and media protection, align deletion disclosures and run full checks. Confirm operator details and migration/runtime role separation before release.
+Implemented restricted cleanup and upload checks. Disposable SQL checks and 38 focused tests passed. Next align deletion text and run verification. Confirm public operator details and database role separation before release.
 
 ## 30 December 2026 — batch 3 drafts
 

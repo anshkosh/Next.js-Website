@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ list: vi.fn(), find: vi.fn(), remove: vi.fn(), rotate: vi.fn(), lock: vi.fn(), send: vi.fn(), owner: vi.fn(), reserve: vi.fn(), transaction: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { mediaUpload: { findMany: m.list, updateMany: m.rotate }, $transaction: m.transaction } }));
+vi.mock("@/lib/db", () => ({ db: { $queryRaw: m.list, mediaUpload: { updateMany: m.rotate }, $transaction: m.transaction } }));
 vi.mock("@/lib/storage/r2", () => ({ r2: { send: m.send } }));
 vi.mock("@/lib/uploads/safety", () => ({ reserveUpload: m.reserve, UploadError: class extends Error { constructor(message: string, public status: number) { super(message); } } }));
 import { eraseQueuedAccountMedia, isErasableUploadKey } from "@/lib/account-media-erasure";
@@ -9,6 +9,7 @@ import { storeUpload } from "@/lib/uploads/store";
 beforeEach(() => {
   vi.resetAllMocks();
   m.transaction.mockImplementation((fn: (tx: object) => unknown) => fn({ $queryRaw: m.lock, mediaUpload: { findUnique: m.find, delete: m.remove }, user: { findUnique: m.owner } }));
+  m.lock.mockResolvedValue([{ held: false }]);
   m.list.mockResolvedValue([{ id: "upload", userId: "member" }]);
   m.find.mockResolvedValue({ id: "upload", key: "gallery/owned.webp", erasureRequestedAt: new Date() });
   m.reserve.mockResolvedValue({ id: "upload" }); m.owner.mockResolvedValue({ id: "member", banned: false });
@@ -25,6 +26,14 @@ it("retains failed work and rotates it behind untouched uploads for the next att
   expect(await eraseQueuedAccountMedia()).toEqual({ attempted: 1, removed: 0, remainingFromBatch: 1 });
   expect(m.remove).not.toHaveBeenCalled();
   expect(m.rotate).toHaveBeenCalledWith({ where: { id: "upload", erasureRequestedAt: { not: null } }, data: { erasureAttempts: { increment: 1 } } });
+});
+it("rechecks a legal hold under the upload lock and fails closed if the result is missing", async () => {
+  for (const result of [[{ held: true }], []]) {
+    m.lock.mockResolvedValueOnce([]).mockResolvedValueOnce(result);
+    expect((await eraseQueuedAccountMedia()).removed).toBe(0);
+  }
+  expect(m.send).not.toHaveBeenCalled();
+  expect(m.remove).not.toHaveBeenCalled();
 });
 it("never erases a live or unmarked upload", async () => {
   m.find.mockResolvedValue({ id: "upload", key: "gallery/owned.webp", erasureRequestedAt: null });
