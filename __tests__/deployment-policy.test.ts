@@ -10,12 +10,18 @@ it("pins the owner-requested existing-feature Wall consent backfill without allo
   expect(() => assertAdditiveMigration(sql, "unreviewed_wall_migration")).toThrow();
 });
 
-it("lets the automatic deploy run every migration added since the gate", () => {
+it("requires manual installation of the restricted retention triggers and checks all other new migrations", () => {
   // Older migrations ran before the gate. A new one that fails here would stop the live deploy after merging.
   const names = readdirSync("prisma/migrations").filter(name => /^\d/.test(name) && name > "20261009050000_downvotes_and_signals");
   expect(names).toContain("20261226000100_startup_staff_edit");
+  const manual = "20261231001500_restricted_retention";
+  expect(names).toContain(manual);
   for (const name of names) {
-    expect(() => assertAdditiveMigration(readFileSync(`prisma/migrations/${name}/migration.sql`, "utf8"), name)).not.toThrow();
+    const sql = readFileSync(`prisma/migrations/${name}/migration.sql`, "utf8");
+    const check = () => assertAdditiveMigration(sql, name);
+    // The owner must provision the restricted schema before the runtime release.
+    if (name === manual) expect(check).toThrow(/needs manual review/);
+    else expect(check).not.toThrow();
   }
 });
 

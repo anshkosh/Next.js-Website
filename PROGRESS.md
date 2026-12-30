@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-UI checks, typecheck and focused lint passed. Full suite identified a manual-review-only migration. Next separate the database installation from automatic migrations and retest without weakening the deployment gate.
+Kept the migration in Prisma and verified the existing deployment policy rejects automatic installation. Focused checks passed. Next run the full suite and verify the combined local draft. Confirm operator details and database roles before release.
 
 ## 30 December 2026 — batch 3 drafts
 
