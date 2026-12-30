@@ -30,6 +30,7 @@ import { cityName } from "@/lib/startup-metadata";
 import { pageNumber } from "@/lib/pagination";
 import { PUBLIC_UPDATES_PAGE_SIZE, updatesPageHref } from "@/lib/public-updates";
 import { categoryLabel } from "@/lib/category-label";
+import HitchensDescription from "@/components/startup/HitchensDescription";
 
 // Visitor-specific cookies must be read at request time, including for new slugs.
 export const dynamic = "force-dynamic";
@@ -345,7 +346,7 @@ export default async function StartupDetailPage(props: {
               What is {startup.name}?
             </h2>
             <div className="prose prose-lg max-w-none text-gray-700 whitespace-pre-wrap">
-              {startup.description}
+              {startup.slug === "hitchens-ai" ? <HitchensDescription description={startup.description} /> : startup.description}
             </div>
           </div>
 
