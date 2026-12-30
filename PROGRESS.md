@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Kept the migration in Prisma and verified the existing deployment policy rejects automatic installation. Focused checks passed. Next run the full suite and verify the combined local draft. Confirm operator details and database roles before release.
+Draft corrections complete for verified facts, beta withdrawal and prospective retention. Passed 1,065 tests (2 skipped), typecheck, lint and isolated PostgreSQL checks. Before publication confirm public operator name and postal address, vendor settings and actual coverage. Retention installation requires separate review and non-owner runtime roles. No live changes applied.
 
 ## 30 December 2026 — batch 3 drafts
 
