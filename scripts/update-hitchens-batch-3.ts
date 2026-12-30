@@ -9,19 +9,12 @@ const links = "iPhone: https://apps.apple.com/in/app/hitchens-ai-dating-coach/id
 async function main() {
   const row = await db.startup.findUnique({ where: { slug: "hitchens-ai" } });
   if (!row || row.name !== "Hitchens AI" || row.status !== "LIVE") throw new Error("Expected live Hitchens AI listing");
-  const replaceBeta = (value: string | null) => {
-    if (!value) throw new Error("Expected existing listing text");
-    const sentences = value.split(/(?<=[.!?])\s+|\n+/);
-    let replaced = 0;
-    const result = sentences.map(sentence => {
-      if (/\b(testing|tested|closed beta|invite-only beta)\b/i.test(sentence)) { replaced++; return copy; }
-      return sentence;
-    }).join(" ");
-    if (replaced !== 1) throw new Error("Expected one beta sentence; review manually");
-    return result;
+  const replaceBeta = (value: string | null, sentence: string) => {
+    if (!value || value.split(sentence).length !== 2) throw new Error("Expected beta sentence missing or repeated; review manually");
+    return value.replace(sentence, copy);
   };
-  const description = `${replaceBeta(row.description)}\n\n${links}`;
-  const tractionEvidence = replaceBeta(row.tractionEvidence);
+  const description = `${replaceBeta(row.description, "The mobile app is in testing.")}\n\n${links}`;
+  const tractionEvidence = replaceBeta(row.tractionEvidence, "The mobile app is being tested through a closed beta.");
   if (!process.argv.includes("--apply")) { console.log("Preview validated for Hitchens AI. Supply --apply and STAFF_ACTOR_ID to save."); return; }
   const actorId = process.env.STAFF_ACTOR_ID;
   if (!actorId) throw new Error("STAFF_ACTOR_ID required");
