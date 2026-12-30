@@ -1,3 +1,4 @@
+import { OperatorDetails } from "@/components/content/OperatorDetails";
 import Link from "next/link";
 import { GrievanceOfficer } from "@/components/content/GrievanceOfficer";
 import { seoMetadata } from "@/lib/seo";
@@ -9,17 +10,17 @@ export const metadata = seoMetadata({
   path: "/privacy",
 });
 
-// Replace the city with the registered office address once the company is registered.
 const dataRows = [
   ["Account", "Name, email, credentials and session data to create and secure your account", "Until account deletion, subject to statutory retention"],
+  ["Connected workspace", "Private planning and launch drafts saved on our servers for your startup", "Until replaced or permanently deleted with the startup or account, subject to legal retention"],
   ["Startup submission", "Profile, team, links, media and contact details for review and publication", "Until deletion or removal, subject to statutory retention"],
   ["Comments", "Display name, email and text for moderation and founder replies", "Until removed; pending receipt cookie 7 days"],
-  ["Contact form", "Contact details and message to answer your inquiry", "[confirm contact retention period]"],
+  ["Contact form", "Contact details and message to answer your inquiry", "While handling your inquiry and related follow-up, subject to required records"],
   ["Beta requests", "Name, email, startup, note and consent record to route requests", "Pending 90 days, approved 180 days; closed consent records 1 year"],
   ["Newsletter", "Email and consent timestamps to confirm and send updates", "Withdrawn or unconfirmed records 180 days"],
   ["Votes and cookies", "Visitor identifier, votes and security data to remember votes and prevent abuse", "Vote cookie up to 1 year; optional referral cookie 30 days"],
-  ["Page speed and errors", "Page, timing, errors, browser and IP for performance monitoring", "[confirm Grafana retention period]"],
-  ["Founder calls", "Name, email and booking answers to arrange a call", "[confirm Calendly retention period]"],
+  ["Page speed and errors", "Page, timing, errors, browser and IP for performance monitoring", "Depends on the retention settings of our Grafana service"],
+  ["Founder calls", "Name, email and booking answers to arrange a call", "Depends on the booking record and Calendly retention settings"],
 ];
 
 const sections = [
@@ -27,7 +28,7 @@ const sections = [
     "Brevo delivers email and manages newsletter subscriptions, using addresses and message or consent details. Google provides optional sign-in using account identity and email. Payhip handles purchases on its own checkout, including payment and order details.",
     "Cloudflare Workers AI checks submitted public text and display names. Cloudflare Turnstile checks browser and request information for automated abuse. Calendly receives your name, email and booking answers when you book a founder call.",
     "Grafana Faro receives performance and error reports when analytics is enabled. Our VPS hosts the application and PostgreSQL database, which store account, submission and request records. Cloudflare R2 stores uploaded media and file metadata.",
-    "Processing locations depend on the service and configuration. Data may be transferred outside India. Hosting and database location: [confirm country]. R2 location: [confirm country or region]. Brevo: [confirm countries]. Google: [confirm countries]. Cloudflare: [confirm countries]. Grafana: [confirm region]. Calendly: [confirm countries]. Payhip: [confirm countries].",
+    "Processing and storage locations vary by provider and service configuration and may include countries outside India. Email hello@anshkosh.com for details about where a particular record is processed or how long it is kept.",
   ] },
   { title: "Account downloads and deletion", paragraphs: [
     "Account settings offers a JSON download of your account profile, preferences, linked sign-in provider names, owned startups, journal content and upload links. File attachments are downloaded separately. Passwords, sign-in tokens, internal security or moderation records, other people's comments and beta applicants' contact details are excluded. Only records linked to your account are included; anonymous voting/comment records, beta applications to other startups and newsletter subscriptions are managed separately.",
@@ -60,8 +61,8 @@ const sections = [
     "We use automated text safety checks through Cloudflare Workers AI, alongside human review, for comments, founder replies, startup updates and founder journal entries submitted for public publication. Submitted text and display names, where applicable, are sent for this check. Comment email fields, account credentials, private journal drafts and uploaded file bytes are not sent to the AI moderation service. We keep review outcomes and limited operational metadata. Automated checks can make mistakes; contact hello@anshkosh.com to ask for human reconsideration.",
   ] },
   { title: "Founder tools and drafts", paragraphs: [
-    "Launch Support tools work without an account. Shared startup details, planning drafts, validation notes, runway inputs and submission-tracker data are saved in local browser storage on this device when storage is available. Checklist progress is also saved locally. Shared details can appear across the tools in the same browser; drafts do not automatically sync to another device or account. Signed-in accounts and signed-out visitors use separate draft keys. Signing out removes free-tool drafts from this browser; download anything you want to keep first. If cleanup is blocked, the sign-out page tells you to clear site storage before sharing the device.",
-    "Standalone tools keep drafts in your browser. In a connected startup workspace, signed-in founders can save and retrieve tool drafts on our servers. These drafts are private to the startup workspace and are not published automatically. They remain until replaced or the startup or account is removed, subject to applicable retention requirements. The current account download does not include connected tool drafts. If browser storage is unavailable, some tools keep a temporary draft for the current visit and display a warning. Download any results you want to keep before leaving.",
+    "Standalone Launch Support tools work without an account. Shared startup details, planning drafts, validation notes, runway inputs and submission-tracker data are saved in local browser storage on this device when storage is available. Checklist progress is also saved locally. Shared details can appear across the tools in the same browser; drafts do not automatically sync to another device or account. Signed-in accounts and signed-out visitors use separate draft keys. Signing out removes free-tool drafts from this browser; download anything you want to keep first. If cleanup is blocked, the sign-out page tells you to clear site storage before sharing the device.",
+    "Standalone tools keep drafts in your browser. In a connected startup workspace, we automatically save tool edits on our servers so you can return to them on another device. Signing out or clearing browser storage does not delete these server copies. These drafts are private to the startup workspace and are not published automatically. They remain until replaced or the startup or account is permanently deleted, subject to applicable retention requirements. The current account download does not include connected tool drafts. If browser storage is unavailable, some tools keep a temporary draft for the current visit and display a warning. Download any results you want to keep before leaving.",
     "The launch-card maker reads a selected logo in your browser to create the graphic. That logo is not uploaded or saved between visits. This is different from uploading media through an account’s startup submission form.",
     "Copy and download controls create materials you can save or share yourself. Use a tool’s clear or reset control where provided, or remove this site’s storage in your browser settings. Clear drafts before changing startups or sharing a device. Clearing browser drafts does not delete your account, submitted profiles or saved downloads.",
   ] },
@@ -73,7 +74,7 @@ const sections = [
     "Where Cloudflare Turnstile is shown, it may process browser and request information to check for automated activity. Hosting, database, file storage and email services process the information needed to deliver their respective functions.",
   ] },
   { title: "Page speed and error reports", paragraphs: [
-    "We use Grafana Faro, a service of Grafana Labs, to learn how fast pages load and when something breaks in the browser. Reports go to Grafana Labs' servers [confirm region] and contain the page visited, loading times, error messages, browser and device type, and a random identifier kept only until you close the tab. As with any web request, Grafana Labs' servers also receive your IP address.",
+    "We use Grafana Faro, a service of Grafana Labs, to learn how fast pages load and when something breaks in the browser. Reports go to Grafana Labs' servers and contain the page visited, loading times, error messages, browser and device type, and a random identifier kept only until you close the tab. As with any web request, Grafana Labs' servers also receive your IP address.",
     "Our report filter removes selected email addresses, URL query strings and identifiers. Error messages and page paths may still contain personal information. Avoid putting personal details in URLs or error messages. We configure Faro without console capture or session replay. Faro and the first-source cookie run only after you choose OK. Turn off analytics using Cookie choices in the footer at any time. Browsers that send a Do Not Track or Global Privacy Control signal are left out.",
   ] },
   { title: "How information is used", paragraphs: [
@@ -103,8 +104,8 @@ export default function PrivacyPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-500">Pilot privacy notice</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Privacy Notice</h1>
         <LegalMeta>
-          <p>Updated 30 December 2026</p>
-          <p>Data fiduciary and operator: Anshkosh [confirm legal operator name], Hyderabad, Telangana, India</p>
+          <p>Updated 31 December 2026</p>
+          <p>Data fiduciary and operator: <OperatorDetails /></p>
           <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
         <p className="mb-8 text-base leading-relaxed text-gray-600">This notice describes personal information used for the Anshkosh startup discovery pilot, including accounts, discussions, voting, beta tester requests and free founder tools. The beta tester consent notice gives the specific details shown when you submit a tester request.</p>

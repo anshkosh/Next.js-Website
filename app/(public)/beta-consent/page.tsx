@@ -1,3 +1,4 @@
+import { OperatorDetails } from "@/components/content/OperatorDetails";
 import Link from "next/link";
 import { seoMetadata } from "@/lib/seo";
 import { LegalContents, LegalMeta } from "@/components/content/LegalHeader";
@@ -15,8 +16,8 @@ export default function BetaTesterConsentPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-600">BETA TESTER DATA NOTICE</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Beta Tester Consent Notice</h1>
         <LegalMeta>
-          <p>Updated 30 December 2026</p>
-          <p>Data fiduciary: Anshkosh [confirm legal operator name], Hyderabad, Telangana, India</p>
+          <p>Updated 31 December 2026</p>
+          <p>Data fiduciary: <OperatorDetails /></p>
           <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
         <p className="mb-10 text-lg leading-relaxed text-gray-600">Read this notice before asking to test a product. It explains what Anshkosh collects, what the startup founder can see, and what happens if your request is approved.</p>

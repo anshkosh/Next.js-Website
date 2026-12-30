@@ -1,3 +1,4 @@
+import { OperatorDetails } from "@/components/content/OperatorDetails";
 import Link from "next/link";
 import { GrievanceOfficer } from "@/components/content/GrievanceOfficer";
 import { seoMetadata } from "@/lib/seo";
@@ -9,7 +10,6 @@ export const metadata = seoMetadata({
   path: "/terms",
 });
 
-// Replace the city with the registered office address once the company is registered.
 const sections = [
   { title: "Eligibility", paragraphs: [
     "You must be 18 or older to create an account, submit a startup, comment or request beta access. By confirming your age you agree to use the platform lawfully and keep your account details accurate.",
@@ -84,8 +84,8 @@ export default function TermsPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-600">PILOT TERMS</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Terms of Service</h1>
         <LegalMeta>
-          <p>Updated 30 December 2026</p>
-          <p>Operator: Anshkosh [confirm legal operator name], Hyderabad, Telangana, India</p>
+          <p>Updated 31 December 2026</p>
+          <p>Operator: <OperatorDetails /></p>
           <p>Questions: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
         <LegalContents titles={[...sections.map(section => section.title), "Contact", "Grievance Officer"]} />
