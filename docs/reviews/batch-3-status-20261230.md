@@ -11,7 +11,7 @@ Code changes remain in draft. The Hitchens listing was updated through the autho
 | H4 | Fixed | FAQ answers and matching JSON-LD are present in server-rendered HTML. Google Rich Results Test remains unverified. |
 | M1 | Fixed | Animated digits are hidden from assistive technology. |
 | M2 | Fixed | Repeated links are hidden from keyboard and screen readers, with neutral icons and motion preferences respected. |
-| M3 | Not done | Pilot Pack contents need Rinu's confirmation. Pricing and links are unchanged. |
+| M3 | Fixed | Explained each bundle component using the linked [Payhip bundle](https://payhip.com/b/g5MGy), [Founder Kit](https://payhip.com/b/Tma2R) and [Pilot Pack](https://payhip.com/b/adZH9) descriptions. Prices and purchase links are unchanged. |
 | M4 | Fixed | Privacy names Calendly and Cloudflare Turnstile and describes their roles. |
 | M5 | Fixed | Preserved the headline with a space between sentences. |
 | L1 | Fixed | Competition ranking skips tied positions and leaves nonpositive scores unranked. |

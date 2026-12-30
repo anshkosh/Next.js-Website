@@ -19,6 +19,11 @@ export default function PricingPage() {
       <h3 className="font-heading text-2xl font-bold">{offer.title}</h3>
       <p className="mt-3 text-xl font-semibold text-coral-700">{offer.price}</p>
       <p className="mb-6 mt-3 text-gray-700">{offer.description}</p>
+      {offer.title === "Launch Bundle" && <ul className="mb-6 list-disc space-y-2 pl-5 text-sm text-gray-700">
+        <li>Founder Kit helps you interview customers and test an offer over 14 days with scripts and workbooks.</li>
+        <li>For B2B SaaS founders, the Pilot Pack includes a handbook, seven editable templates and a cost estimator to scope a trial, agree success measures and record the buying decision.</li>
+        <li>Featured Week gives your published profile 7 days in the Featured row and one social post.</li>
+      </ul>}
       <a href={offer.url} target="_blank" rel="noopener" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-xl bg-coral-600 px-4 font-semibold text-white hover:bg-coral-700">{offer.button}</a>
       <p className="mt-2 text-xs text-gray-600">{offer.note}</p>
     </article>)}</div>
