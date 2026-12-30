@@ -88,7 +88,7 @@ export default async function Footer() {
 
         {/* Right padding keeps this text clear of the floating Contact and back-to-top buttons. */}
         <div className="mt-10 flex flex-col gap-3 border-t border-gray-200 pt-6 text-xs text-gray-600 sm:flex-row sm:items-center sm:justify-between md:pr-40">
-          <p>© 2026 Anshkosh. All rights reserved. · <a href="mailto:hello@anshkosh.com" className="underline-offset-2 hover:text-coral-700 hover:underline">hello@anshkosh.com</a> · Hyderabad, Telangana, India · <CookieChoicesLink /></p>
+          <p>© 2026 Anshkosh. All rights reserved. · <a href="mailto:hello@anshkosh.com" className="underline-offset-2 hover:text-coral-700 hover:underline">hello@anshkosh.com</a> · Hyderabad, India · <CookieChoicesLink /></p>
           <p>This platform is an early-access pilot. Listing is free. Optional paid founder services are sold on Payhip; see <Link href="/pricing" className="underline">Pricing</Link>.</p>
         </div>
       </div>
