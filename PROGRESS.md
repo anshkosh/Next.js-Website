@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Added withdrawal for pending and approved requests and preserved consent v3. Beta tests and typecheck passed. Next implement restricted retention and verify integration. Public operator details still unconfirmed.
+Preservation migration and rollback-only SQL checks passed in disposable PostgreSQL. Next connect worker expiry and media protection, align deletion disclosures and run full checks. Confirm operator details and migration/runtime role separation before release.
 
 ## 30 December 2026 — batch 3 drafts
 
