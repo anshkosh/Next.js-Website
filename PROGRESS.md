@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Implemented restricted cleanup and upload checks. Disposable SQL checks and 38 focused tests passed. Next align deletion text and run verification. Confirm public operator details and database role separation before release.
+Aligned privacy, account closure and receipt wording with restricted retention. All 31 focused checks passed. Next run full tests, typecheck and lint. Confirm operator values, permissions and actual retention settings before release.
 
 ## 30 December 2026 — batch 3 drafts
 

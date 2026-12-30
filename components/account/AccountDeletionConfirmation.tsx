@@ -15,7 +15,7 @@ export default function AccountDeletionConfirmation() {
 
   return <section role="status" className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
     <h1 className="font-heading text-2xl font-bold text-gray-900">Your account has been deleted</h1>
-    <p className="mt-3 text-sm leading-relaxed text-gray-600">Your account and owned content are removed, and all sessions are revoked. Upload removal is queued and retried if needed. Backups are not erased immediately; contact us about retained backup copies. Clear this site’s browser storage to remove device-only drafts.</p>
+    <p className="mt-3 text-sm leading-relaxed text-gray-600">Your account and owned content have been removed from the active service and all sessions revoked. Upload removal is queued. Limited registration details and specified moderation evidence, including covered files, remain restricted for 180 days from closure or removal, or longer under a lawful hold. See our <Link href="/privacy" className="underline">Privacy Notice</Link> for details. Backups are not erased immediately; contact us about retained backup copies. Clear this site’s browser storage to remove device-only drafts.</p>
     <Link href="/" className="mt-4 inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-4">Return to Anshkosh</Link>
   </section>;
 }
