@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Updated draft notices and removed unverified provider placeholders. Operator identity and address still need approved values. Next implement beta withdrawal and restricted retention, then verify locally.
+Updated public disclosures and implemented withdrawal actions. All 16 focused beta tests passed. Next connect withdrawal UI, implement restricted retention, and verify. Operator name and address still need confirmation.
 
 ## 30 December 2026 — batch 3 drafts
 
