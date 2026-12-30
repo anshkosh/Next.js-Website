@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Aligned privacy, account closure and receipt wording with restricted retention. All 31 focused checks passed. Next run full tests, typecheck and lint. Confirm operator values, permissions and actual retention settings before release.
+UI checks, typecheck and focused lint passed. Full suite identified a manual-review-only migration. Next separate the database installation from automatic migrations and retest without weakening the deployment gate.
 
 ## 30 December 2026 — batch 3 drafts
 
