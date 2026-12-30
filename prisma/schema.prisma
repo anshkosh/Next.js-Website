@@ -707,6 +707,10 @@ model ContentRemoval {
 model StaffActivity {
   id        String   @id @default(cuid())
   actorId   String?
+  actorName String?  @db.VarChar(200)
+  actorRole String?  @db.VarChar(40)
+  subjectKind String? @db.VarChar(40)
+  itemId    String?
   action    String   @db.VarChar(80)
   target    String   @db.VarChar(200)
   subjectId String?

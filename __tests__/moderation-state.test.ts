@@ -4,7 +4,8 @@ const mock = vi.hoisted(() => ({ session: vi.fn(), update: vi.fn(), queue: vi.fn
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: mock.session } } }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/db", () => { const tx = { startup: { update: mock.update } }; return { db: { ...tx, $transaction: async (fn: (tx: object) => unknown) => fn(tx) } }; });
+vi.mock("@/lib/staff-activity", () => ({ recordStaffActivity: vi.fn() }));
+vi.mock("@/lib/db", () => { const tx = { $queryRaw: vi.fn(), startup: { update: mock.update, findFirst: vi.fn().mockResolvedValue(null) } }; return { db: { ...tx, $transaction: async (fn: (tx: object) => unknown) => fn(tx) } }; });
 vi.mock("@/lib/notification-outbox", () => ({ storeNotification: async () => ({ id: "event" }), deliverNotification: async () => { try { await mock.queue(); return true; } catch { return false; } } }));
 vi.mock("@/lib/jobs/queues", () => ({ emailQueue: { add: mock.queue } }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));

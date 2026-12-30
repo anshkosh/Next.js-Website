@@ -18,7 +18,8 @@
 .tile:focus-visible { z-index: 3; outline: 3px solid #171717; outline-offset: -4px; }
 .tilePromoted::after { position: absolute; inset: 0; border: clamp(2px, 1.5cqmin, 4px) solid #e8521e; content: ""; pointer-events: none; }
 .tilePromoted .logoFrame { max-width: 360px; max-height: 360px; }
-.tilePromoted .name { font-size: clamp(.72rem, 9cqmin, 1.35rem); }
+.tilePromoted .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; font-size: clamp(.72rem, 9cqmin, 1.35rem); white-space: normal; overflow-wrap: anywhere; }
+.tilePromoted .nameplate { height: auto; min-height: clamp(17px, 21cqh, 36px); padding-block: 3px; }
 .tileMedia { position: absolute; inset: 0 0 clamp(17px, 21cqh, 36px); display: grid; padding: 5cqmin; place-items: center; }
 .logoFrame { position: relative; display: grid; width: 100%; height: 100%; max-width: 220px; max-height: 220px; place-items: center; }
 .logo { object-fit: contain; }

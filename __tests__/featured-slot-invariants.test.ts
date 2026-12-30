@@ -2,17 +2,18 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 vi.mock("@/lib/db", () => ({ db: {} }));
-import { featurePermanentStartup, featureLatestLiveStartup, placePublicStartup, reorderFeaturedEntries } from "@/lib/featured-startup-store";
+import { placeApprovedStartup, featurePermanentStartup, featureLatestLiveStartup, placePublicStartup, reorderFeaturedEntries } from "@/lib/featured-startup-store";
 
 const tx = {
   $queryRaw: vi.fn(), startup: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
-  featuredStartup: { aggregate: vi.fn(), upsert: vi.fn(), findMany: vi.fn(), update: vi.fn() },
+  featuredStartup: { findUnique: vi.fn(), create: vi.fn(), aggregate: vi.fn(), upsert: vi.fn(), findMany: vi.fn(), update: vi.fn() },
 };
 const client = { $transaction: async (operation: (tx: object) => unknown) => operation(tx) } as unknown as Pick<PrismaClient, "$transaction">;
 beforeEach(() => {
   vi.resetAllMocks(); tx.$queryRaw.mockResolvedValue([]);
   tx.startup.findUnique.mockResolvedValue({ id: "live", name: "Live" });
   tx.startup.findFirst.mockResolvedValue({ id: "live" });
+  tx.featuredStartup.findUnique.mockResolvedValue(null);
   tx.featuredStartup.aggregate.mockResolvedValue({ _min: { sortOrder: 0 }, _max: { sortOrder: 4 } });
 });
 it("takes the global allocation lock before calculating placement order", async () => {
@@ -59,4 +60,22 @@ it("updates the changed positions in the same locked transaction", async () => {
   expect(tx.featuredStartup.update.mock.calls.map(([arg]) => arg)).toEqual([
     { where: { id: "b" }, data: { sortOrder: 0 } }, { where: { id: "a" }, data: { sortOrder: 1 } },
   ]);
+});
+
+it("appends an approved eligible startup without replacing existing placements", async () => {
+  await placeApprovedStartup(tx as unknown as Parameters<typeof placeApprovedStartup>[0], "live");
+  expect(tx.featuredStartup.create).toHaveBeenCalledWith({ data: { startupId: "live", sortOrder: 5 } });
+  expect(tx.startup.update).not.toHaveBeenCalled();
+});
+it("does not place an ineligible or already assigned startup", async () => {
+  tx.startup.findFirst.mockResolvedValueOnce(null);
+  await placeApprovedStartup(tx as unknown as Parameters<typeof placeApprovedStartup>[0], "withdrawn");
+  tx.featuredStartup.findUnique.mockResolvedValueOnce({ id: "existing" });
+  await placeApprovedStartup(tx as unknown as Parameters<typeof placeApprovedStartup>[0], "live");
+  expect(tx.featuredStartup.create).not.toHaveBeenCalled();
+});
+it("uses an admin placement for an eligible logo without founder opt-in", async () => {
+  tx.startup.findFirst.mockResolvedValueOnce({ id: "live" }).mockResolvedValueOnce(null);
+  await placeApprovedStartup(tx as unknown as Parameters<typeof placeApprovedStartup>[0], "live");
+  expect(tx.startup.update).toHaveBeenCalledWith({ where: { id: "live" }, data: { wallAdminPlacement: true } });
 });

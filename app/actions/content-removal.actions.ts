@@ -1,4 +1,5 @@
 "use server";
+import { validStaffRemovalReason } from "@/lib/removal-reason";
 import { recordStaffActivity } from "@/lib/staff-activity";
 import { getCurrentSession, getStaffSession } from "@/lib/staff-session";
 import { deleteRemovedStartup, removeContentRecord, restoreContentRecord, type RemovalKind } from "@/lib/content-removal";
@@ -11,12 +12,13 @@ function refresh() {
   revalidatePath("/founder-journal/[id]/[slug]", "page");
 }
 export async function removeAsStaff(kind: RemovalKind, id: string, reason: string) {
+  if (!validStaffRemovalReason(reason)) return { error: "Enter a reason of at least three words and at most 500 characters." };
   if (!["STARTUP", "UPDATE", "JOURNAL"].includes(kind)) return { error: "Invalid item." };
   const staff = await getStaffSession({ adminOnly: kind === "STARTUP" });
   if (!staff) return { error: "Staff access required." };
   try {
     const r = await removeContentRecord(kind, id, staff.user.id, reason);
-    if ("success" in r && r.success) { await recordStaffActivity(staff.user, `Removed ${kindLabel[kind]}`, { kind: kindLabel[kind], id }, reason); refresh(); }
+    if ("success" in r && r.success) { await recordStaffActivity(staff.user, `Removed ${kindLabel[kind]}`, { name: r.name, subjectId: r.subjectId, kind: kindLabel[kind], id }, reason); refresh(); }
     return r;
   }
   catch { return { error: "Removal failed. Refresh and try again." }; }

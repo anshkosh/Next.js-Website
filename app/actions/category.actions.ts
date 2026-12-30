@@ -45,7 +45,7 @@ export async function createCategory(formData: FormData) {
     
     const sortOrder = maxSort ? maxSort.sortOrder + 1 : 0;
 
-    await db.category.create({
+    const category = await db.category.create({
       data: {
         ...validated.data,
         slug,
@@ -53,7 +53,7 @@ export async function createCategory(formData: FormData) {
       }
     });
 
-    await recordStaffActivity(session.user, "Added startup category", { name: validated.data.name });
+    await recordStaffActivity(session.user, "Added startup category", { name: validated.data.name, kind: "category", id: category.id });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");
@@ -103,7 +103,7 @@ export async function updateCategory(formData: FormData) {
       }
     });
 
-    await recordStaffActivity(session.user, "Edited startup category", { name: validated.data.name });
+    await recordStaffActivity(session.user, "Edited startup category", { name: validated.data.name, kind: "category", id });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");
@@ -131,7 +131,7 @@ export async function deleteCategory(id: string) {
       where: { id }
     });
 
-    await recordStaffActivity(session.user, "Deleted startup category", { name: removed.name });
+    await recordStaffActivity(session.user, "Deleted startup category", { name: removed.name, kind: "category", id: removed.id });
     revalidatePath("/admin/categories");
     revalidatePath("/");
     revalidatePath("/categories");

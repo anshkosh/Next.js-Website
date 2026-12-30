@@ -6,8 +6,7 @@ const SPEED = 26; // pixels per second: a slow drift
 
 // Slow looping strip that can also be dragged either way. The children hold the list
 // twice, so the track wraps seamlessly at half its width. Movement is driven here, not
-// by a CSS animation, so it keeps working when the visitor prefers reduced motion (by
-// request). It stops while hovered, focused or being dragged.
+// by a CSS animation. It stops for reduced motion, hover, focus or dragging.
 export default function FeaturedMarquee({ children }: { children: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -17,6 +16,7 @@ export default function FeaturedMarquee({ children }: { children: ReactNode }) {
     const el = track.current;
     if (!view || !el) return;
     let offset = 0, last = performance.now(), frame = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hover = false, focus = false, dragging = false, captured = false;
     let startX = 0, startOffset = 0, moved = 0;
     // Measure on resize, not every frame; idle while off-screen or in a hidden tab.
@@ -27,7 +27,7 @@ export default function FeaturedMarquee({ children }: { children: ReactNode }) {
     const tick = (now: number) => {
       const seconds = Math.min((now - last) / 1000, 0.1);
       last = now;
-      if (!hover && !focus && !dragging) { offset = wrap(offset - SPEED * seconds); apply(); }
+      if (!reducedMotion.matches && !hover && !focus && !dragging) { offset = wrap(offset - SPEED * seconds); apply(); }
       frame = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -66,8 +66,8 @@ export default function FeaturedMarquee({ children }: { children: ReactNode }) {
     const noDrag = (event: Event) => event.preventDefault();
     const enter = (event: PointerEvent) => { if (event.pointerType === "mouse") hover = true; };
     const leave = () => { hover = false; };
-    const focusIn = () => { focus = true; };
-    const focusOut = () => { focus = false; };
+    const focusIn = () => { focus = true; offset = 0; apply(); view.scrollLeft = 0; };
+    const focusOut = (event: FocusEvent) => { focus = event.relatedTarget instanceof Node && view.contains(event.relatedTarget); };
 
     view.addEventListener("pointerdown", down);
     view.addEventListener("pointermove", move);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type Quill from "quill";
 
 interface QuillEditorProps {
@@ -24,6 +24,7 @@ export default function QuillEditor({
   readOnly = false,
   ariaLabel = "Journal content",
 }: QuillEditorProps) {
+  const [ready, setReady] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<Quill | null>(null);
   const changeRef = useRef(onChange);
@@ -131,6 +132,7 @@ export default function QuillEditor({
         changeRef.current?.(delta, q.root.innerHTML, q.getText());
       };
       q.on("text-change", changed);
+      setReady(true);
     })();
 
     return () => {
@@ -143,7 +145,11 @@ export default function QuillEditor({
   }, [imageUploadUrl, placeholder, ariaLabel]);
 
   return (
-    <div className={`quill-wrapper ${className}`}>
+    <div className={`quill-wrapper min-w-0 max-w-full ${className}`}>
+      {!ready && <div role="status" aria-label="Loading editor" className="space-y-2" >
+        <div className="h-11 rounded-t-lg bg-gray-200 motion-safe:animate-pulse" />
+        <div className="h-[400px] rounded-b-lg border border-gray-200 bg-gray-100 motion-safe:animate-pulse" />
+      </div>}
       <div ref={editorRef} className="quill-host" />
       <style>{`
         .quill-wrapper .ql-toolbar {
@@ -154,9 +160,20 @@ export default function QuillEditor({
           font-family: inherit;
         }
         /* Toolbar (43px) plus editor and borders, so nothing moves when Quill loads. */
-        .quill-host { min-height: 444px; }
+        .quill-wrapper, .quill-wrapper .quill-host, .quill-wrapper .ql-container,
+        .quill-wrapper .ql-toolbar, .quill-wrapper .ql-editor { min-width: 0; max-width: 100%; box-sizing: border-box; }
+        .quill-wrapper .ql-editor { overflow-wrap: anywhere; }
+        .quill-host { min-height: 0; }
         @media (max-width: 639px) {
-          .quill-wrapper .ql-toolbar.ql-snow { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+          .quill-wrapper .quill-host { position: relative; }
+          .quill-wrapper .quill-host::after {
+            content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 42px;
+            background: linear-gradient(to right, transparent, #d1d5db); pointer-events: none;
+          }
+          .quill-wrapper .ql-toolbar.ql-snow {
+            display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
+            background: linear-gradient(to right, #f9fafb 75%, transparent), linear-gradient(to right, transparent 80%, #d1d5db);
+          }
           .quill-wrapper .ql-toolbar.ql-snow .ql-formats { display: flex; flex-shrink: 0; margin-right: 10px; }
           /* Fixed, so the scrolling row does not clip the open heading list. */
           .quill-wrapper .ql-toolbar.ql-snow .ql-expanded .ql-picker-options { position: fixed; top: auto; min-width: 0; width: 9rem; }

@@ -272,6 +272,7 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
       }
     }
     await enter(page, "/logout");
+    await page.getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login$/);
     expect(await page.evaluate(() => Object.keys(localStorage).filter(key => /anshkosh-(founder|mvp|validation|runway|launch-card|launch-checklist|submissions)/.test(key)))).toEqual([]);
     await login(page, accounts[1]);
@@ -283,7 +284,9 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
       if (path === "runway") for (const input of await page.locator('input[type="number"]').all()) await expect(input).toHaveValue("");
       if (path === "launch-card") await expect(page.getByLabel("Card format", { exact: true })).toHaveValue("landscape");
     }
-    await enter(page, "/logout"); await expect(page).toHaveURL(/\/login$/);
+    await enter(page, "/logout");
+    await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
     await enter(page, "/settings");
     await expect(page).toHaveURL(/\/login\?next=%2Fsettings$/);
     await page.getByLabel("Email address", { exact: true }).fill(accounts[1]);
@@ -1018,6 +1021,7 @@ test("founder lesson submission, update feedback and direct sign-out work togeth
     const signedOut = page.waitForResponse(response => response.request().method() === "POST"
       && new URL(response.url()).pathname === "/api/auth/sign-out");
     await enter(page, "/logout");
+    await page.getByRole("button", { name: "Log out" }).click();
     expect((await signedOut).ok()).toBe(true);
     await expect(page).toHaveURL(/\/login$/, { timeout: 30000 });
     await page.goto("/dashboard");

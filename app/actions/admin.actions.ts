@@ -1,4 +1,5 @@
 "use server";
+import { lockWallSlots, placeApprovedStartup } from "@/lib/featured-startup-store";
 import { logger } from "@/lib/logger";
 
 import { db } from "@/lib/db";
@@ -17,6 +18,7 @@ export async function approveStartup(id: string) {
 
   try {
     const { event } = await db.$transaction(async tx => {
+    await lockWallSlots(tx);
     const startup = await tx.startup.update({
       where: { id, status: "PENDING_REVIEW" },
       data: {
@@ -29,6 +31,7 @@ export async function approveStartup(id: string) {
       include: { founder: true }
     });
 
+    await placeApprovedStartup(tx, id);
     const event = await storeNotification(tx, "email", "startup_approved", {
       template: "startup_approved",
       to: startup.founder.email,
@@ -42,6 +45,8 @@ export async function approveStartup(id: string) {
     });
     const delivered = await deliverNotification(event.id);
     await recordStaffActivity(session.user, "Approved startup", { kind: "startup", id });
+    revalidatePath("/admin/featured");
+    revalidatePath("/startup-wall");
     revalidatePath("/admin/moderation");
     revalidatePath("/");
     

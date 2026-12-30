@@ -1,4 +1,4 @@
-import { adminWallStartupWhere, wallStartupWhere } from "@/lib/startup-wall";
+import { spotlightStartupWhere, newestWallOrder, liveWallCandidateWhere } from "@/lib/startup-wall";
 import { db } from "@/lib/db";
 import FeaturedManager from "./FeaturedManager";
 import { requireStaffPage } from "@/lib/staff-session";
@@ -30,21 +30,22 @@ export default async function AdminFeaturedPage() {
   });
 
   const liveStartups = await db.startup.findMany({
-    where: wallStartupWhere,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      logoUrl: true,
-      createdAt: true,
-    },
-    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+    where: liveWallCandidateWhere,
+    select: { id: true, name: true, slug: true, logoUrl: true, wallImageUrl: true, wallOptIn: true, wallAdminPlacement: true, createdAt: true },
+    orderBy: newestWallOrder,
   });
-  const publicCandidates = session.user.role === "admin" ? await db.startup.findMany({
-    where: adminWallStartupWhere,
-    select: { id: true, name: true },
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-  }) : [];
+  const latest = await db.startup.findFirst({
+    where: spotlightStartupWhere,
+    select: { id: true, name: true, slug: true, logoUrl: true, createdAt: true },
+    orderBy: newestWallOrder,
+  });
+  const candidates = liveStartups.map(startup => {
+    const optedIn = startup.wallOptIn && Boolean(startup.wallImageUrl || startup.logoUrl);
+    const reason = optedIn ? undefined : !startup.logoUrl ? "No logo"
+      : startup.wallAdminPlacement === false ? "Founder withdrew from the Wall"
+      : session.user.role !== "admin" ? "Admin placement required" : undefined;
+    return { id: startup.id, name: startup.name, adminPlacement: !optedIn, reason };
+  });
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
@@ -59,8 +60,8 @@ export default async function AdminFeaturedPage() {
 
       <FeaturedManager
         featuredList={featuredEntries}
-        availableStartups={[...liveStartups, ...publicCandidates.map(startup => ({ ...startup, adminPlacement: true }))]}
-        latestLiveStartup={liveStartups[0] ?? null}
+        availableStartups={candidates}
+        latestLiveStartup={latest}
       />
     </div>
   );

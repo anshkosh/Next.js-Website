@@ -1,5 +1,17 @@
 # Progress
 
+## 31 December 2026 — pricing clarification
+
+Verified the bundle contents on Payhip and explained each component on Pricing. The focused test, typecheck and lint passed. Legal operator facts and operational review remain pending on the stacked legal draft.
+
+## 30 December 2026 — batch 3 final review
+
+Prepared site and legal draft PRs, including Hitchens store links, account export and withdrawal. Applied the Hitchens listing update through the staff editor and verified the public copy and launch stage. Next steps are Rinu's Pilot Pack definition, operational confirmation and counsel review. No code deployment was made.
+
+## 30 December 2026 — batch 3 drafts
+
+Prepared the site fixes and a guarded Hitchens AI listing update. Store links were checked. The listing update has not been applied to production. Legal drafts and the independent Astra review are being prepared separately. Next steps are review, production-safe listing application, and counsel approval before any release.
+
 ## 25 December 2026 — default admin session
 
 Implemented a 30-day remembered session for the default admin, with daily renewal and immediate sign-out revocation. Other accounts retain seven days. Added real Better Auth endpoint tests for renewal, role changes and two-factor challenges.

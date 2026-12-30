@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { categoryDescription } from "@/lib/category-description";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Edit2, Trash2, Search, X } from "lucide-react";
 import * as LucideIcons from "lucide-react";
@@ -213,7 +214,7 @@ export default function CategoryManager({ initialCategories }: { initialCategori
                   </TableCell>
                   <TableCell className="font-medium">{cat.name}</TableCell>
                   <TableCell className="text-gray-500 text-sm">{cat.slug}</TableCell>
-                  <TableCell className="max-w-xs truncate text-gray-500">{cat.description}</TableCell>
+                  <TableCell className="max-w-xs text-gray-500">{categoryDescription(cat.name, cat.description)}</TableCell>
                   <TableCell>
                     <span className="bg-gray-100 px-2 py-1 rounded-full text-xs font-semibold">
                       {startupCount}

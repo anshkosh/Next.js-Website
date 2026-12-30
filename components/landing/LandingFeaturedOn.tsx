@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { FEATURED_LISTINGS } from "@/lib/featured-listings";
 import FeaturedMarquee from "./FeaturedMarquee";
 
@@ -34,7 +34,7 @@ export default function LandingFeaturedOn() {
                       <img src={listing.logo} alt="" width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 rounded-[22%] object-cover" />
                     ) : (
                       <span aria-hidden="true" className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-xl font-bold text-white ${listing.accent}`}>
-                        {listing.monogram}
+                        <Globe aria-hidden="true" className="h-6 w-6" />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">

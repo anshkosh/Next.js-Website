@@ -45,13 +45,16 @@ it("recovers from a lost update response with the draft intact", async () => {
 });
 it("signs out through the auth client and clears the displayed session", async () => {
   await act(async () => root.render(<Logout />));
+  expect(m.signOut).not.toHaveBeenCalled();
+  await act(async () => button("Log out").click());
   expect(m.signOut).toHaveBeenCalledOnce(); expect(m.replace).toHaveBeenCalledWith("/login");
 });
 it("offers retry when sign-out fails", async () => {
   m.signOut.mockResolvedValueOnce({ error: { message: "unavailable" } });
   await act(async () => root.render(<Logout />)); expect(m.replace).not.toHaveBeenCalled();
+  await act(async () => button("Log out").click());
   expect(container.querySelector('[role="alert"]')).not.toBeNull();
-  await act(async () => button("Try again").click()); expect(m.replace).toHaveBeenCalledWith("/login");
+  await act(async () => button("Log out").click()); expect(m.replace).toHaveBeenCalledWith("/login");
 });
 it("shows a recoverable cover fallback instead of a blank image", async () => {
   await act(async () => root.render(<JournalCover src="/cover.webp" title="Story" />));
