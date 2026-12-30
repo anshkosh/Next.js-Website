@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — pending-item follow-up
+
+Corrected the workspace export disclosure and drafted grievance and incident procedures. Typecheck, lint and 1,067 tests passed, with two skipped. Next confirm the Pilot Pack contents, operator and vendor facts, assign operational coverage and obtain counsel review. Legal release remains gated.
+
 ## P0 legal corrections
 
 Draft corrections include beta withdrawal, prospective retention and connected workspace exports. The dependency audit gate passes locally. Before publication confirm public operator name and postal address, vendor settings and actual coverage. Retention installation requires separate review and non-owner runtime roles. No live changes applied.
