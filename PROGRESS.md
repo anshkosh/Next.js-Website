@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — recurring notices
+
+Added a draft public policy reminder with a 12-week dismissal cookie and version reset. Focused tests, lint and typecheck passed. Remaining actions require operator confirmation, delivery coverage, production checks and qualified counsel review.
+
 ## 31 December 2026 — policy reminder
 
 Added a draft Terms safety reminder and updated the operational checklist. Focused test, typecheck and lint passed. Confirm delivery coverage, operator details and counsel review before release.
