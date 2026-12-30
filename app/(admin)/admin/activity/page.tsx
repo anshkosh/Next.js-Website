@@ -16,7 +16,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const contains = { contains: q, mode: "insensitive" as const };
   const matchingStaff = q ? await db.user.findMany({ where: { name: contains }, select: { id: true }, take: 100 }) : [];
   const rows = await db.staffActivity.findMany({
-    where: q ? { OR: [{ action: contains }, { target: contains }, { actorId: { in: matchingStaff.map(user => user.id) } }] } : {},
+    where: q ? { OR: [{ action: contains }, { target: contains }, { actorName: contains }, { actorId: { in: matchingStaff.map(user => user.id) } }] } : {},
     orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE + 1,
   });
   const staff = await db.user.findMany({
@@ -39,7 +39,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         {rows.slice(0, PAGE_SIZE).map(row => <li key={row.id} className="grid gap-1 p-4 text-sm sm:grid-cols-[11rem_1fr] sm:gap-4">
           <time dateTime={row.createdAt.toISOString()} className="text-gray-600">{when.format(row.createdAt)}</time>
           <div className="min-w-0 break-words">
-            <p><span className="font-semibold">{(row.actorId && names.get(row.actorId)) || "Former staff member"}</span> · {row.action} · <span className="font-medium">{row.target}</span></p>
+            <p><span className="font-semibold">{row.actorName || (row.actorId && names.get(row.actorId)) || "Former staff member"}{row.actorRole && ` (${row.actorRole.charAt(0).toUpperCase()}${row.actorRole.slice(1)})`}</span> · {row.action} · <span className="font-medium">{row.target}{row.subjectKind && row.action.startsWith("Removed ") ? " (deleted)" : ""}</span></p>
             {row.detail && <p className="text-gray-600">{row.detail}</p>}
           </div>
         </li>)}

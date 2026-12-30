@@ -47,7 +47,7 @@ export default async function CategoriesPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {categories.map((category) => (
-          <CategoryCard key={category.id} category={{ name: category.name, slug: category.slug, iconName: category.iconName, _count: category._count }} />
+          <CategoryCard key={category.id} category={{ name: category.name, slug: category.slug, iconName: category.iconName, description: category.description, _count: category._count }} />
         ))}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { recordStaffActivity } from "@/lib/staff-activity";
 import { getStaffSession } from "@/lib/staff-session";
+import { staffActivityDiff } from "@/lib/staff-activity-diff";
 import { mergeStartupMetadata } from "@/lib/startup-metadata";
 import { startupIdSchema } from "@/lib/validators/id.schema";
 import { revalidateSavedPath } from "@/lib/cache-after-save";
@@ -29,6 +30,9 @@ export async function saveStaffListingEdit(id: string, input: unknown): Promise<
       const entries = Object.entries(changes.data) as [StaffListingField, { from: string; to: string }][];
       if (entries.some(([field, change]) => values[field] !== change.from)) return { error: "This listing changed since you opened it. Reload and try again." };
 
+      const categoryIds = changes.data.categoryId ? [changes.data.categoryId.from, changes.data.categoryId.to] : [];
+      const categories = categoryIds.length ? await tx.category.findMany({ where: { id: { in: categoryIds } }, select: { id: true, name: true } }) : [];
+      const diff = staffActivityDiff(changes.data, new Map(categories.map(category => [category.id, category.name])));
       const updated = await tx.startup.update({ where: { id }, data: {
         ...columns, ...(metadata ? { metadata: mergeStartupMetadata(current.metadata, metadata) } : {}),
       } });
@@ -44,10 +48,10 @@ export async function saveStaffListingEdit(id: string, input: unknown): Promise<
         before: Object.fromEntries(entries.map(([field, change]) => [field, change.from])),
         after: Object.fromEntries(entries.map(([field, change]) => [field, change.to])),
       } });
-      return { slug: current.slug, values: staffListingValues(updated) };
+      return { slug: current.slug, values: staffListingValues(updated), diff };
     });
     if ("error" in result) return { error: result.error! };
-    await recordStaffActivity(session.user, "Edited listing", { kind: "startup", id }, `Changed: ${Object.keys(changes.data).join(", ")}`);
+    await recordStaffActivity(session.user, "Edited listing", { kind: "startup", id }, result.diff);
     for (const path of ["/", "/discover", "/categories", "/startup-wall", "/dashboard", "/admin/startups", `/startups/${result.slug}`]) revalidateSavedPath(path);
     return { success: true, values: result.values };
   } catch (error) {

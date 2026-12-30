@@ -15,6 +15,19 @@ export const adminWallStartupWhere = {
   OR: [{ wallAdminPlacement: null }, { wallAdminPlacement: true }],
 } satisfies Prisma.StartupWhereInput;
 
+// A logo can be placed by staff unless the founder explicitly withdrew it.
+export const eligibleWallStartupWhere = {
+  OR: [wallStartupWhere, adminWallStartupWhere],
+} satisfies Prisma.StartupWhereInput;
+
+export const liveWallCandidateWhere = publicStartupWhere;
+export const spotlightStartupWhere = { ...eligibleWallStartupWhere, logoUrl: { not: "" } } satisfies Prisma.StartupWhereInput;
+export const newestWallOrder = [
+  { reviewedAt: { sort: "desc", nulls: "last" } },
+  { publishedAt: { sort: "desc", nulls: "last" } },
+  { createdAt: "desc" }, { id: "desc" },
+] satisfies Prisma.StartupOrderByWithRelationInput[];
+
 export const visibleWallStartupWhere = {
   OR: [wallStartupWhere, { ...publicStartupWhere, wallAdminPlacement: true, logoUrl: { not: "" } }],
 } satisfies Prisma.StartupWhereInput;

@@ -17,7 +17,7 @@ export default function LeaderboardList({ entries, title = "All-time rankings" }
           <li key={startup.id} className="flex items-center gap-3 px-4 py-5 sm:gap-5 sm:px-6">
             <Link href={`/startups/${startup.slug}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg sm:gap-5">
               <span className={`w-6 shrink-0 text-center font-heading text-xl font-semibold tabular-nums sm:w-8 sm:text-2xl ${startup.rank <= 3 && startup.leaderboardScore > 0 ? "text-coral-700" : "text-gray-500"}`}>
-                <span className="sr-only">Rank </span>{startup.rank}
+                {startup.rank > 0 ? <><span className="sr-only">Rank </span>{startup.rank}</> : <><span aria-hidden="true">&#8212;</span><span className="sr-only">Unranked</span></>}
               </span>
               <div className="relative hidden h-14 w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 sm:flex">
                 {startup.logoUrl

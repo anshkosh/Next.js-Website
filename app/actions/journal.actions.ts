@@ -93,7 +93,7 @@ export async function createJournalPost(formData: FormData) {
       },
     });
 
-    await recordStaffActivity(session.user, "Created Journal draft", { name: title });
+    await recordStaffActivity(session.user, "Created Journal draft", { name: title, kind: "journal post", id: post.id });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
 
@@ -163,7 +163,7 @@ export async function updateJournalPost(id: string, formData: FormData) {
       },
     });
 
-    await recordStaffActivity(session.user, "Edited Journal post", { name: title });
+    await recordStaffActivity(session.user, "Edited Journal post", { name: title, kind: "journal post", id });
     revalidatePath("/admin/journal");
     revalidatePath(`/admin/journal/${id}/edit`);
     revalidatePath("/journal");
@@ -192,7 +192,7 @@ export async function publishJournalPost(id: string) {
       },
     });
 
-    await recordStaffActivity(session.user, "Published Journal post", { name: post.title });
+    await recordStaffActivity(session.user, "Published Journal post", { name: post.title, kind: "journal post", id: post.id });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -220,7 +220,7 @@ export async function unpublishJournalPost(id: string) {
       },
     });
 
-    await recordStaffActivity(session.user, "Unpublished Journal post", { name: post.title });
+    await recordStaffActivity(session.user, "Unpublished Journal post", { name: post.title, kind: "journal post", id: post.id });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -243,7 +243,7 @@ export async function scheduleJournalPost(id: string, when: string) {
     if (!post || post.status === "PUBLISHED") return { error: "Only drafts or scheduled posts can be scheduled. Unpublish a live post first." };
     const result = await db.journalPost.updateMany({ where: { id, status: "DRAFT" }, data: { scheduledAt, publishedAt: null } });
     if (result.count !== 1) return { error: "Post changed. Refresh before scheduling." };
-    await recordStaffActivity(session.user, "Scheduled Journal post", { name: post.title });
+    await recordStaffActivity(session.user, "Scheduled Journal post", { name: post.title, kind: "journal post", id });
     revalidatePath("/admin/journal"); revalidatePath(`/admin/journal/${id}/edit`); revalidatePath("/journal"); revalidatePath("/sitemap.xml");
     return { success: true };
   } catch (error) {
@@ -260,7 +260,7 @@ export async function deleteJournalPost(id: string) {
 
     await db.journalPost.delete({ where: { id } });
 
-    await recordStaffActivity(session.user, "Deleted Journal post", { name: post.title });
+    await recordStaffActivity(session.user, "Deleted Journal post", { name: post.title, kind: "journal post", id });
     revalidatePath("/admin/journal");
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
@@ -299,7 +299,7 @@ export async function createJournalCategory(data: {
       data: { name: name.trim(), slug, description: description?.trim() || null, sortOrder },
     });
 
-    await recordStaffActivity(session.user, "Added Journal category", { name: category.name });
+    await recordStaffActivity(session.user, "Added Journal category", { name: category.name, kind: "journal category", id: category.id });
     revalidatePath("/admin/journal/categories");
     revalidatePath("/journal");
 
@@ -332,7 +332,7 @@ export async function updateJournalCategory(
       },
     });
 
-    await recordStaffActivity(session.user, "Edited Journal category", { name: name.trim() });
+    await recordStaffActivity(session.user, "Edited Journal category", { name: name.trim(), kind: "journal category", id });
     revalidatePath("/admin/journal/categories");
     revalidatePath("/journal");
 
@@ -360,7 +360,7 @@ export async function deleteJournalCategory(id: string) {
 
     const removed = await db.journalCategory.delete({ where: { id } });
 
-    await recordStaffActivity(session.user, "Deleted Journal category", { name: removed.name });
+    await recordStaffActivity(session.user, "Deleted Journal category", { name: removed.name, kind: "journal category", id: removed.id });
     revalidatePath("/admin/journal/categories");
 
     return { success: true };

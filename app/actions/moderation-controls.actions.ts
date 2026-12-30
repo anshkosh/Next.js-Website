@@ -1,4 +1,5 @@
 "use server";
+import { validStaffRemovalReason } from "@/lib/removal-reason";
 
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
@@ -243,7 +244,7 @@ export async function editCommentAsStaff(commentId: string, authorName: string, 
 export async function deleteCommentAsStaff(commentId: string, reason: string) {
   const moderator = await getModerator();
   if (!moderator) return { error: "Moderator access required." };
-  if (!validId(commentId) || !validReason(reason)) return { error: "Enter a deletion reason of 5–500 characters." };
+  if (!validId(commentId) || !validStaffRemovalReason(reason)) return { error: "Enter a deletion reason of at least three words and at most 500 characters." };
   try {
     const result = await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "Comment" WHERE id = ${commentId} FOR UPDATE`;
@@ -304,7 +305,7 @@ export async function purgeDeletedComment(commentId: string, reason: string) {
       return { slug: current.startup.slug, startupId: current.startupId, name: current.startup.name };
     });
     if (result.error) return { error: result.error };
-    await recordStaffActivity(moderator, "Deleted comment forever", { name: `Comment on ${result.name}`, subjectId: result.startupId }, reason);
+    await recordStaffActivity(moderator, "Deleted comment forever", { name: `Comment on ${result.name}`, subjectId: result.startupId, kind: "comment", id: commentId }, reason);
     refreshModeration(result.slug);
     return { success: true as const };
   } catch {

@@ -12,7 +12,10 @@ import { journalDeltaSchema, journalPlainText, plainTextDelta } from "@/lib/jour
 import JournalRichContent from "@/components/journal/JournalRichContent";
 import { founderEntryPath } from "@/lib/founder-journal-seo";
 
-const QuillEditor = dynamic(() => import("@/components/admin/QuillEditor"), { ssr: false, loading: () => <p role="status" className="min-h-[444px] py-8 text-sm text-gray-500">Loading editor…</p> });
+const QuillEditor = dynamic(() => import("@/components/admin/QuillEditor"), { ssr: false, loading: () => <div role="status" aria-label="Loading editor" className="space-y-2">
+  <div className="h-11 rounded-t-lg bg-gray-200 motion-safe:animate-pulse" />
+  <div className="h-[400px] rounded-b-lg border border-gray-200 bg-gray-100 motion-safe:animate-pulse" />
+</div> });
 
 type Prompt = keyof typeof JOURNAL_PROMPTS;
 type Draft = { title: string; body: string; contentJson?: unknown; scheduledFor?: string; prompt: Prompt; visibility: "PRIVATE" | "PUBLIC"; startupId: string; milestone: string; milestoneDone: boolean };

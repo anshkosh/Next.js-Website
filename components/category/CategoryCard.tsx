@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CategoryIcon from "./CategoryIcon";
+import { categoryDescription } from "@/lib/category-description";
 import { categoryLabel } from "@/lib/category-label";
 
 type CategoryCardProps = {
@@ -7,6 +8,7 @@ type CategoryCardProps = {
     name: string;
     slug: string;
     iconName?: string | null;
+    description?: string | null;
     _count: {
       startups: number;
     };
@@ -21,6 +23,7 @@ export default function CategoryCard({ category }: CategoryCardProps) {
           <CategoryIcon name={category.iconName} className="w-8 h-8" />
         </div>
         <h3 className="text-lg font-bold text-gray-900 mb-1">{categoryLabel(category.name)}</h3>
+        {categoryDescription(category.name, category.description) && <p className="mb-3 text-sm text-gray-600">{categoryDescription(category.name, category.description)}</p>}
         <p className="text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-full">
           {category._count.startups} {category._count.startups === 1 ? 'startup' : 'startups'}
         </p>

@@ -38,7 +38,7 @@ type LiveStartup = {
   createdAt: Date | string;
 };
 
-type WallCandidate = { id: string; name: string; adminPlacement?: boolean };
+type WallCandidate = { id: string; name: string; adminPlacement?: boolean; reason?: string };
 
 const formatFeatureEnd = (value: Date | string) => new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -62,19 +62,20 @@ export default function FeaturedManager({
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const featuredStartupIds = new Set(featuredList.map((item) => item.startup.id));
-  const dropdownOptions = availableStartups.filter((s) => !featuredStartupIds.has(s.id));
+  const unassigned = availableStartups.filter(s => !featuredStartupIds.has(s.id));
+  const dropdownOptions = unassigned.filter(s => !s.reason);
   const selectedStartup = dropdownOptions.find(startup => startup.id === selectedStartupId);
   const latestFeatured = latestLiveStartup
     ? featuredList.find((item) => item.startup.id === latestLiveStartup.id)
     : null;
 
-  const handleAdd = () => {
-    if (!selectedStartup) return;
+  const handleAdd = (startup = selectedStartup) => {
+    if (!startup || startup.reason) return;
     setMessage(null);
     startTransition(async () => {
-      const res = await (selectedStartup.adminPlacement
-        ? addAdminWallPlacement(selectedStartup.id)
-        : addFeaturedStartup(selectedStartup.id));
+      const res = await (startup.adminPlacement
+        ? addAdminWallPlacement(startup.id)
+        : addFeaturedStartup(startup.id));
       if (res?.error) {
         setMessage({ type: "error", text: res.error });
       } else {
@@ -278,6 +279,19 @@ export default function FeaturedManager({
         )}
       </div>
 
+      <section className="rounded-2xl border border-gray-200 bg-white p-5" aria-labelledby="unassigned-title">
+        <h2 id="unassigned-title" className="font-heading text-base font-bold text-gray-900">Live, not on the Wall</h2>
+        {unassigned.length === 0 ? <p className="mt-3 text-sm text-gray-600">All live startups have a placement.</p> :
+          <ul className="mt-3 divide-y divide-gray-100">
+            {unassigned.map(startup => <li key={startup.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <span className="text-sm font-semibold">{startup.name}</span>
+              {startup.reason ? <span className="text-sm text-gray-600">{startup.reason}</span> :
+                <button type="button" disabled={isPending} onClick={() => handleAdd(startup)}
+                  className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-semibold disabled:opacity-50">Add to Wall</button>}
+            </li>)}
+          </ul>}
+      </section>
+
       {/* Add Featured Section */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs p-6 space-y-4">
         <h3 className="font-bold text-gray-900 text-base font-heading">
@@ -300,7 +314,7 @@ export default function FeaturedManager({
           </select>
 
           <button
-            onClick={handleAdd}
+            onClick={() => handleAdd()}
             disabled={!selectedStartup || isPending}
             className="px-5 py-2 bg-coral-600 hover:bg-coral-700 text-white rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-2xs disabled:opacity-50"
           >

@@ -14,7 +14,7 @@ export default function PopNumber({ value }: { value: string }) {
 
   // A new key remounts the group, which restarts the keyframes for each change.
   return (
-    <span key={shown.run} className={`t-digit-group${shown.run ? " is-animating" : ""}`}>
+    <span aria-hidden="true" key={shown.run} className={`t-digit-group${shown.run ? " is-animating" : ""}`}>
       {chars.map((char, index) => (
         <span
           key={index}

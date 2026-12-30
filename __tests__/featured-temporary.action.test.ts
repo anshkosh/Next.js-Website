@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
 }));
 
+vi.mock("@/lib/staff-activity", () => ({ recordStaffActivity: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: mocks.getSession } } }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
@@ -25,6 +26,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
+import { newestWallOrder, spotlightStartupWhere, wallStartupWhere } from "@/lib/startup-wall";
 import { featureLatestStartupForOneDay } from "@/app/actions/featured";
 
 describe("feature newest live startup for one day", () => {
@@ -32,7 +34,8 @@ describe("feature newest live startup for one day", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-18T10:00:00.000Z"));
     mocks.getSession.mockResolvedValue({ user: { role: "admin", emailVerified: true, banned: false, twoFactorEnabled: true }, session: { twoFactorVerified: true } });
-    mocks.startupFindFirst.mockResolvedValue({ id: "latest", name: "Latest startup" });
+    mocks.startupFindFirst.mockImplementation(async ({ where }) =>
+      where.id ? { id: "latest" } : { id: "latest", name: "Latest startup" });
     mocks.startupFindUnique.mockResolvedValue({ id: "latest", name: "Latest startup" });
     mocks.featuredAggregate.mockResolvedValue({ _min: { sortOrder: 0 } });
     mocks.featuredUpsert.mockResolvedValue({});
@@ -43,10 +46,14 @@ describe("feature newest live startup for one day", () => {
   it("adds the newest live listing at the top with an exact 24-hour expiry", async () => {
     const result = await featureLatestStartupForOneDay();
 
-    expect(mocks.startupFindFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ status: "LIVE", wallOptIn: true, founder: { founderMode: true } }),
-      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-    }));
+    expect(mocks.startupFindFirst).toHaveBeenNthCalledWith(1, {
+      where: spotlightStartupWhere, orderBy: newestWallOrder, select: { id: true },
+    });
+    expect(spotlightStartupWhere).toMatchObject({ logoUrl: { not: "" } });
+    expect(newestWallOrder[0]).toEqual({ reviewedAt: { sort: "desc", nulls: "last" } });
+    expect(mocks.startupFindFirst).toHaveBeenNthCalledWith(2, {
+      where: { id: "latest", ...wallStartupWhere }, select: { id: true },
+    });
     expect(mocks.featuredUpsert).toHaveBeenCalledWith({
       where: { startupId: "latest" },
       create: {

@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { db } from "@/lib/db";
-import { adminWallStartupWhere, wallStartupWhere } from "@/lib/startup-wall";
+import { adminWallStartupWhere, eligibleWallStartupWhere, newestWallOrder, spotlightStartupWhere, wallStartupWhere } from "@/lib/startup-wall";
 
 export class FeaturedStartupError extends Error {}
 type Client = Pick<PrismaClient, "$transaction">;
@@ -13,10 +13,28 @@ function validId(id: string) {
 function validOrder(order: number) {
   if (!Number.isSafeInteger(order) || Math.abs(order) > 10000) throw new FeaturedStartupError("Invalid Wall order.");
 }
+export async function lockWallSlots(tx: Tx) {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('featured-startup-slots'))::text`;
+}
+
+// Called inside the approval transaction after acquiring the Wall allocation lock.
+export async function placeApprovedStartup(tx: Tx, startupId: string) {
+  const startup = await tx.startup.findFirst({
+    where: { id: startupId, ...eligibleWallStartupWhere }, select: { id: true },
+  });
+  if (!startup) return;
+  const existing = await tx.featuredStartup.findUnique({ where: { startupId } });
+  if (existing) return;
+  const order = await tx.featuredStartup.aggregate({ _max: { sortOrder: true } });
+  const optedIn = await tx.startup.findFirst({ where: { id: startupId, ...wallStartupWhere }, select: { id: true } });
+  if (!optedIn) await tx.startup.update({ where: { id: startupId }, data: { wallAdminPlacement: true } });
+  await tx.featuredStartup.create({ data: { startupId, sortOrder: (order._max.sortOrder ?? -1) + 1 } });
+}
+
 async function locked<T>(client: Client, operation: (tx: Tx) => Promise<T>) {
   return client.$transaction(async tx => {
     // Manual, temporary and legacy writers must share the same allocation lock.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('featured-startup-slots'))::text`;
+    await lockWallSlots(tx);
     return operation(tx);
   });
 }
@@ -52,9 +70,10 @@ export async function placePublicStartup(startupId: string, client: Client = db)
 }
 export async function featureLatestLiveStartup(client: Client = db) {
   return locked(client, async tx => {
-    const startup = await tx.startup.findFirst({ where: wallStartupWhere, orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }], select: { id: true } });
+    const startup = await tx.startup.findFirst({ where: spotlightStartupWhere, orderBy: newestWallOrder, select: { id: true } });
     if (!startup) throw new FeaturedStartupError("There are no eligible startups for the Wall yet.");
-    const result = await allocate(tx, startup.id, true);
+    const optedIn = await tx.startup.findFirst({ where: { id: startup.id, ...wallStartupWhere }, select: { id: true } });
+    const result = await allocate(tx, startup.id, true, undefined, !optedIn);
     return { startupId: startup.id, startupName: result.startupName, featuredUntil: result.featuredUntil! };
   });
 }

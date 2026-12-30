@@ -11,6 +11,7 @@ import CategoryIcon from "@/components/category/CategoryIcon";
 import { seoMetadata } from "@/lib/seo";
 import ErrorState, { recoveryLinkClass, secondaryRecoveryLinkClass } from "@/components/site/ErrorState";
 import { categoryLabel } from "@/lib/category-label";
+import { categoryDescription } from "@/lib/category-description";
 
 // Visitor-specific cookies must be read at request time, including for new slugs.
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   return {
     ...seoMetadata({
       title: `${name} Startups — Anshkosh`,
-      description: category.description || `Explore ${name} startups on Anshkosh.`,
+      description: categoryDescription(category.name, category.description) || `Explore ${name} startups on Anshkosh.`,
       path: `/category/${slug}`,
     }),
     ...(category._count.startups === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -65,8 +66,8 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
       <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm mb-8 text-center">
         <div className="mb-4 flex justify-center text-coral-500"><CategoryIcon name={category.iconName} className="h-12 w-12" aria-hidden="true" /></div>
         <h1 className="text-3xl font-bold mb-2">{categoryLabel(category.name)}</h1>
-        {category.description && (
-          <p className="text-gray-600 max-w-2xl mx-auto mb-4">{category.description}</p>
+        {categoryDescription(category.name, category.description) && (
+          <p className="text-gray-600 max-w-2xl mx-auto mb-4">{categoryDescription(category.name, category.description)}</p>
         )}
         <p className="text-sm font-medium text-coral-500 bg-coral-50 inline-block px-3 py-1 rounded-full">
           {countLabel(startups.length, 'startup')}

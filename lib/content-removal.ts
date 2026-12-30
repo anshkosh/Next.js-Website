@@ -16,6 +16,7 @@ export async function removeContentRecord(kind: RemovalKind, id: string, actorId
     let snapshot: Snapshot;
     let name: string;
     let target = id;
+    let subjectId = id;
     if (kind === "STARTUP") {
       const row = await tx.startup.findUnique({ where: { id }, select: { name: true, status: true, founderId: true } });
       if (!row || ownerId && row.founderId !== ownerId) return { error: "Startup unavailable." };
@@ -24,20 +25,20 @@ export async function removeContentRecord(kind: RemovalKind, id: string, actorId
     } else if (kind === "UPDATE") {
       const row = await tx.startupUpdate.findUnique({ where: { id }, select: { title: true, status: true, startupId: true } });
       if (!row) return { error: "Update unavailable." };
-      snapshot = { status: row.status }; name = row.title;
+      snapshot = { status: row.status }; name = row.title; subjectId = row.startupId;
       await tx.startupUpdate.update({ where: { id }, data: { status: "REJECTED" } });
       await tx.startup.update({ where: { id: row.startupId }, data: { updateCount: await tx.startupUpdate.count({ where: { startupId: row.startupId, status: "APPROVED" } }) } });
     } else {
       const row = await tx.founderJournalEntry.findUnique({ where: { id }, include: { revision: true } });
       if (!row) return { error: "Journal entry unavailable." };
       snapshot = { visibility: row.visibility, publishedAt: row.publishedAt?.toISOString() ?? null, approvedAt: row.approvedAt?.toISOString() ?? null, revisionId: row.revision?.id, revisionStatus: row.revision?.status };
-      name = row.title; target = row.revision?.id ?? id;
+      name = row.title; subjectId = row.authorId; target = row.revision?.id ?? id;
       await tx.founderJournalEntry.update({ where: { id }, data: { visibility: "PRIVATE", publishedAt: null } });
       if (row.revision) await tx.founderJournalRevision.update({ where: { id: row.revision.id }, data: { status: "CHANGES_REQUESTED", scheduledAt: null, reviewerNotes: "Removed by staff." } });
     }
     if (kind !== "STARTUP") await tx.contentModeration.updateMany({ where: { kind, targetId: target }, data: { status: "REJECTED", leaseToken: null, reviewedBy: actorId, reviewedAt: new Date() } });
     const removal = await tx.contentRemoval.create({ data: { kind, targetId: id, actorId, reason: reason.trim(), snapshot: JSON.parse(JSON.stringify(snapshot)) } });
-    return { success: true as const, removalId: removal.id, name };
+    return { success: true as const, removalId: removal.id, name, subjectId };
   });
 }
 export async function restoreContentRecord(id: string, actorId: string, ownerOnly = false, ownerLimit = Infinity) {
