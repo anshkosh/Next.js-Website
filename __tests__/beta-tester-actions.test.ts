@@ -49,12 +49,19 @@ describe("beta tester signup and founder review", () => {
 
   const validApplication = {
     startupId: "startup-1", name: "Riya", email: " Riya@Example.com ", message: "I would like to test checkout.",
-    consent: true, adultConfirmed: true, turnstileToken: "captcha-token",
+    consent: true, consentVersion: BETA_TESTER_CONSENT_VERSION, adultConfirmed: true, turnstileToken: "captcha-token",
   };
 
   it("requires a distinct affirmative consent and adult confirmation", async () => {
     const result = await submitBetaTesterRequest({ ...validApplication, consent: false, adultConfirmed: false });
     expect(result.error).toMatch(/consent/i);
+    expect(mocks.verifyTurnstileToken).not.toHaveBeenCalled();
+    expect(mocks.requestCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects stale consent versions before processing the request", async () => {
+    const result = await submitBetaTesterRequest({ ...validApplication, consentVersion: "beta-tester-v1-2026-10" });
+    expect(result.error).toMatch(/notice has changed/i);
     expect(mocks.verifyTurnstileToken).not.toHaveBeenCalled();
     expect(mocks.requestCreate).not.toHaveBeenCalled();
   });

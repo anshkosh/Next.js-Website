@@ -53,11 +53,21 @@ function totp(uri: string) {
 
 beforeAll(async () => {
   for (const who of ["admin", "reviewer", "target"]) {
-    const response = await request(who, "/sign-up/email", { name: who, email: `${who}@example.test`, password });
+    const response = await request(who, "/sign-up/email", { name: who, email: `${who}@example.test`, password, adultConfirmed: true });
     expect(response.status).toBe(200);
     Object.assign(userRow(who), { role: who === "target" ? "user" : who, emailVerified: true });
   }
 }, 30000);
+
+it("denies signup without explicit adult confirmation", async () => {
+  for (const adultConfirmed of [undefined, false]) {
+    const response = await request("age-denied", "/sign-up/email", {
+      name: "Age denied", email: "age-denied@example.test", password, adultConfirmed,
+    });
+    expect(response.status).toBe(400);
+  }
+  expect(data.user.some(user => user.email === "age-denied@example.test")).toBe(false);
+});
 
 describe("Better Auth admin API follows the staff two-factor rules", () => {
   it("refuses an admin who has not enrolled", async () => {

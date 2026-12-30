@@ -24,6 +24,7 @@ const availableIcons = [
 import { createStartupSchema } from "@/lib/validators/startup.schema";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
 import { categoryLabel } from "@/lib/category-label";
+import CategoryPicker from "@/components/category/CategoryPicker";
 import {
   createStartup,
   updateStartup,
@@ -39,7 +40,7 @@ const STEP_META = [
   { label: "Review & Submit",  minutes: 1,  pill: "almost done 🎉" },
 ] as const;
 
-export default function StartupWizard({ userId, initialId, initialStep, initialData, freeReviewTiming, initialCategories }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields>; freeReviewTiming: string; initialCategories: { id: string; name: string; iconName: string | null }[] }) {
+export default function StartupWizard({ userId, initialId, initialStep, initialData, freeReviewTiming, initialCategories }: { userId: string; initialId: string | null; initialStep: number; initialData: ReturnType<typeof wizardFields>; freeReviewTiming: string; initialCategories: { id: string; name: string; iconName: string | null; description?: string | null }[] }) {
   const [submitted, setSubmitted] = useState(false);
   const [editingReview, setEditingReview] = useState(false);
   const [visited, setVisited] = useState(initialStep);
@@ -252,6 +253,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
     await saveDraft(Math.min(step + 1, 6));
   };
 
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const handleSubmitReview = async () => {
     if (!startupId) return;
     const ok = await saveDraft();
@@ -262,7 +264,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
 
     setIsSaving(true);
     try {
-    const res = await submitForReview(startupId);
+    const res = await submitForReview(startupId, adultConfirmed);
     if (res.error) {
       setErrors({ form: [res.error] });
       setIsSaving(false);
@@ -382,22 +384,8 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Category
-              </label>
-              <select
-                name="categoryId"
-                value={formData.categoryId}
-                onChange={handleChange}
-                className="w-full border rounded-md p-2 bg-white"
-              >
-                <option value="">Select a category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {categoryLabel(cat.name)}
-                  </option>
-                ))}
-              </select>
+              <p className="block text-sm font-medium text-gray-700 mb-1">Category</p>
+              <CategoryPicker categories={categories} value={formData.categoryId} onChange={handleChange} invalid={Boolean(errors.categoryId)} />
               {errors.categoryId && (
                 <p className="text-red-500 text-xs mt-1">
                   {errors.categoryId[0]}
@@ -836,6 +824,10 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
         </div>
 
         {editingReview && step < 6 && <button type="button" disabled={isSaving || isMediaBusy} onClick={async () => { if (validateStep() && await saveDraft(6)) setEditingReview(false); }} className="my-3 min-h-11 font-semibold text-coral-700 underline">Back to review</button>}
+        {step === 6 && <label className="my-4 flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} />
+          I confirm I am 18 or older.
+        </label>}
         {/* Navigation buttons */}
         {nameMissing && <p id="save-draft-hint" className="mt-4 text-right text-xs text-gray-600">Add a startup name, tagline and category to save a draft.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
@@ -867,7 +859,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             ) : (
               <button
                 onClick={handleSubmitReview}
-                disabled={isSaving || isMediaBusy || (step === 2 && !formData.logoUrl)}
+                disabled={isSaving || isMediaBusy || !adultConfirmed}
                 className="px-6 py-2.5 bg-coral-600 text-white rounded-xl text-sm font-semibold hover:bg-coral-700 disabled:opacity-50 transition-colors shadow-sm"
               >
                 {isSaving ? "Submitting…" : "Submit for Review"}

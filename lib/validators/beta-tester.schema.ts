@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-export const BETA_TESTER_CONSENT_VERSION = "beta-tester-v1-2026-10";
+export const BETA_TESTER_CONSENT_VERSION = "beta-tester-v2-2026-12";
 
 export const betaTesterRequestSchema = z.object({
   startupId: z.string().min(1).max(100),
   name: z.string().trim().min(1, "Enter your name.").max(80, "Name must be 80 characters or fewer."),
   email: z.string().trim().email("Enter a valid email address.").max(254, "Email is too long."),
   message: z.string().trim().max(500, "Keep your note under 500 characters.").optional().default(""),
+  consentVersion: z.literal(BETA_TESTER_CONSENT_VERSION, { error: "The consent notice has changed. Reload the page and review it before submitting." }),
   consent: z.literal(true, { error: "Please provide consent by agreeing to the beta tester data notice." }),
   adultConfirmed: z.literal(true, { error: "Beta tester requests are currently for adults 18 and older." }),
   turnstileToken: z.string().min(1, "Please complete the CAPTCHA challenge."),

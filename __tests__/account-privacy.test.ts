@@ -102,7 +102,7 @@ it("erases only the current member and handles dependent content before the user
   m.tx.startup.findMany.mockResolvedValue([{ id: "owned" }]);
   expect(await eraseAccount(actor, code)).toEqual({ success: true });
   expect(m.tx.commentStaffEvent.deleteMany).toHaveBeenCalledWith({ where: { comment: { startup: { founderId: "member" } } } });
-  expect(m.tx.staffActivity.updateMany).toHaveBeenCalledWith({ where: { subjectId: { in: ["member", "owned"] } }, data: { target: "Deleted account", detail: null } });
+  expect(m.tx.staffActivity.updateMany).toHaveBeenCalledWith({ where: { subjectId: { in: ["member", "owned"] } }, data: { target: "Deleted account", detail: null, itemId: null } });
   expect(m.tx.user.delete).toHaveBeenCalledWith({ where: { id: "member" } });
   expect(m.tx.founderToolDraft.deleteMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } } });
   expect(m.tx.signupSource.deleteMany).toHaveBeenCalledWith({ where: { userId: "member" } });

@@ -2,7 +2,7 @@
 
 ## 30 December 2026 — batch 3 drafts
 
-Prepared the site fixes and a guarded Hitchens AI listing update. Store links were checked. The listing update has not been applied to production. Legal drafts and the independent Astra review are being prepared separately. Next steps are review, production-safe listing application, and counsel approval before any release.
+Prepared the site fixes and a guarded Hitchens AI listing update. Store links were checked. The listing update has not been applied to production. The separate legal draft includes the independent Astra review. Next steps are draft PR review, operator confirmation and counsel approval before any release.
 
 ## 25 December 2026 — default admin session
 

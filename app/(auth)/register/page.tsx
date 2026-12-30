@@ -59,6 +59,7 @@ function RegisterForm() {
         email,
         password,
         founderMode,
+        ...{ adultConfirmed: true },
         callbackURL: verificationLoginHref(founderMode ? "/startup/new" : next),
       });
 
@@ -233,6 +234,10 @@ function RegisterForm() {
                 Send me The Anshkosh Signal, one email a month with new Indian startups and founder tips. Unsubscribe any time.
               </label>
             </div>}
+            <label className="flex items-start gap-3 text-sm text-gray-700">
+              <input type="checkbox" required className="mt-1 h-4 w-4 accent-coral-600" />
+              I confirm I am 18 or older.
+            </label>
             <div className="flex items-start">
               <div className="flex items-center h-5">
                 <input

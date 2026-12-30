@@ -41,12 +41,12 @@ it("starts once in production, without console text, replay or a user, and respe
   vi.stubEnv("NEXT_PUBLIC_FARO_URL", COLLECTOR);
   vi.stubGlobal("navigator", { ...navigator, doNotTrack: "1" });
   let { BrowserMonitoring } = await import("@/components/site/BrowserMonitoring");
-  await render(<BrowserMonitoring />);
+  await render(<BrowserMonitoring allowed />);
   expect(m.init).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
   vi.resetModules();
   ({ BrowserMonitoring } = await import("@/components/site/BrowserMonitoring"));
-  await render(<><BrowserMonitoring /><BrowserMonitoring /></>);
+  await render(<><BrowserMonitoring allowed /><BrowserMonitoring allowed /></>);
   expect(m.init).toHaveBeenCalledTimes(1);
   const config = m.init.mock.calls[0][0];
   expect(config.app.name).toBe("anshkosh-web");

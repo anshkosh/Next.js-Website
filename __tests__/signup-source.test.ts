@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 const m = vi.hoisted(() => ({ upsert: vi.fn(), deleteMany: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { signupSource: { upsert: m.upsert, deleteMany: m.deleteMany } } }));
+import { ANALYTICS_CHOICE } from "@/lib/analytics-choice";
 import { auth } from "@/lib/auth";
 import { proxy } from "../proxy";
 import { FIRST_SOURCE_COOKIE, firstSourceValue, parseFirstSource, recordFirstSource } from "@/lib/signup-source";
@@ -26,8 +27,15 @@ describe("first source of a sign-up", () => {
     expect(firstSourceValue(visit("/login", { referer: "https://www.anshkosh.com/" }))).toBeNull();
   });
   it("sets a private first-party cookie from the proxy", async () => {
-    const cookie = (await proxy(visit("/discover", { referer: "https://medium.com/@someone/post" }))).cookies.get(FIRST_SOURCE_COOKIE);
+    const cookie = (await proxy(visit("/discover", { referer: "https://medium.com/@someone/post", cookie: `${ANALYTICS_CHOICE}=on` }))).cookies.get(FIRST_SOURCE_COOKIE);
     expect(cookie).toMatchObject({ value: "r=medium.com", httpOnly: true, secure: true, sameSite: "lax", maxAge: 2592000 });
+  });
+  it("does not set attribution without consent or with tracking opt-outs", async () => {
+    for (const headers of [{}, { cookie: `${ANALYTICS_CHOICE}=off` },
+      { cookie: `${ANALYTICS_CHOICE}=on`, dnt: "1" },
+      { cookie: `${ANALYTICS_CHOICE}=on`, "sec-gpc": "1" }] as Record<string, string>[]) {
+      expect((await proxy(visit("/discover", headers))).cookies.get(FIRST_SOURCE_COOKIE)).toBeUndefined();
+    }
   });
   it("saves once per account and never blocks registration", async () => {
     await recordFirstSource("new", "s=x&r=t.co");

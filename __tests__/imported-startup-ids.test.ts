@@ -11,7 +11,7 @@ describe("imported startup IDs", () => {
     expect(updateStartupSchema.safeParse({ id }).success).toBe(true);
     expect(submitForReviewSchema.safeParse({ id }).success).toBe(true);
     expect(createUpdateSchema.safeParse({ startupId: id, title: "Pilot update", body: "A useful pilot update." }).success).toBe(true);
-    expect(submitCommentSchema.safeParse({ startupId: id, authorName: "Visitor", authorEmail: "visitor@example.test", body: "Where is the pilot?", turnstileToken: "test" }).success).toBe(true);
+    expect(submitCommentSchema.safeParse({ startupId: id, authorName: "Visitor", authorEmail: "visitor@example.test", body: "Where is the pilot?", adultConfirmed: true, turnstileToken: "test" }).success).toBe(true);
   });
   it.each(["", "../../other", "not-an-id", "6b0ef103-invalid-4232-8cff-68cf9a8a1ea9", "<script>"])("rejects malformed IDs: %s", id => {
     expect(startupIdSchema.safeParse(id).success).toBe(false);

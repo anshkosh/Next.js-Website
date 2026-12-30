@@ -15,8 +15,8 @@ export default function BetaTesterConsentPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-600">BETA TESTER DATA NOTICE</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Beta Tester Consent Notice</h1>
         <LegalMeta>
-          <p>Updated 18 October 2026</p>
-          <p>Data fiduciary: Anshkosh Pvt Ltd, Hyderabad, Telangana, India</p>
+          <p>Updated 30 December 2026</p>
+          <p>Data fiduciary: Anshkosh [confirm legal operator name], Hyderabad, Telangana, India</p>
           <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
         <p className="mb-10 text-lg leading-relaxed text-gray-600">Read this notice before asking to test a product. It explains what Anshkosh collects, what the startup founder can see, and what happens if your request is approved.</p>
@@ -46,7 +46,7 @@ export default function BetaTesterConsentPage() {
 
           <section className="border-t border-gray-100 pt-7">
             <h2 id="retention-and-requests" className="mb-3 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">Retention and requests</h2>
-            <p>If a founder declines your request, we remove your name, email address, and note. Pending requests expire after 90 days; approved contact details expire 180 days after approval. Hourly housekeeping removes those personal details and closes the request. Expired details are excluded from the founder dashboard even before housekeeping runs. Founders can clear pending requests older than 30 days or remove approved requests sooner. Minimal closed consent records are removed one year after the request is closed. You can contact Anshkosh to request earlier removal. A founder may have copied your contact details outside Anshkosh; we cannot remove those separate copies. You can also ask us questions, request access or correction, or raise a privacy grievance using the email above. See the <Link href="/privacy" className="font-semibold text-coral-700 underline">Privacy Notice</Link> for the broader policy.</p>
+            <p>If a founder declines your request, we remove your name, email address, and note. Pending requests expire after 90 days; approved contact details expire 180 days after approval. Hourly housekeeping removes those personal details and closes the request. Expired details are excluded from the founder dashboard even before housekeeping runs. Founders can clear pending requests older than 30 days or remove approved requests sooner. Minimal closed consent records are scheduled for removal one year after closure, subject to earlier removal and applicable statutory retention. You can contact Anshkosh to request earlier removal. We may need to retain limited records where law requires it. We will assess withdrawal requests and stop consent-based processing where required. A founder may have copied your contact details outside Anshkosh; we cannot remove those separate copies. You can also ask us questions, request access or correction, or raise a privacy grievance using the email above. See the <Link href="/privacy" className="font-semibold text-coral-700 underline">Privacy Notice</Link> for the broader policy.</p>
           </section>
         </div>
       </article>

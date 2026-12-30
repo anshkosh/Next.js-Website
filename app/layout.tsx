@@ -3,6 +3,9 @@ import { Inter, Oswald } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
 import RemovalToast from "@/components/admin/RemovalToast";
+import { cookies, headers } from "next/headers";
+import { ANALYTICS_CHOICE, analyticsAllowed } from "@/lib/analytics-choice";
+import { CookieChoices } from "@/components/site/CookieChoices";
 import { BrowserMonitoring } from "@/components/site/BrowserMonitoring";
 import { SiteEnhancements } from "@/components/site/SiteEnhancements";
 import { DEFAULT_SOCIAL_IMAGE, SITE_URL, absoluteUrl, PILOT_DESCRIPTION } from "@/lib/seo";
@@ -52,6 +55,9 @@ export default async function RootLayout({
   // Resolve the request before query-dependent auth forms render, so native
   // forms are not streamed into hidden segments that need JavaScript to reveal.
   await connection();
+  const choice = (await cookies()).get(ANALYTICS_CHOICE)?.value;
+  const requestHeaders = await headers();
+  const analytics = analyticsAllowed(choice, requestHeaders.get("dnt"), requestHeaders.get("sec-gpc") === "1");
   return (
     <html
       lang="en"
@@ -63,7 +69,8 @@ export default async function RootLayout({
         <div id="site-content" className="flex min-h-full flex-1 flex-col">
           {children}
           <SiteEnhancements />
-          <BrowserMonitoring />
+          <BrowserMonitoring allowed={analytics} />
+          <CookieChoices initialChoice={choice} />
           <RemovalToast />
         </div>
       </body>

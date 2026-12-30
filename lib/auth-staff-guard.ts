@@ -33,6 +33,9 @@ export const staffDatabaseHooks = {
 export const authRequestHooks = {
   after: createAuthMiddleware(refreshDefaultAdminSession),
   before: createAuthMiddleware(async (ctx) => {
+    if (ctx.path === "/sign-up/email" && ctx.body?.adultConfirmed !== true) {
+      throw new APIError("BAD_REQUEST", { message: "You must confirm you are 18 or older." });
+    }
     if (ctx.path === "/send-verification-email") {
       // Better Auth checks that a signed-in caller can only resend to their own address.
       if (!await getSessionFromCtx(ctx)) {

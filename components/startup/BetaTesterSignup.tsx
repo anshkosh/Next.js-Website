@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, UsersRound } from "lucide-react";
 import { submitBetaTesterRequest } from "@/app/actions/beta-tester.actions";
+import { BETA_TESTER_CONSENT_VERSION } from "@/lib/validators/beta-tester.schema";
 import TurnstileWidget from "./TurnstileWidget";
 
 export default function BetaTesterSignup({
@@ -36,6 +37,7 @@ export default function BetaTesterSignup({
         email: String(form.get("email") ?? ""),
         message: String(form.get("message") ?? ""),
         consent,
+        consentVersion: BETA_TESTER_CONSENT_VERSION,
         adultConfirmed,
         turnstileToken,
       });

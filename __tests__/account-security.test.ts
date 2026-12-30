@@ -30,7 +30,7 @@ it("requires a session for manual verification resends and keeps password-based 
     method: "POST", headers: { origin, cookie, "content-type": "application/json" }, body: JSON.stringify(body),
   }));
 
-  expect((await request("sign-up/email", { name: "Member", email, password })).status).toBe(200);
+  expect((await request("sign-up/email", { name: "Member", email, password, adultConfirmed: true })).status).toBe(200);
   expect(addEmailJob).toHaveBeenCalledOnce();
   expect(addEmailJob.mock.calls[0][2]).toBeUndefined();
   expect((await request("send-verification-email", { email })).status).toBe(401);
@@ -74,11 +74,11 @@ it("requires the old and new mailboxes before changing a verified account email"
   const messages: { to: string; url: string }[] = [];
   const origin = "https://security.example.test";
   const instance = betterAuth({ baseURL: origin, secret: "isolated-security-test-secret-not-production", database: memoryAdapter(data),
-    emailAndPassword: { enabled: true }, rateLimit: { enabled: false }, logger: { disabled: true },
+    emailAndPassword: { enabled: true }, hooks: authRequestHooks, rateLimit: { enabled: false }, logger: { disabled: true },
     user: { changeEmail: { enabled: true, sendChangeEmailConfirmation: async ({ user, url }) => { messages.push({ to: user.email, url }); } } },
     emailVerification: { sendVerificationEmail: async ({ user, url }) => { messages.push({ to: user.email, url }); } },
   });
-  const signup = await instance.handler(new Request(origin + "/api/auth/sign-up/email", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ name: "Member", email: "old@example.test", password: "OriginalPassword123!" }) }));
+  const signup = await instance.handler(new Request(origin + "/api/auth/sign-up/email", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ name: "Member", email: "old@example.test", password: "OriginalPassword123!", adultConfirmed: true }) }));
   expect(signup.status).toBe(200);
   data.user[0].emailVerified = true;
   const cookie = signup.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");

@@ -1,6 +1,7 @@
 "use client";
 import { isStartupSubmissionPath } from "@/lib/login-return";
 
+import { confirmSocialAge } from "@/app/actions/age.actions";
 import { Suspense, useState } from "react";
 import { ADMIN_TWO_FACTOR_PATH, VERIFICATION_REQUIRED_MESSAGE, authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,6 +27,7 @@ function LoginForm() {
     : "";
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [error, setError] = useState("");
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -64,6 +66,7 @@ function LoginForm() {
     setGoogleLoading(true);
     setError("");
     try {
+      if (adultConfirmed) await confirmSocialAge();
       await authClient.signIn.social({
         provider: "google",
         callbackURL: next,
@@ -92,6 +95,10 @@ function LoginForm() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow-xl shadow-gray-200/50 sm:rounded-2xl sm:px-10 border border-gray-100">
           
+          <label className="mb-3 flex items-start gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} />
+            I confirm I am 18 or older if creating an Anshkosh account with Google.
+          </label>
           <button
             onClick={handleGoogleLogin}
             disabled={googleLoading || loading}

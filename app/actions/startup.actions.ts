@@ -274,7 +274,8 @@ export async function deleteStartup(id: string) {
   } catch { return { error: "Startup could not be removed." }; }
 }
 
-export async function submitForReview(id: string) {
+export async function submitForReview(id: string, adultConfirmed: boolean) {
+  if (adultConfirmed !== true) return { error: "Please confirm you are 18 or older." };
   try {
     const session = await auth.api.getSession({
       headers: await headers(),

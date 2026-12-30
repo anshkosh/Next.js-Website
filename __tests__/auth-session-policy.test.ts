@@ -36,7 +36,7 @@ function secondsBetween(row: Row) {
 }
 beforeAll(async () => {
   for (const email of ["anshkosh@gmail.com", "other@example.test"]) {
-    expect((await request("/sign-up/email", { name: "Fixture", email, password })).status).toBe(200);
+    expect((await request("/sign-up/email", { name: "Fixture", email, password, adultConfirmed: true })).status).toBe(200);
     Object.assign(data.user.find(u => u.email === email)!, { role: "admin" });
   }
 }, 30000);
