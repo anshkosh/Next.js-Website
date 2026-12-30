@@ -42,6 +42,7 @@ const sections = [
     title: "Paid founder services",
     paragraphs: [
       "Optional paid founder services, including Priority Review and Featured Week, are offered through Payhip checkout. Check the total charges and product refund terms before paying. For service complaints, missed commitments or refund requests, contact hello@anshkosh.com. We will review the issue and applicable remedies. Payhip may also handle checkout issues. Statutory consumer rights remain available where applicable.",
+      "The Launch Bundle listing states that each digital kit follows its own refund terms and that Featured Week can be refunded in full before it starts. To arrange your featured week, email hello@anshkosh.com with your order number and preferred start date. Review the product page for the terms applying to each kit.",
       "Paying changes how fast we review a profile or where it is placed. It never changes review decisions, votes, or leaderboard rankings, and it is not an endorsement.",
     ],
   },
