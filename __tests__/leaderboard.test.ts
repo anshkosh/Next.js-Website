@@ -21,13 +21,13 @@ it("does not fabricate rankings when the database is missing", async () => {
   expect(await getLeaderboard()).toEqual({ entries: [], totalCount: 0, page: 1, totalPages: 1 });
   expect(mock.transaction).not.toHaveBeenCalled();
 });
-it("uses dense global ranks before pagination, sharing ties across page boundaries", async () => {
+it("uses competition ranks before pagination, sharing ties across page boundaries", async () => {
   mock.snapshot.mockResolvedValue([
     row("first", 100), row("second-a", 84), row("second-b", 84),
     ...Array.from({ length: 18 }, (_, i) => row(`tied-${String(i).padStart(2, "0")}`, 32)), row("zero-a", 0), row("zero-b", 0),
   ]);
   const result = await getLeaderboard(2);
-  expect(result.entries.map(entry => entry.rank)).toEqual([3, 4, 4]);
+  expect(result.entries.map(entry => entry.rank)).toEqual([4, 0, 0]);
   expect(result).toMatchObject({ totalCount: 23, totalPages: 2, page: 2 });
   expect(mock.rows.mock.calls[0][0].where).toEqual({ status: "LIVE", founder: { founderMode: true }, id: { in: ["tied-17", "zero-a", "zero-b"] } });
   expect(mock.transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: "RepeatableRead" });
@@ -35,7 +35,7 @@ it("uses dense global ranks before pagination, sharing ties across page boundari
 it("continues with the next place after a tied rank", async () => {
   mock.snapshot.mockResolvedValue([row("first", 12), row("second-a", 10), row("second-b", 10), row("farmgate", 9), row("marginmitra", 8)]);
   expect((await getLeaderboard()).entries.map(entry => [entry.id, entry.rank])).toEqual([
-    ["first", 1], ["second-a", 2], ["second-b", 2], ["farmgate", 3], ["marginmitra", 4],
+    ["first", 1], ["second-a", 2], ["second-b", 2], ["farmgate", 4], ["marginmitra", 5],
   ]);
 });
 it("uses aggregate counts, not stale counters, and returns no private vote records", async () => {
@@ -68,7 +68,7 @@ it("clamps pages and handles an empty directory", async () => {
 });
 it.each([undefined, [], "0", "-1", "1.5", "2abc", "1e9", "9007199254740992"])("normalizes invalid page %j", value => expect(leaderboardPageNumber(value)).toBe(1));
 it("accepts a valid page", () => expect(leaderboardPageNumber("2")).toBe(2));
-it("retains negative scores and stable tied ranks", async () => {
+it("retains unranked nonpositive scores in stable order", async () => {
   mock.snapshot.mockResolvedValue([row("zero", 0), row("negative-b", -2), row("negative-a", -2)]);
-  expect((await getLeaderboard()).entries.map(entry => [entry.id, entry.leaderboardScore, entry.rank])).toEqual([["zero", 0, 1], ["negative-a", -2, 2], ["negative-b", -2, 2]]);
+  expect((await getLeaderboard()).entries.map(entry => [entry.id, entry.leaderboardScore, entry.rank])).toEqual([["zero", 0, 0], ["negative-a", -2, 0], ["negative-b", -2, 0]]);
 });
