@@ -23,7 +23,7 @@ beforeEach(() => {
   m.tx.user.findUnique.mockResolvedValue(member);
   m.tx.session.findFirst.mockResolvedValue({ id: "session" });
   m.tx.$queryRaw.mockResolvedValue([{ bytes: BigInt(0) }]);
-  for (const table of [m.tx.account, m.tx.startup, m.tx.startupUpdate, m.tx.comment, m.tx.founderJournalEntry, m.tx.journalPost, m.tx.mediaUpload]) table.findMany.mockResolvedValue([]);
+  for (const table of [m.tx.account, m.tx.startup, m.tx.startupUpdate, m.tx.comment, m.tx.founderJournalEntry, m.tx.journalPost, m.tx.mediaUpload, m.tx.founderToolDraft]) table.findMany.mockResolvedValue([]);
   m.tx.verification.create.mockImplementation(async ({ data }: { data: { value: string } }) => ({ id: "issued", value: data.value }));
 });
 it("stores only a code hash, binds the current email and replaces earlier purpose-specific codes", async () => {
@@ -89,6 +89,13 @@ it("bounds exports without silently dropping records", async () => {
   m.tx.verification.findFirst.mockResolvedValue(proof("export"));
   m.tx.mediaUpload.findMany.mockResolvedValue(Array.from({ length: 10001 }, () => ({ key: "gallery/test.webp" })));
   await expect(exportAccountData(actor, code)).rejects.toMatchObject({ status: 413 });
+});
+it("exports only the current founder's connected workspace drafts", async () => {
+  m.tx.verification.findFirst.mockResolvedValue(proof("export"));
+  m.tx.founderToolDraft.findMany.mockResolvedValue([{ startupId: "owned", key: "pitch", data: { notes: "Private draft" } }]);
+  const result = JSON.parse(await exportAccountData(actor, code));
+  expect(result.workspaceDrafts).toEqual([{ startupId: "owned", key: "pitch", data: { notes: "Private draft" } }]);
+  expect(m.tx.founderToolDraft.findMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } }, take: 10001, select: { startupId: true, key: true, data: true, updatedAt: true } });
 });
 it("rejects oversized content before materializing owned rows in the web process", async () => {
   m.tx.verification.findFirst.mockResolvedValue(proof("export"));
