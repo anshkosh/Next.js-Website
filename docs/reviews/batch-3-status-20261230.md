@@ -4,7 +4,7 @@ Drafts only. No production listing or deployment changes were made.
 
 | Item | Status | Result |
 |---|---|---|
-| C1 | Partly fixed | Verified both store destinations and prepared a guarded Hitchens-only update with audit logging. An authorized operator must review and apply it. |
+| C1 | Partly fixed | Verified both store destinations, prepared a guarded Hitchens-only update with audit logging, and made those links clickable on the Hitchens profile. Staff sign-in or authorized production access is required to apply it. |
 | H1 | Fixed | Constrained the editor toolbar and added a loading skeleton. Signed-in browser verification remains pending. |
 | H2 | Partly fixed | New logs capture identity and item snapshots and readable edits. Historical missing names cannot be recovered; live test-story removal remains unverified. |
 | H3 | Partly fixed | Approval places eligible profiles, and staff can see unassigned profiles. Explicit founder withdrawals are respected. Live counts and named profiles remain unverified. |
@@ -21,9 +21,9 @@ Drafts only. No production listing or deployment changes were made.
 | L5 | Fixed | Clarified category descriptions and display them in the category picker. No categories were merged. |
 | LG1 | Partly fixed | Added named grievance contact and qualified deadlines. Operational coverage and officer details need confirmation. |
 | LG2 | Partly fixed | Added data, purpose and retention table. Some periods require confirmation. |
-| LG3 | Partly fixed | Added rights and nomination wording. Full self-service withdrawal and access procedures remain outstanding. |
+| LG3 | Partly fixed | Added rights and nomination wording, self-service withdrawal, and account export including founder workspace drafts. Operational rights handling still needs confirmation. |
 | LG4 | Partly fixed | Named known integrations and marked processing locations for confirmation. |
-| LG5 | Partly fixed | Added breach and retention wording. Statutory preservation and incident response procedures remain outstanding. |
+| LG5 | Partly fixed | Added breach and retention wording and a gated prospective retention implementation in the legal draft. Production roles, migration and incident procedures require operational review. |
 | LG6 | Partly fixed | Added 18+ declarations for new accounts, comments and submissions. Existing accounts are not age verified. |
 | LG7 | Partly fixed | Added terms sections and liability cap. Counsel must review enforceability and seller obligations. |
 | LG8 | Partly fixed | Standardized city and email. Legal operator identity and registered address remain unconfirmed. |
