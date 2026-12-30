@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — pricing clarification
+
+Verified the bundle contents on Payhip and explained each component on Pricing. The focused test, typecheck and lint passed. Legal operator facts and operational review remain pending on the stacked legal draft.
+
 ## 30 December 2026 — batch 3 final review
 
 Prepared site and legal draft PRs, including Hitchens store links, account export and withdrawal. Applied the Hitchens listing update through the staff editor and verified the public copy and launch stage. Next steps are Rinu's Pilot Pack definition, operational confirmation and counsel review. No code deployment was made.
