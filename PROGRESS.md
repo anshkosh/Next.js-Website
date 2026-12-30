@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — Pilot Pack resolved
+
+Pricing now explains all Launch Bundle components using the linked Payhip product descriptions. The focused test, typecheck and lint passed. Next confirm operator and provider facts and obtain operational and counsel review before legal release.
+
 ## 31 December 2026 — pending-item follow-up
 
 Corrected the workspace export disclosure and drafted grievance and incident procedures. Typecheck, lint and 1,067 tests passed, with two skipped. Next confirm the Pilot Pack contents, operator and vendor facts, assign operational coverage and obtain counsel review. Legal release remains gated.
