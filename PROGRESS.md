@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — policy reminder
+
+Added a draft Terms safety reminder and updated the operational checklist. Focused test, typecheck and lint passed. Confirm delivery coverage, operator details and counsel review before release.
+
 ## 31 December 2026 — Pilot Pack resolved
 
 Pricing now explains all Launch Bundle components using the linked Payhip product descriptions. The focused test, typecheck and lint passed. Next confirm operator and provider facts and obtain operational and counsel review before legal release.
