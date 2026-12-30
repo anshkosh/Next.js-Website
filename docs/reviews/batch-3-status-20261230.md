@@ -1,10 +1,10 @@
 # Batch 3 review report
 
-Drafts only. No production listing or deployment changes were made.
+Code changes remain in draft. The Hitchens listing was updated through the authorized staff editor and verified on its public page. No code deployment was made.
 
 | Item | Status | Result |
 |---|---|---|
-| C1 | Partly fixed | Verified both store destinations, prepared a guarded Hitchens-only update with audit logging, and made those links clickable on the Hitchens profile. Staff sign-in or authorized production access is required to apply it. |
+| C1 | Fixed | Updated only Hitchens through the staff editor. Verified launch stage, overview, traction and both store URLs on the public page. Clickable store links are included in the site draft; the current live page displays them as text. Do not run the guarded script on the already updated listing. |
 | H1 | Fixed | Constrained the editor toolbar and added a loading skeleton. Signed-in browser verification remains pending. |
 | H2 | Partly fixed | New logs capture identity and item snapshots and readable edits. Historical missing names cannot be recovered; live test-story removal remains unverified. |
 | H3 | Partly fixed | Approval places eligible profiles, and staff can see unassigned profiles. Explicit founder withdrawals are respected. Live counts and named profiles remain unverified. |

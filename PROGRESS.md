@@ -5,7 +5,7 @@
 Draft corrections include beta withdrawal, prospective retention and connected workspace exports. The dependency audit gate passes locally. Before publication confirm public operator name and postal address, vendor settings and actual coverage. Retention installation requires separate review and non-owner runtime roles. No live changes applied.
 ## 30 December 2026 — batch 3 final review
 
-Prepared site and legal draft PRs, including guarded listing updates, Hitchens store links, account export and withdrawal. Live staff editor requires sign-in. Next steps are authorized listing application, Rinu's Pilot Pack definition, operational confirmation and counsel review. No deployment or production data changes were made.
+Prepared site and legal draft PRs, including Hitchens store links, account export and withdrawal. Applied the Hitchens listing update through the staff editor and verified the public copy and launch stage. Next steps are Rinu's Pilot Pack definition, operational confirmation and counsel review. No code deployment was made.
 
 
 ## 30 December 2026 — batch 3 drafts
