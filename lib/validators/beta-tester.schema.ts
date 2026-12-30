@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const BETA_TESTER_CONSENT_VERSION = "beta-tester-v2-2026-12";
+export const BETA_TESTER_CONSENT_VERSION = "beta-tester-v3-2026-12";
 
 export const betaTesterRequestSchema = z.object({
   startupId: z.string().min(1).max(100),

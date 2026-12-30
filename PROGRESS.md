@@ -2,7 +2,7 @@
 
 ## P0 legal corrections
 
-Updated public disclosures and implemented withdrawal actions. All 16 focused beta tests passed. Next connect withdrawal UI, implement restricted retention, and verify. Operator name and address still need confirmation.
+Added withdrawal for pending and approved requests and preserved consent v3. Beta tests and typecheck passed. Next implement restricted retention and verify integration. Public operator details still unconfirmed.
 
 ## 30 December 2026 — batch 3 drafts
 
