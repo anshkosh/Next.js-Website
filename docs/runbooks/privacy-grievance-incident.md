@@ -17,7 +17,7 @@ Draft operating procedure for review before release. Rinu is the proposed grieva
 
 ## Recurring checks
 
-- Assign an owner and backup for periodic user notices under IT Rules 3(1)(c) and 3(1)(f). Schedule the applicable quarterly and annual communications and retain delivery evidence.
+- Assign an owner and backup for periodic user notices under IT Rules 3(1)(c) and 3(1)(f). The Terms contain a policy reminder. Review how to deliver it effectively to users at least every three months, and communicate policies or changes at least annually in the applicable language. Schedule delivery and retain evidence. Confirm whether the synthetic-media provisions also apply.
 - Review grievance coverage, preservation holds, retention backlog and incident exercises regularly. Verify processor arrangements, synthetic-media safeguards and language access with counsel.
 - Before launch, test escalation and notification routes and confirm the actual provider settings and retention periods. Record approvals and gaps in the release checklist.
 
