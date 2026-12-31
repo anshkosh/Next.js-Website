@@ -42,6 +42,13 @@ UPDATE anshkosh_retention.record SET recorded_at=now()-interval '182 days', expi
 WHERE subject_id LIKE 'p0-%';
 UPDATE anshkosh_retention.record SET hold_until=now()+interval '1 day', hold_reference='test order' WHERE subject_id='p0-s';
 CREATE ROLE p0_runtime;
+DO $$
+BEGIN
+  IF has_function_privilege('p0_runtime', 'public.queued_upload_held(text)', 'EXECUTE')
+    OR has_function_privilege('p0_runtime', 'public.erase_expired_retention()', 'EXECUTE')
+    THEN RAISE EXCEPTION 'Maintenance functions must not be public'; END IF;
+END $$;
+GRANT EXECUTE ON FUNCTION public.queued_upload_held(text), public.erase_expired_retention() TO p0_runtime;
 SET LOCAL ROLE p0_runtime;
 DO $$
 BEGIN

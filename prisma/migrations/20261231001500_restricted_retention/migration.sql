@@ -143,4 +143,6 @@ BEGIN
   RETURN erased;
 END $$;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA anshkosh_retention FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.queued_upload_held(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.erase_expired_retention() FROM PUBLIC;
 COMMIT;
