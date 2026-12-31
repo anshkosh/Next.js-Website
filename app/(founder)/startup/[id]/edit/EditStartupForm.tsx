@@ -20,7 +20,6 @@ import type { Startup } from "@prisma/client";
 import { startupFieldErrors, startupFieldLabel } from "@/lib/startup-wizard";
 import { startupMetadataFields } from "@/lib/startup-metadata";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
-import { categoryLabel } from "@/lib/category-label";
 import CategoryPicker from "@/components/category/CategoryPicker";
 
 const availableIcons = [
