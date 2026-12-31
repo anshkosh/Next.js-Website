@@ -22,8 +22,8 @@ export const eligibleWallStartupWhere = {
 
 export const liveWallCandidateWhere = publicStartupWhere;
 export const spotlightStartupWhere = { ...eligibleWallStartupWhere, logoUrl: { not: "" } } satisfies Prisma.StartupWhereInput;
+// Listing reviews can change reviewedAt without changing the publication date.
 export const newestWallOrder = [
-  { reviewedAt: { sort: "desc", nulls: "last" } },
   { publishedAt: { sort: "desc", nulls: "last" } },
   { createdAt: "desc" }, { id: "desc" },
 ] satisfies Prisma.StartupOrderByWithRelationInput[];
