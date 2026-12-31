@@ -318,7 +318,10 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await page.goto("/launch-support");
-  await page.getByRole("button", { name: "Turn off analytics" }).click();
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "load" }),
+    page.getByRole("button", { name: "Turn off analytics" }).click(),
+  ]);
   await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
   await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("button", { name: "Search the site", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Search the site", exact: true })).toBeVisible();
@@ -980,6 +983,7 @@ test("signed-in comments prefill identity and remain privately visible while pen
     await expect(page.locator("#comment-name")).toHaveValue("Test Reviewer");
     await expect(page.locator("#comment-email")).toHaveValue(adminEmail);
     await page.locator("#comment-body").fill(body);
+    await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
     await expect(page.getByRole("button", { name: "Post Comment", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Post Comment", exact: true }).click();
     await expect(page.getByRole("region", { name: "Your pending comments" }).getByText(body, { exact: true })).toBeVisible();
