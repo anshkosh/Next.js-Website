@@ -182,7 +182,7 @@ test.setTimeout(180000);
 
 test.describe("Launch journeys", () => {
 test.describe.configure({ mode: "serial", retries: 0 });
-test("Startup Wall shows only active approved opted-in placements", { tag: "@public" }, async ({ page }) => {
+test("Startup Wall shows approved opted-in placements after free spotlight expiry", { tag: "@public" }, async ({ page }) => {
   const owner = await db.user.findUniqueOrThrow({ where: { email: adminEmail } });
   const fixtures: { id: string; slug: string }[] = [];
   try {
@@ -203,7 +203,7 @@ test("Startup Wall shows only active approved opted-in placements", { tag: "@pub
     await expect(page).toHaveURL(new RegExp(`/startups/${fixtures[0].slug}$`));
     await db.featuredStartup.update({ where: { startupId: fixtures[0].id }, data: { featuredUntil: new Date(0) } });
     await enter(page, "/startup-wall");
-    await expect(page.getByRole("link", { name: "Visit Wall check 0", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Visit Wall check 0", exact: true })).toBeVisible();
   } finally {
     const ids = fixtures.map(fixture => fixture.id);
     await db.featuredStartup.deleteMany({ where: { startupId: { in: ids } } });
