@@ -58,13 +58,7 @@ it("verifies the mailbox before showing choices and withdraws only the selected 
   }
 });
 
-it("displays operator details only when both public values have been supplied", async () => {
+it("displays the confirmed public operator details", async () => {
   const { renderToStaticMarkup } = await import("react-dom/server");
-  try {
-    vi.stubEnv("ANSHKOSH_LEGAL_OPERATOR", "Test operator");
-    vi.stubEnv("ANSHKOSH_BUSINESS_ADDRESS", " ");
-    expect(renderToStaticMarkup(<OperatorDetails />)).toContain("Draft pending confirmation");
-    vi.stubEnv("ANSHKOSH_BUSINESS_ADDRESS", "Test business address");
-    expect(renderToStaticMarkup(<OperatorDetails />)).toContain("Test operator · Test business address");
-  } finally { vi.unstubAllEnvs(); }
+  expect(renderToStaticMarkup(<OperatorDetails />)).toContain("Anshkosh · Rinu Jacob Cherian · Hyderabad, India");
 });
