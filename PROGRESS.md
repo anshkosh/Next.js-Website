@@ -2,7 +2,7 @@
 
 ## 31 December 2026 — browser fixes
 
-Moved analytics choices into document flow so the notice cannot cover form controls. Draft CI is running on commit 8c5d1ebc. Next verify all browser journeys and retain the production approval gates.
+Moved analytics choices into document flow so the notice cannot cover form controls. Account and startup browser journeys passed. Removed the mobile dropdown scale animation after a public browser failure. Next verify the new CI run and retain production approval gates.
 
 ## 31 December 2026 — remaining legal work
 
