@@ -318,6 +318,7 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await page.goto("/launch-support");
+  await page.getByRole("button", { name: "Turn off analytics" }).click();
   await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
   await page.getByRole("button", { name: "Search the site", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Search the site", exact: true })).toBeVisible();
