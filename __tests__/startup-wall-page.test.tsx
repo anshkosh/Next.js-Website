@@ -23,7 +23,7 @@ it("renders 100 active eligible placements and links their images to the startup
       expect.objectContaining({ status: "LIVE", wallOptIn: true, founder: { founderMode: true } }),
       expect.objectContaining({ status: "LIVE", wallAdminPlacement: true, founder: { founderMode: true } }),
     ] },
-    OR: [{ featuredUntil: null }, { featuredUntil: { gt: expect.any(Date) } }],
+    OR: [{ featuredFrom: null }, { featuredUntil: null }, { featuredUntil: { gt: expect.any(Date) } }],
   }) }));
   expect(html.indexOf('href="/startups/two"')).toBeLessThan(html.indexOf('href="/startups/one"'));
   expect(query.mock.calls[0][0]).not.toHaveProperty("take");

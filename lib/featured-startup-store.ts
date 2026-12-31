@@ -91,7 +91,7 @@ export async function reorderFeaturedEntries(ids: string[], client: Client = db)
   if (requestedIds.size !== ids.length) throw new FeaturedStartupError("Invalid Wall order.");
   ids.forEach(validId);
   return locked(client, async tx => {
-    const entries = await tx.featuredStartup.findMany({ where: activeWhere(new Date()), select: { id: true, sortOrder: true } });
+    const entries = await tx.featuredStartup.findMany({ where: { OR: [{ featuredFrom: null }, { featuredUntil: null }, { featuredUntil: { gt: new Date() } }] }, select: { id: true, sortOrder: true } });
     if (entries.length !== ids.length || entries.some(entry => !requestedIds.has(entry.id))) throw new FeaturedStartupError("The featured list changed. Refresh and try again.");
     const currentOrder = new Map(entries.map(entry => [entry.id, entry.sortOrder]));
     for (const [sortOrder, id] of ids.entries()) {

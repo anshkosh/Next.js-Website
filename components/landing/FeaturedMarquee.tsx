@@ -66,7 +66,7 @@ export default function FeaturedMarquee({ children }: { children: ReactNode }) {
     const noDrag = (event: Event) => event.preventDefault();
     const enter = (event: PointerEvent) => { if (event.pointerType === "mouse") hover = true; };
     const leave = () => { hover = false; };
-    const focusIn = () => { focus = true; offset = 0; apply(); view.scrollLeft = 0; };
+    const focusIn = () => { if (!focus) { offset = 0; apply(); view.scrollLeft = 0; } focus = true; };
     const focusOut = (event: FocusEvent) => { focus = event.relatedTarget instanceof Node && view.contains(event.relatedTarget); };
 
     view.addEventListener("pointerdown", down);

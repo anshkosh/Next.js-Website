@@ -28,7 +28,6 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
       description: categoryDescription(category.name, category.description) || `Explore ${name} startups on Anshkosh.`,
       path: `/category/${slug}`,
     }),
-    ...(category._count.startups === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

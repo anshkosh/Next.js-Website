@@ -16,8 +16,9 @@ const metadataFor = (startups: number) => {
   return generateMetadata({ params: Promise.resolve({ slug: "deep-tech" }) });
 };
 
-it("keeps empty category pages out of search results and drops the emoji from titles", async () => {
-  expect(await metadataFor(0)).toMatchObject({ title: "Deep Tech Startups — Anshkosh", robots: { index: false, follow: true } });
+it("keeps category pages indexable and drops the emoji from titles", async () => {
+  expect(await metadataFor(0)).toMatchObject({ title: "Deep Tech Startups — Anshkosh" });
+  expect(await metadataFor(0)).not.toHaveProperty("robots");
   expect(await metadataFor(2)).not.toHaveProperty("robots");
 });
 

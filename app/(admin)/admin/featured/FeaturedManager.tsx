@@ -157,7 +157,7 @@ export default function FeaturedManager({
               {latestLiveStartup ? (
                 <p className="mt-1 text-sm text-gray-600">
                   Newest eligible listing: <span className="font-semibold text-gray-900">{latestLiveStartup.name}</span>
-                  {latestFeatured?.featuredUntil && (
+                  {latestFeatured?.featuredUntil && new Date(latestFeatured.featuredUntil) > new Date() && (
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-amber-800">
                       <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                       Current spotlight ends {formatFeatureEnd(latestFeatured.featuredUntil)} IST.
@@ -176,7 +176,7 @@ export default function FeaturedManager({
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-coral-600 px-5 py-2.5 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Zap className="h-4 w-4" aria-hidden="true" />
-            {isPending ? "Updating Wall…" : latestFeatured ? "Restart 24-hour spotlight" : "Spotlight for 24 hours"}
+            {isPending ? "Updating Wall…" : latestFeatured?.featuredUntil && new Date(latestFeatured.featuredUntil) > new Date() ? "Restart 24-hour spotlight" : "Spotlight for 24 hours"}
           </button>
         </div>
       </section>

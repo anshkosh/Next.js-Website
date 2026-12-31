@@ -39,7 +39,7 @@ export default function AccountMenu({ name, email, image }: { name: string; emai
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} render={<Link href="/dashboard" />}><LayoutDashboard aria-hidden="true" /> Dashboard</DropdownMenuItem>
-        <DropdownMenuItem className={itemClass} render={<Link href="/dashboard/journal" />}><BookOpen aria-hidden="true" /> Founder Journal</DropdownMenuItem>
+        <DropdownMenuItem className={itemClass} render={<Link href="/dashboard/journal" />}><BookOpen aria-hidden="true" /> My journal</DropdownMenuItem>
         <DropdownMenuItem className={itemClass} render={<Link href="/settings" />}><Settings aria-hidden="true" /> Profile settings</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} render={<Link href="/logout" prefetch={false} />}><LogOut aria-hidden="true" /> Logout</DropdownMenuItem>
