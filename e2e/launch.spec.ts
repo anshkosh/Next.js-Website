@@ -1463,7 +1463,7 @@ test("L2 authenticated account menu reaches dashboard and private journal @batch
   const menu = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Account menu for Test Founder" });
   await menu.click();
   await expect(page.getByRole("menuitem", { name: "Dashboard", exact: true })).toHaveAttribute("href", "/dashboard");
-  await page.getByRole("menuitem", { name: "Founder Journal", exact: true }).click();
+  await page.getByRole("menuitem", { name: "My journal", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Founder Journal" })).toBeVisible({ timeout: 30000 });
   const guest = await isolatedContext(page.context().browser()!);
   try {
@@ -1474,7 +1474,7 @@ test("L2 authenticated account menu reaches dashboard and private journal @batch
 
 test("L3 authenticated logout requires confirmation and revokes session @batch3-auth", async ({ page }) => {
   await login(page, adminEmail, password, true);
-  await expect(page.getByRole("link", { name: "Log out", exact: true })).toHaveAttribute("title", "Log out");
+  await expect(page.getByRole("button", { name: "Log out", exact: true })).toHaveAttribute("title", "Log out");
   await enter(page, "/");
   await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Account menu for Test Reviewer" }).click();
   await page.getByRole("menuitem", { name: "Logout", exact: true }).click();
