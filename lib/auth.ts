@@ -11,6 +11,7 @@ import { sendAccountVerificationEmail } from "./auth-verification-email";
 import { recordReferral, REFERRAL_COOKIE } from "./referrals";
 import { ANALYTICS_CHOICE } from "./analytics-choice";
 import { FIRST_SOURCE_COOKIE, recordFirstSource, removeFirstSource } from "./signup-source";
+import { hasSocialTerms, SOCIAL_TERMS_COOKIE } from "./social-consent";
 
 export const auth = betterAuth({
   appName: TWO_FACTOR_ISSUER,
@@ -44,8 +45,13 @@ export const auth = betterAuth({
         const { APIError } = await import("better-auth/api");
         throw new APIError("BAD_REQUEST", { message: "Please confirm you are 18 or older before creating an account." });
       }
+      if (ctx?.path?.includes("callback") && !hasSocialTerms(ctx.getCookie(SOCIAL_TERMS_COOKIE))) {
+        const { APIError } = await import("better-auth/api");
+        throw new APIError("BAD_REQUEST", { message: "Please accept the Terms before creating an account." });
+      }
     }, after: async (user, ctx) => {
       ctx?.setCookie("anshkosh_adult", "", { path: "/", maxAge: 0, sameSite: "lax" });
+      ctx?.setCookie(SOCIAL_TERMS_COOKIE, "", { path: "/", maxAge: 0, sameSite: "lax" });
       const code = ctx?.getCookie(REFERRAL_COOKIE);
       if (code) { await recordReferral(user.id, code); ctx?.setCookie(REFERRAL_COOKIE, "", { path: "/", maxAge: 0, sameSite: "lax" }); }
       // An administrator adding an account has their own first source, not the new person's.

@@ -66,7 +66,7 @@ function LoginForm() {
     setGoogleLoading(true);
     setError("");
     try {
-      if (adultConfirmed) await confirmSocialAge();
+      if (adultConfirmed) await confirmSocialAge(true);
       await authClient.signIn.social({
         provider: "google",
         callbackURL: next,
@@ -97,7 +97,7 @@ function LoginForm() {
           
           <label className="mb-3 flex items-start gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} />
-            I confirm I am 18 or older if creating an Anshkosh account with Google.
+            If creating an account with Google, I confirm I am 18 or older, agree to the <Link href="/terms" className="underline">Terms</Link> and have read the <Link href="/privacy" className="underline">Privacy Notice</Link>.
           </label>
           <button
             onClick={handleGoogleLogin}
