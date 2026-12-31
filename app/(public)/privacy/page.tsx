@@ -91,7 +91,7 @@ export default function PrivacyPage() {
           <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
         <p className="mb-8 text-base leading-relaxed text-gray-600">This notice describes personal information used for the Anshkosh startup discovery pilot, including accounts, discussions, voting, beta tester requests and free founder tools. The beta tester consent notice gives the specific details shown when you submit a tester request.</p>
-        <p className="mb-6 text-gray-600">This notice addresses India's Digital Personal Data Protection Act 2023 and Rules 2025, and the Information Technology Act 2000. The main DPDP duties are scheduled to commence on 13 May 2027.</p>
+        <p className="mb-6 text-gray-600">This notice addresses India&apos;s Digital Personal Data Protection Act 2023 and Rules 2025, and the Information Technology Act 2000. The main DPDP duties are scheduled to commence on 13 May 2027.</p>
         <PrivacySummary />
         <LegalContents titles={[...sections.map(section => section.title), "Privacy requests and grievances", "Grievance Officer"]} />
         <div className="space-y-12">
