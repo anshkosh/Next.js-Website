@@ -311,7 +311,7 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
     const notice = page.getByRole("dialog", { name: "Cookie and browser storage notice" });
     await expect(notice).toBeVisible();
     const submit = page.getByRole("button", { name: path === "/login" ? /^Sign in$/i : /^Create account$/i });
-    if (path === "/register") { await page.locator('input[name="password"]').fill(password); await page.locator("#terms").check(); }
+    if (path === "/register") { await page.locator('input[name="password"]').fill(password); await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check(); await page.locator("#terms").check(); }
     await submit.scrollIntoViewIfNeeded();
     await submit.click({ trial: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -438,6 +438,7 @@ test("signup, real verification token, login, photo editing, private deck and st
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("checkbox", { name: "Enable founder mode" }).check();
+  await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
   await page.locator("#terms").check();
   await page.getByRole("button", { name: "Create Account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -1053,6 +1054,7 @@ test("verification recovery needs the correct password and preserves the founder
     await page.getByLabel("Full Name", { exact: true }).fill("Verification Founder");
     await page.getByLabel("Email address", { exact: true }).fill(accountEmail);
     await page.locator("#register-password").fill(password);
+    await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
     await page.locator("#terms").check();
     await page.getByRole("button", { name: "Create Account", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -1130,6 +1132,7 @@ test("member registration and profile settings work across modes without losing 
   await page.getByLabel("Full Name", { exact: true }).fill("Community Member");
   await page.locator('input[type="email"]').fill(memberEmail);
   await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
   await page.locator("#terms").check();
   await page.getByRole("button", { name: "Create Account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
