@@ -108,14 +108,14 @@ export default function FounderJournal({ entries, startups }: { entries: Entry[]
     });
   }
 
-  return <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  return <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section aria-labelledby="journal-editor" className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 id="journal-editor" className="font-heading text-xl font-bold">{editing ? "Edit entry" : "New entry"}</h2>
         {editing && <button type="button" disabled={pending || uploading} className={secondary} onClick={() => { if (!dirty || window.confirm("Discard your unsaved changes?")) reset(); }}>New entry</button>}
       </div>
       <form onSubmit={event => { event.preventDefault(); save(); }} className="space-y-5">
-        <fieldset disabled={pending || uploading} className="space-y-5 disabled:opacity-60">
+        <fieldset disabled={pending || uploading} className="min-w-0 space-y-5 disabled:opacity-60">
           <label className="block text-sm font-semibold">Entry style
             <select value={draft.prompt} onChange={event => change({ prompt: event.target.value as Prompt })} className={field}>
               {Object.entries(JOURNAL_PROMPTS).map(([value, prompt]) => <option key={value} value={value}>{prompt.label}</option>)}

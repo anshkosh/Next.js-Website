@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   startupFindFirst: vi.fn(),
   startupFindUnique: vi.fn(),
+  startupUpdate: vi.fn(),
   featuredAggregate: vi.fn(),
   featuredUpsert: vi.fn(),
   revalidatePath: vi.fn(),
@@ -17,7 +18,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     $transaction: (callback: (tx: unknown) => unknown) => callback({
       $queryRaw: async () => [],
-      startup: { findFirst: mocks.startupFindFirst, findUnique: mocks.startupFindUnique },
+      startup: { findFirst: mocks.startupFindFirst, findUnique: mocks.startupFindUnique, update: mocks.startupUpdate },
       featuredStartup: {
         aggregate: mocks.featuredAggregate,
         upsert: mocks.featuredUpsert,
@@ -50,7 +51,10 @@ describe("feature newest live startup for one day", () => {
       where: spotlightStartupWhere, orderBy: newestWallOrder, select: { id: true },
     });
     expect(spotlightStartupWhere).toMatchObject({ logoUrl: { not: "" } });
-    expect(newestWallOrder[0]).toEqual({ reviewedAt: { sort: "desc", nulls: "last" } });
+    expect(newestWallOrder).toEqual([
+      { publishedAt: { sort: "desc", nulls: "last" } },
+      { createdAt: "desc" }, { id: "desc" },
+    ]);
     expect(mocks.startupFindFirst).toHaveBeenNthCalledWith(2, {
       where: { id: "latest", ...wallStartupWhere }, select: { id: true },
     });
@@ -81,4 +85,27 @@ describe("feature newest live startup for one day", () => {
     expect(result).toEqual({ error: "There are no eligible startups for the Wall yet." });
     expect(mocks.featuredUpsert).not.toHaveBeenCalled();
   });
+});
+
+it("places the newest eligible unassigned profile without changing founder consent", async () => {
+  mocks.getSession.mockResolvedValue({ user: { role: "admin", emailVerified: true, twoFactorEnabled: true }, session: { twoFactorVerified: true } });
+  mocks.startupFindFirst.mockResolvedValueOnce({ id: "unassigned" }).mockResolvedValueOnce(null);
+  mocks.startupFindUnique.mockResolvedValue({ id: "unassigned", name: "Unassigned" });
+  mocks.featuredAggregate.mockResolvedValue({ _min: { sortOrder: 0 }, _max: { sortOrder: 4 } });
+  const result = await featureLatestStartupForOneDay();
+  expect(result).toMatchObject({ success: true, startupName: "Unassigned" });
+  expect(mocks.startupUpdate).toHaveBeenCalledWith({ where: { id: "unassigned" }, data: { wallAdminPlacement: true } });
+  expect(mocks.featuredUpsert).toHaveBeenCalledWith(expect.objectContaining({ where: { startupId: "unassigned" } }));
+});
+
+it("requires a public live logo and excludes explicit withdrawals from selection", async () => {
+  const { adminWallStartupWhere, wallStartupWhere } = await import("@/lib/startup-wall");
+  expect(spotlightStartupWhere).toEqual({
+    OR: [wallStartupWhere, adminWallStartupWhere], logoUrl: { not: "" },
+  });
+  expect(adminWallStartupWhere).toMatchObject({
+    status: "LIVE", founder: { founderMode: true }, wallOptIn: false,
+    OR: [{ wallAdminPlacement: null }, { wallAdminPlacement: true }],
+  });
+  expect(wallStartupWhere).toMatchObject({ status: "LIVE", founder: { founderMode: true }, wallOptIn: true });
 });

@@ -1,5 +1,14 @@
 # Progress
 
+## 31 December 2026 — Batch 3 follow-up release
+
+Integrated M4 provider disclosures and H3 spotlight ordering. Focused tests, typecheck and lint passed. Updated js-yaml to 4.3.3 for the new audit advisory. Next verify CI and the live release; legal PR remains gated.
+
+## 31 December 2026 — M4 privacy notice
+
+Added Calendly booking and Cloudflare Turnstile disclosures to the live notice and updated its date. The focused rendering test and scoped lint pass. The isolated change is ready for review; no push or deployment was made.
+
+
 ## 31 December 2026 — pricing clarification
 
 Verified the bundle contents on Payhip and explained each component on Pricing. The focused test, typecheck and lint passed. Legal operator facts and operational review remain pending on the stacked legal draft.
@@ -680,3 +689,4 @@ The automatic CI unit-test job passed on `81106d98`, but the browser job failed 
 - Preserved functional filters, ranking logic, founder submission/auth return paths and moderation. No dependency, schema, bot or founder-data changes.
 - Local checks: lint/type checks, dependency policy and 14 deployment-helper tests pass. Initial unit run had 789 passing, two skipped, and six failures; corrected obsolete layout/copy assertions and restored local LF migration bytes for exact-hash checks. The four affected files then pass all 34 tests. No migration content change is included. Desktop/mobile browser checks cover heading alignment, navigation, homepage search removal and full-width artwork; the existing two artwork tests pass.
 - Owner requested deployment. GitHub PR checks, main deployment and public release verification remain required before reporting this release live.
+

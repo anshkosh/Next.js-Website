@@ -20,7 +20,7 @@ import type { Startup } from "@prisma/client";
 import { startupFieldErrors, startupFieldLabel } from "@/lib/startup-wizard";
 import { startupMetadataFields } from "@/lib/startup-metadata";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
-import { categoryLabel } from "@/lib/category-label";
+import CategoryPicker from "@/components/category/CategoryPicker";
 
 const availableIcons = [
   "Zap", "Shield", "Rocket", "Globe", "Users", "Smartphone", "CheckCircle", "Star", "Heart", 
@@ -287,19 +287,7 @@ export default function EditStartupForm({ initialData, userId, categories }: { c
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Category
         </label>
-        <select
-          name="categoryId"
-          value={formData.categoryId}
-          onChange={handleChange}
-          className={`w-full border rounded-md p-2 bg-white ${errors.categoryId ? "border-red-500 bg-red-50/20" : ""}`}
-        >
-          <option value="">Select a category</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {categoryLabel(cat.name)}
-            </option>
-          ))}
-        </select>
+        <CategoryPicker categories={categories} value={formData.categoryId} onChange={handleChange} invalid={Boolean(errors.categoryId)} />
         {errors.categoryId && (
           <p className="text-red-500 text-xs mt-1">{errors.categoryId[0]}</p>
         )}
