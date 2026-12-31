@@ -1,5 +1,10 @@
 # Progress
 
+## 31 December 2026 — M4 privacy notice
+
+Added Calendly booking and Cloudflare Turnstile disclosures to the live notice and updated its date. The focused rendering test and scoped lint pass. The isolated change is ready for review; no push or deployment was made.
+
+
 ## 31 December 2026 — pricing clarification
 
 Verified the bundle contents on Payhip and explained each component on Pricing. The focused test, typecheck and lint passed. Legal operator facts and operational review remain pending on the stacked legal draft.

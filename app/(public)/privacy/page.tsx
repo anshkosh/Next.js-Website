@@ -50,7 +50,10 @@ const sections = [
     "Session cookies support sign-in. The visitor cookie anshkosh_vid helps remember your active vote for a startup and is set for up to one year. It is not a public voter name and does not require an account. You can remove cookies through your browser settings; doing so may sign you out or remove remembered voting state.",
     "When you first visit, a cookie named anshkosh_first_source notes where you came from: the name of the site that linked to us and any campaign tags in the link. It lasts up to 30 days and holds no name, email address or full web address. If you create an account in that time, we save those details with it so we can count which channels bring new founders. They are included in your account download and deleted with your account.",
     "Voting and some public forms use a hash derived from the request’s IP address and browser user-agent to help limit duplicate submissions and abuse. Security checks and rate limits may also process request information. These identifiers help enforce voting controls; they are not proof that every vote comes from a unique person.",
-    "Where a CAPTCHA is shown, its provider may process browser and request information to check for automated activity. Hosting, database, file storage and email services process the information needed to deliver their respective functions.",
+    "Cloudflare Turnstile receives browser and request information, including your IP address, when its security check is shown on forms. We send the challenge token to Cloudflare for verification to help prevent automated abuse. Hosting, database, file storage and email services process the information needed to deliver their respective functions.",
+  ] },
+  { title: "Founder call bookings", paragraphs: [
+    "When you book a founder call, Calendly receives your name, email and booking answers to arrange the call.",
   ] },
   { title: "Page speed and error reports", paragraphs: [
     "We use Grafana Faro, a service of Grafana Labs, to learn how fast pages load and when something breaks in the browser. Reports go to Grafana Labs' servers in India and contain the page visited, loading times, error messages, browser and device type, and a random identifier kept only until you close the tab. As with any web request, Grafana Labs' servers also receive your IP address.",
@@ -76,7 +79,7 @@ export default function PrivacyPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-500">Pilot privacy notice</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Privacy Notice</h1>
         <LegalMeta>
-          <p>Updated 25 December 2026</p>
+          <p>Updated 31 December 2026</p>
           <p>Data fiduciary and operator: Anshkosh Pvt Ltd, Hyderabad, Telangana, India</p>
           <p>Questions and grievances: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
