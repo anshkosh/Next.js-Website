@@ -26,7 +26,7 @@ describe("first source of a sign-up", () => {
     expect(firstSourceValue(visit("/login", { referer: "https://www.anshkosh.com/" }))).toBeNull();
   });
   it("sets a private first-party cookie from the proxy", async () => {
-    const cookie = (await proxy(visit("/discover", { referer: "https://medium.com/@someone/post" }))).cookies.get(FIRST_SOURCE_COOKIE);
+    const cookie = (await proxy(visit("/discover", { referer: "https://medium.com/@someone/post", cookie: "anshkosh_analytics=on" }))).cookies.get(FIRST_SOURCE_COOKIE);
     expect(cookie).toMatchObject({ value: "r=medium.com", httpOnly: true, secure: true, sameSite: "lax", maxAge: 2592000 });
   });
   it("saves once per account and never blocks registration", async () => {

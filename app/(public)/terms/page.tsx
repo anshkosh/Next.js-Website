@@ -1,4 +1,6 @@
+import { OperatorDetails } from "@/components/content/OperatorDetails";
 import Link from "next/link";
+import { GrievanceOfficer } from "@/components/content/GrievanceOfficer";
 import { seoMetadata } from "@/lib/seo";
 import { LegalContents, LegalMeta, headingId } from "@/components/content/LegalHeader";
 
@@ -9,6 +11,26 @@ export const metadata = seoMetadata({
 });
 
 const sections = [
+  { title: "Eligibility", paragraphs: [
+    "You must be 18 or older to create an account, submit a startup, comment or request beta access. By confirming your age you agree to use the platform lawfully and keep your account details accurate.",
+  ] },
+  { title: "Prohibited content", paragraphs: [
+    "Do not post unlawful, obscene, sexually explicit or child sexual abuse material, content harmful to children, harassment, hateful or discriminatory material, or content that invades privacy or infringes intellectual property. Do not impersonate people, mislead readers, share malicious code, or post spam.",
+    "Do not threaten India’s sovereignty, security, defence, public order or friendly relations with other countries, incite offences, obstruct investigations, launder money, or promote unlawful gaming. Do not disguise the origin of messages or share unlawful synthetic media. Do not publish misinformation or deceptive content, including misleading synthetic material.",
+  ] },
+  { title: "Reporting and takedown", paragraphs: [
+    "Email hello@anshkosh.com with the page link, the content and your reason for reporting it. We review valid notices and act on applicable court orders and lawful government directions. We may restrict or remove content that violates these terms or law. Ask the Grievance Officer to review a decision. If you disagree with the decision or your grievance remains unresolved within the applicable period, you may appeal to the Grievance Appellate Committee under Rule 3A. The rule specifies 30 days from receipt of the officer’s communication.",
+  ] },
+  { title: "Policy and safety reminders", paragraphs: [
+    "If you breach these terms or our policies, we may immediately suspend access or remove or disable the content. If your conduct violates the law, you may face penalties under applicable law. Where the law requires an offence to be reported, it must be reported to the appropriate authority.",
+    "Our Privacy Notice explains how we handle personal information. Review it and these terms for the rules that apply to your use of Anshkosh.",
+  ] },
+  { title: "Suspension and termination", paragraphs: [
+    "You may delete your account in settings or contact us for help. We may suspend or terminate access for serious or repeated violations, abuse or legal requirements. Contact the Grievance Officer if you believe a decision was mistaken.",
+  ] },
+  { title: "Governing law and changes", paragraphs: [
+    "Indian law governs these terms. Courts at Hyderabad have jurisdiction where legally permitted. You may use a competent consumer forum where the law allows. We will announce material changes by email or an on-site banner and show the updated date.",
+  ] },
   {
     title: "The pilot service",
     paragraphs: [
@@ -19,7 +41,8 @@ const sections = [
   {
     title: "Paid founder services",
     paragraphs: [
-      "Optional paid founder services (such as Priority Review and Featured Week) are sold through our partner Payhip and are covered by Payhip’s checkout terms and each product’s refund terms.",
+      "Optional paid founder services, including Priority Review and Featured Week, are offered through Payhip checkout. Check the total charges and product refund terms before paying. For service complaints, missed commitments or refund requests, contact hello@anshkosh.com. We will review the issue and applicable remedies. Payhip may also handle checkout issues. Statutory consumer rights remain available where applicable.",
+      "For help with a Featured Week, email hello@anshkosh.com with your order number and preferred start date. Review the product page for the terms applying to each kit.",
       "Paying changes how fast we review a profile or where it is placed. It never changes review decisions, votes, or leaderboard rankings, and it is not an endorsement.",
     ],
   },
@@ -41,7 +64,7 @@ const sections = [
   {
     title: "Content and moderation",
     paragraphs: [
-      "You retain ownership of material you submit. You give Anshkosh permission to store, review, display, and distribute that material as needed to operate the feature you used and the platform. Public content may be visible, indexed, copied, or shared by others. Do not submit content you intend to keep confidential.",
+      "You retain any rights you hold in material you submit. You grant Anshkosh a non-exclusive, worldwide, royalty-free licence to store, review, display and distribute it as needed to operate the feature you used. The licence ends when the material is removed, except for copies retained as required by law or needed to complete removal. Public content may be visible, indexed, copied, or shared by others. Do not submit content you intend to keep confidential.",
       "We may review, restrict, or remove content or access when reasonably needed to protect people, enforce these terms, comply with law, or keep the pilot operating safely. Profile review is not independent verification of every claim.",
     ],
   },
@@ -54,7 +77,7 @@ const sections = [
   {
     title: "Availability and liability",
     paragraphs: [
-      "The pilot is provided while it is being developed and may be changed, paused, or discontinued. To the extent permitted by applicable law, Anshkosh does not guarantee uninterrupted availability or the accuracy, safety, or performance of a third-party startup’s product. Nothing in these terms limits a right or remedy that cannot lawfully be limited.",
+      "The pilot is provided while it is being developed and may be changed, paused, or discontinued. To the extent permitted by applicable law, Anshkosh does not guarantee uninterrupted availability or the accuracy, safety, or performance of a third-party startup’s product. Our total liability to you is limited to the greater of the fees you paid us in the 12 months before the claim or Rs 2,500. This cap does not apply to fraud, wilful misconduct or breaches of data protection law. Nothing in these terms limits a right or remedy that cannot lawfully be limited.",
     ],
   },
 ];
@@ -66,11 +89,11 @@ export default function TermsPage() {
         <span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-coral-600">PILOT TERMS</span>
         <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">Terms of Service</h1>
         <LegalMeta>
-          <p>Updated 26 December 2026</p>
-          <p>Operator: Anshkosh Pvt Ltd, Hyderabad, Telangana, India</p>
+          <p>Updated 31 December 2026</p>
+          <p>Operator: <OperatorDetails /></p>
           <p>Questions: <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a></p>
         </LegalMeta>
-        <LegalContents titles={[...sections.map(section => section.title), "Contact"]} />
+        <LegalContents titles={[...sections.map(section => section.title), "Contact", "Grievance Officer"]} />
         <div className="space-y-12 text-base leading-relaxed text-gray-600">
           {sections.map((section) => <section key={section.title} className="border-t border-gray-100 pt-8">
             <h2 id={headingId(section.title)} className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">{section.title}</h2>
@@ -83,6 +106,7 @@ export default function TermsPage() {
             <h2 id="contact" className="mb-4 scroll-mt-24 font-heading text-2xl font-bold text-gray-900">Contact</h2>
             <p>Questions about these terms can be sent to <a className="font-semibold text-coral-700 underline" href="mailto:hello@anshkosh.com">hello@anshkosh.com</a> or through our <Link href="/contact" className="font-semibold text-coral-700 underline">contact page</Link>.</p>
           </section>
+          <section className="border-t border-gray-100 pt-8"><GrievanceOfficer /></section>
         </div>
       </div>
     </section>

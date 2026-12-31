@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { BETA_TESTER_CONSENT_VERSION } from "@/lib/beta-consent-version";
 import { beforeEach, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ headers: vi.fn(), rate: vi.fn(), send: vi.fn(), comment: vi.fn(), request: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: mock.headers, cookies: async () => ({ get: () => undefined, set: vi.fn() }) }));
@@ -21,9 +22,9 @@ import { submitContactForm } from "@/app/actions/contact.actions";
 import { submitBetaTesterRequest } from "@/app/actions/beta-tester.actions";
 const startupId = "cmvddwy1h0000zgy2oi9d66n3";
 const calls = [
-  () => submitComment({ startupId, authorName: "Tester", authorEmail: "tester@example.test", body: "Useful feedback", turnstileToken: "valid" }),
+  () => submitComment({ adultConfirmed: true, startupId, authorName: "Tester", authorEmail: "tester@example.test", body: "Useful feedback", turnstileToken: "valid" }),
   () => submitContactForm({ name: "<b>Tester</b>", email: "tester@example.test", subject: "General", message: "A useful test message that exceeds twenty characters.", turnstileToken: "valid" }),
-  () => submitBetaTesterRequest({ startupId, name: "Tester", email: "tester@example.test", message: "Interested", consent: true, adultConfirmed: true, turnstileToken: "valid" }),
+  () => submitBetaTesterRequest({ startupId, name: "Tester", email: "tester@example.test", message: "Interested", consent: true, consentVersion: BETA_TESTER_CONSENT_VERSION, adultConfirmed: true, turnstileToken: "valid" }),
 ];
 beforeEach(() => { vi.clearAllMocks(); mock.send.mockResolvedValue(undefined); mock.comment.mockResolvedValue({ id: "cmvddwy1h0001zgy2oi9d66n4", authorName: "Tester", body: "Useful feedback", createdAt: new Date(), updatedAt: new Date() }); });
 it.each(calls)("rotating user-agent and client-prepended forwarded addresses cannot reset a public form budget", async action => {

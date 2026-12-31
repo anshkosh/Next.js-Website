@@ -142,6 +142,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
 }) {
   const [form, setForm] = useState<FormState>({ name: viewer?.name ?? "", email: viewer?.email ?? "", body: "", token: "" });
   const [error, setError] = useState<string | null>(null);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
 
@@ -174,6 +175,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
           authorEmail: form.email.trim(),
           body: form.body.trim(),
           turnstileToken: form.token,
+          adultConfirmed,
         });
 
         if (result.error) {
@@ -181,6 +183,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
           setAvailability(await getCommentAvailability());
         } else if (result.pendingComment) {
           onSubmitted(result.pendingComment, result.warning);
+          setAdultConfirmed(false);
           setForm({ name: viewer?.name ?? "", email: viewer?.email ?? "", body: "", token: "" });
         }
       } catch {
@@ -259,6 +262,10 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
           {commentLanguageReasons(`${form.name}\n${form.body}`).length > 0 && <p role="status" className="mt-2 text-sm text-amber-900">{COMMENT_LANGUAGE_WARNING}</p>}
         </div>
 
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} />
+          I confirm I am 18 or older.
+        </label>
         {/* Turnstile */}
         <p className="text-xs text-gray-500">Up to 3 comments per hour from this network. Each comment gets an automated safety check before publication, and flagged or unchecked ones wait for human review.</p>
         {availability.allowed ? <TurnstileWidget
@@ -284,7 +291,7 @@ function CommentForm({ startupId, viewer, availability, setAvailability, onSubmi
         <div className="flex items-center gap-4 flex-wrap">
           <button
             type="submit"
-            disabled={isPending || !form.token || !availability.allowed || !form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) || characterCount(form.body.trim()) < 5}
+            disabled={isPending || !adultConfirmed || !form.token || !availability.allowed || !form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) || characterCount(form.body.trim()) < 5}
             className="inline-flex items-center gap-2 px-6 py-2.5 bg-coral-600 hover:bg-coral-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
           >
             {isPending ? (

@@ -60,12 +60,12 @@ describe("free early-access launch support", () => {
 
   it("preselects an allowed subject and rejects arbitrary or repeated query values", async () => {
     const support = await ContactPage({ searchParams: Promise.resolve({ subject: "Free launch support" }) });
-    expect(support.props.initialSubject).toBe("Free launch support");
+    expect(support.props.children[0].props.initialSubject).toBe("Free launch support");
     const defaultPage = await ContactPage({ searchParams: Promise.resolve({}) });
-    expect(defaultPage.props.initialSubject).toBe("General");
+    expect(defaultPage.props.children[0].props.initialSubject).toBe("General");
     for (const subject of ["Unrecognised", ["Free launch support", "General"]]) {
       const page = await ContactPage({ searchParams: Promise.resolve({ subject }) });
-      expect(page.props.initialSubject).toBe("General");
+      expect(page.props.children[0].props.initialSubject).toBe("General");
     }
   });
 });
