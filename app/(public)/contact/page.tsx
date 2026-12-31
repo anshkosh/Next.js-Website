@@ -1,3 +1,4 @@
+import { GrievanceOfficer } from "@/components/content/GrievanceOfficer";
 import { seoMetadata } from "@/lib/seo";
 import ContactContent from "./ContactContent";
 import { CONTACT_SUBJECTS, type ContactSubject } from "@/lib/validators/contact.schema";
@@ -18,5 +19,6 @@ export default async function ContactPage({
     CONTACT_SUBJECTS.includes(subject as ContactSubject)
     ? subject as ContactSubject
     : "General";
-  return <ContactContent key={initialSubject} initialSubject={initialSubject} />;
+  return <><ContactContent key={initialSubject} initialSubject={initialSubject} />
+    <section className="mx-auto max-w-3xl px-4 pb-12"><GrievanceOfficer /></section></>;
 }

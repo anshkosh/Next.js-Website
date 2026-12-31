@@ -20,6 +20,7 @@ export const submitCommentSchema = z.object({
     .trim()
     .toLowerCase(),
   body: messageText("Comment"),
+  adultConfirmed: z.literal(true, { message: "Please confirm you are 18 or older." }),
   turnstileToken: z.string().min(1, "Please complete the CAPTCHA challenge"),
 });
 

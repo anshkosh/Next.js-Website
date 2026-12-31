@@ -1,3 +1,4 @@
+import { OperatorDetails } from "@/components/content/OperatorDetails";
 import Link from "next/link";
 import { seoMetadata } from "@/lib/seo";
 
@@ -44,7 +45,7 @@ export default function TrustSafetyPage() {
         <span className="text-xs font-semibold text-coral-500 tracking-widest uppercase mb-4 block">TRUST & SAFETY</span>
         <h1 className="text-4xl md:text-5xl font-bold font-heading text-gray-900 mb-4 tracking-tight">Trust & Safety</h1>
         <p className="text-xl text-gray-500 mb-4">Clear profiles, responsible feedback and an honest view of the pilot’s limits.</p>
-        <p className="text-sm text-gray-600 mb-8">Updated: 26 December 2026 · Operator: Anshkosh Pvt Ltd · Hyderabad, Telangana, India</p>
+        <p className="text-sm text-gray-600 mb-8">Updated: 31 December 2026 · Operator: <OperatorDetails /></p>
         <div className="space-y-12">
           {sections.map(section => (
             <section key={section.title} className="pt-8 border-t border-gray-100">

@@ -151,6 +151,7 @@ export async function submitComment(formData: {
   authorEmail: string;
   body: string;
   turnstileToken: string;
+  adultConfirmed: boolean;
 }) {
   try {
     const parsed = submitCommentSchema.safeParse(formData);

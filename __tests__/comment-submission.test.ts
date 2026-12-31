@@ -17,7 +17,7 @@ import { submitComment, fetchOwnPendingComments, getCommentAvailability } from "
 
 const startupId = "cmvddwy1h0000zgy2oi9d66n3";
 const id = "cmvddwy1h0001zgy2oi9d66n4";
-const input = { startupId, authorName: "Kosh", authorEmail: "kosh@example.test", body: "How can a founder join your pilot?", turnstileToken: "single-use-test-token" };
+const input = { adultConfirmed: true, startupId, authorName: "Kosh", authorEmail: "kosh@example.test", body: "How can a founder join your pilot?", turnstileToken: "single-use-test-token" };
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("BETTER_AUTH_SECRET", "isolated-comment-test-signing-secret");
