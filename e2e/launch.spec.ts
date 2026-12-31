@@ -1393,8 +1393,19 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
 
 });
 
+test.describe("Authenticated batch 3", () => {
+const memberEmail = `batch3-founder-${randomUUID()}@example.test`;
+test.beforeAll(async ({ request }) => {
+  const response = await request.post("/api/auth/sign-up/email", {
+    headers: { origin: "http://127.0.0.1:3100" },
+    data: { name: "Test Founder", email: memberEmail, password, founderMode: true },
+  });
+  expect(response.ok()).toBe(true);
+  await db.user.update({ where: { email: memberEmail }, data: { emailVerified: true } });
+});
+
 test("H1 authenticated journal editor fits mobile and saves formatting @batch3-auth", async ({ page }) => {
-  await login(page, adminEmail, password, true);
+  await login(page, memberEmail);
   await page.setViewportSize({ width: 390, height: 844 });
   const title = `Editor fixture ${randomUUID()}`;
   try {
@@ -1405,6 +1416,9 @@ test("H1 authenticated journal editor fits mobile and saves formatting @batch3-a
     await expect(page.getByRole("status", { name: "Loading editor" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const toolbar = page.locator(".ql-toolbar");
+    const card = await page.locator("section[aria-labelledby=journal-editor]").boundingBox();
+    const bounds = await toolbar.boundingBox();
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(card!.x + card!.width);
     expect(await toolbar.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
     await page.locator("#entry-title").fill(title);
     await editor.fill("A private local formatting fixture.");
@@ -1444,9 +1458,9 @@ test("H2 authenticated staff removal records the story and actor @batch3-auth", 
 });
 
 test("L2 authenticated account menu reaches dashboard and private journal @batch3-auth", async ({ page }) => {
-  await login(page, adminEmail, password, true);
+  await login(page, memberEmail);
   await enter(page, "/");
-  const menu = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Account menu for Test Reviewer" });
+  const menu = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Account menu for Test Founder" });
   await menu.click();
   await expect(page.getByRole("menuitem", { name: "Dashboard", exact: true })).toHaveAttribute("href", "/dashboard");
   await page.getByRole("menuitem", { name: "Founder Journal", exact: true }).click();
@@ -1460,6 +1474,7 @@ test("L2 authenticated account menu reaches dashboard and private journal @batch
 
 test("L3 authenticated logout requires confirmation and revokes session @batch3-auth", async ({ page }) => {
   await login(page, adminEmail, password, true);
+  await expect(page.getByRole("link", { name: "Log out", exact: true })).toHaveAttribute("title", "Log out");
   await enter(page, "/");
   await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Account menu for Test Reviewer" }).click();
   await page.getByRole("menuitem", { name: "Logout", exact: true }).click();
@@ -1476,13 +1491,13 @@ test("L3 authenticated logout requires confirmation and revokes session @batch3-
 });
 
 test("L4 authenticated spotlight renders a wrapping name @batch3-auth", async ({ page }) => {
-  await login(page, adminEmail, password, true);
-  const actor = await db.user.findUniqueOrThrow({ where: { email: adminEmail } });
+  await login(page, memberEmail);
+  const actor = await db.user.findUniqueOrThrow({ where: { email: memberEmail } });
   const name = "A Very Long Local Spotlight Startup Name For Wrapping";
   const startup = await db.startup.create({ data: {
     name, slug: `spotlight-${randomUUID()}`, tagline: "Local spotlight fixture", description: "A disposable local spotlight fixture.",
     websiteUrl: "https://example.test", founderName: actor.name, founderId: actor.id, categoryId,
-    status: "LIVE", logoUrl: "/favicon.ico", wallOptIn: true,
+    status: "LIVE", logoUrl: "/logo.png", wallOptIn: true,
   } });
   try {
     await db.featuredStartup.create({ data: { startupId: startup.id, featuredUntil: new Date(Date.now() + 86400000) } });
@@ -1495,6 +1510,9 @@ test("L4 authenticated spotlight renders a wrapping name @batch3-auth", async ({
       const css = getComputedStyle(el); return { whiteSpace: css.whiteSpace, clamp: css.webkitLineClamp };
     });
     expect(style).toEqual({ whiteSpace: "normal", clamp: "2" });
+    const wrapped = await tile.getByText(name, { exact: true }).evaluate(el =>
+      el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight) + 1);
+    expect(wrapped).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
     await db.featuredStartup.deleteMany({ where: { startupId: startup.id } });
@@ -1503,11 +1521,11 @@ test("L4 authenticated spotlight renders a wrapping name @batch3-auth", async ({
 });
 
 test("L5 authenticated founder forms expose distinct category guidance @batch3-auth", async ({ page }) => {
-  await login(page, adminEmail, password, true);
+  await login(page, memberEmail);
   const cats = await Promise.all(["EdTech", "Education & Training", "HealthTech", "Healthcare & Wellness"].map(name =>
     db.category.upsert({ where: { slug: `fixture-${name.toLowerCase().replace(/[^a-z]+/g, "-")}` }, update: {},
       create: { name, slug: `fixture-${name.toLowerCase().replace(/[^a-z]+/g, "-")}` } })));
-  const actor = await db.user.findUniqueOrThrow({ where: { email: adminEmail } });
+  const actor = await db.user.findUniqueOrThrow({ where: { email: memberEmail } });
   const startup = await db.startup.create({ data: {
     name: "Category fixture", slug: `category-${randomUUID()}`, tagline: "Local category fixture", description: "A disposable local category fixture.",
     websiteUrl: "https://example.test", founderName: actor.name, founderId: actor.id, categoryId: cats[0].id, status: "DRAFT",
@@ -1524,4 +1542,6 @@ test("L5 authenticated founder forms expose distinct category guidance @batch3-a
       await expect(page.locator("summary").filter({ hasText: "Education & Training" })).toBeVisible();
     }
   } finally { await db.startup.deleteMany({ where: { id: startup.id } }); }
+});
+
 });
