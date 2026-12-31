@@ -445,7 +445,8 @@ test("signup, real verification token, login, photo editing, private deck and st
   await enter(page, "/startup/new");
   await page.locator('[name="name"]').fill(startupName);
   await page.locator('[name="tagline"]').fill(originalTagline);
-  await page.locator('[name="categoryId"]').selectOption(categoryId);
+  await page.getByText("Select a category", { exact: true }).click();
+  await page.locator(`input[name="categoryId"][value="${categoryId}"]`).check();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Step 2: Details", exact: true })).toBeVisible({ timeout: 15000 });
   await page.locator('textarea[name="description"]').fill("We are testing a repeatable food business through a local pilot, real customer feedback and a carefully measured operating model.");

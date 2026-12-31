@@ -86,7 +86,7 @@ export default async function NewStartupPage({
         );
     }
   }
-  const categories = sortCategories(await db.category.findMany({ select: { id: true, name: true, iconName: true } }));
+  const categories = sortCategories(await db.category.findMany({ select: { id: true, name: true, iconName: true, description: true } }));
   return (
     <StartupWizard
       userId={session.user.id}

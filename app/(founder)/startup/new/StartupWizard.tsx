@@ -24,6 +24,7 @@ const availableIcons = [
 import { createStartupSchema } from "@/lib/validators/startup.schema";
 import { preferredScrollBehavior } from "@/lib/scroll-behavior";
 import { categoryLabel } from "@/lib/category-label";
+import CategoryPicker from "@/components/category/CategoryPicker";
 import {
   createStartup,
   updateStartup,
@@ -385,19 +386,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Category
               </label>
-              <select
-                name="categoryId"
-                value={formData.categoryId}
-                onChange={handleChange}
-                className="w-full border rounded-md p-2 bg-white"
-              >
-                <option value="">Select a category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {categoryLabel(cat.name)}
-                  </option>
-                ))}
-              </select>
+              <CategoryPicker categories={categories} value={formData.categoryId} onChange={handleChange} invalid={Boolean(errors.categoryId)} />
               {errors.categoryId && (
                 <p className="text-red-500 text-xs mt-1">
                   {errors.categoryId[0]}
