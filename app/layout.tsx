@@ -67,10 +67,10 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <div id="site-content" className="flex min-h-full flex-1 flex-col">
+          <CookieChoices initialChoice={choice} />
           {children}
           <SiteEnhancements />
           <BrowserMonitoring allowed={analytics} />
-          <CookieChoices initialChoice={choice} />
           <RemovalToast />
         </div>
       </body>
