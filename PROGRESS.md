@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — browser fixes
+
+Moved analytics choices into document flow so the notice cannot cover form controls. Draft CI is running on commit 8c5d1ebc. Next verify all browser journeys and retain the production approval gates.
+
 ## 31 December 2026 — remaining legal work
 
 Synced the deployed site fixes into the legal draft. Added Google registration Terms acknowledgement and a read-only restricted-retention role preflight. Focused tests, typecheck, lint and disposable PostgreSQL role checks passed. Next verify the draft CI, obtain operator and counsel decisions, and plan an authorised production rollout.
