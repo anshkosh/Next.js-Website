@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — PR 155 operational review
+
+Restricted the draft retention maintenance functions to explicit worker grants and verified all migrations and retention assertions in disposable PGlite. Focused tests passed (24). Automatic deployment remains blocked. Next, obtain operator and counsel decisions, assign and test grievance and incident coverage, verify provider settings and notice delivery, and prepare a separately approved migration with distinct database roles. No production or site PR changes were made.
+
 ## 31 December 2026 — recurring notices
 
 Added a draft public policy reminder with a 12-week dismissal cookie and version reset. Focused tests, lint and typecheck passed. Remaining actions require operator confirmation, delivery coverage, production checks and qualified counsel review.
