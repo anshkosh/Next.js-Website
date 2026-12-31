@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, UsersRound } from "lucide-react";
 import { submitBetaTesterRequest } from "@/app/actions/beta-tester.actions";
+import { BETA_TESTER_CONSENT_VERSION } from "@/lib/validators/beta-tester.schema";
 import TurnstileWidget from "./TurnstileWidget";
 
 export default function BetaTesterSignup({
@@ -36,6 +37,7 @@ export default function BetaTesterSignup({
         email: String(form.get("email") ?? ""),
         message: String(form.get("message") ?? ""),
         consent,
+        consentVersion: BETA_TESTER_CONSENT_VERSION,
         adultConfirmed,
         turnstileToken,
       });
@@ -98,6 +100,7 @@ export default function BetaTesterSignup({
         <button type="submit" disabled={isPending || !turnstileToken || !consent || !adultConfirmed} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-coral-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-coral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
           {isPending ? "Sending request…" : "Ask to join the beta"}<ArrowRight aria-hidden="true" className="h-4 w-4" />
         </button>
+        <p className="text-sm"><Link className="font-semibold text-coral-700 underline underline-offset-2" href="/beta-consent/withdraw">Withdraw a beta request</Link> at any time, including after approval.</p>
       </form>
     </section>
   );

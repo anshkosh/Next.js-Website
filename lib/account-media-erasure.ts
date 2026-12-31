@@ -8,7 +8,11 @@ export function isErasableUploadKey(key: string) {
     && key.split("/").every(part => part && part !== "." && part !== "..");
 }
 export async function eraseQueuedAccountMedia() {
-  const pending = await db.mediaUpload.findMany({ where: { erasureRequestedAt: { not: null } }, orderBy: [{ erasureAttempts: "asc" }, { erasureRequestedAt: "asc" }], take: 20, select: { id: true, userId: true } });
+  // Filter before limiting so held objects cannot starve unrelated erasures.
+  const pending = await db.$queryRaw<{ id: string; userId: string }[]>`
+    SELECT id, "userId" FROM "MediaUpload"
+    WHERE "erasureRequestedAt" IS NOT NULL AND NOT public.queued_upload_held(id)
+    ORDER BY "erasureAttempts", "erasureRequestedAt" LIMIT 20`;
   let removed = 0;
   for (const record of pending) {
     try {
@@ -17,6 +21,8 @@ export async function eraseQueuedAccountMedia() {
         const upload = await tx.mediaUpload.findUnique({ where: { id: record.id } });
         if (!upload?.erasureRequestedAt) return 0;
         if (!isErasableUploadKey(upload.key)) throw new Error("Unsupported queued upload key");
+        const [check] = await tx.$queryRaw<{ held: boolean }[]>`SELECT public.queued_upload_held(${record.id}) AS held`;
+        if (check?.held !== false) return 0;
         await r2.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: upload.key }), { abortSignal: AbortSignal.timeout(10000) });
         await tx.mediaUpload.delete({ where: { id: upload.id } });
         return 1;

@@ -23,7 +23,7 @@ beforeEach(() => {
   m.tx.user.findUnique.mockResolvedValue(member);
   m.tx.session.findFirst.mockResolvedValue({ id: "session" });
   m.tx.$queryRaw.mockResolvedValue([{ bytes: BigInt(0) }]);
-  for (const table of [m.tx.account, m.tx.startup, m.tx.startupUpdate, m.tx.comment, m.tx.founderJournalEntry, m.tx.journalPost, m.tx.mediaUpload]) table.findMany.mockResolvedValue([]);
+  for (const table of [m.tx.account, m.tx.startup, m.tx.startupUpdate, m.tx.comment, m.tx.founderJournalEntry, m.tx.journalPost, m.tx.mediaUpload, m.tx.founderToolDraft]) table.findMany.mockResolvedValue([]);
   m.tx.verification.create.mockImplementation(async ({ data }: { data: { value: string } }) => ({ id: "issued", value: data.value }));
 });
 it("stores only a code hash, binds the current email and replaces earlier purpose-specific codes", async () => {
@@ -90,6 +90,13 @@ it("bounds exports without silently dropping records", async () => {
   m.tx.mediaUpload.findMany.mockResolvedValue(Array.from({ length: 10001 }, () => ({ key: "gallery/test.webp" })));
   await expect(exportAccountData(actor, code)).rejects.toMatchObject({ status: 413 });
 });
+it("exports only the current founder's connected workspace drafts", async () => {
+  m.tx.verification.findFirst.mockResolvedValue(proof("export"));
+  m.tx.founderToolDraft.findMany.mockResolvedValue([{ startupId: "owned", key: "pitch", data: { notes: "Private draft" } }]);
+  const result = JSON.parse(await exportAccountData(actor, code));
+  expect(result.workspaceDrafts).toEqual([{ startupId: "owned", key: "pitch", data: { notes: "Private draft" } }]);
+  expect(m.tx.founderToolDraft.findMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } }, take: 10001, select: { startupId: true, key: true, data: true, updatedAt: true } });
+});
 it("rejects oversized content before materializing owned rows in the web process", async () => {
   m.tx.verification.findFirst.mockResolvedValue(proof("export"));
   m.tx.$queryRaw.mockResolvedValue([{ bytes: BigInt(21 * 1024 * 1024) }]);
@@ -102,7 +109,7 @@ it("erases only the current member and handles dependent content before the user
   m.tx.startup.findMany.mockResolvedValue([{ id: "owned" }]);
   expect(await eraseAccount(actor, code)).toEqual({ success: true });
   expect(m.tx.commentStaffEvent.deleteMany).toHaveBeenCalledWith({ where: { comment: { startup: { founderId: "member" } } } });
-  expect(m.tx.staffActivity.updateMany).toHaveBeenCalledWith({ where: { subjectId: { in: ["member", "owned"] } }, data: { target: "Deleted account", detail: null } });
+  expect(m.tx.staffActivity.updateMany).toHaveBeenCalledWith({ where: { subjectId: { in: ["member", "owned"] } }, data: { target: "Deleted account", detail: null, itemId: null } });
   expect(m.tx.user.delete).toHaveBeenCalledWith({ where: { id: "member" } });
   expect(m.tx.founderToolDraft.deleteMany).toHaveBeenCalledWith({ where: { startup: { founderId: "member" } } });
   expect(m.tx.signupSource.deleteMany).toHaveBeenCalledWith({ where: { userId: "member" } });

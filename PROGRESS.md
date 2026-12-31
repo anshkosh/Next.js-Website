@@ -1,25 +1,44 @@
 # Progress
 
-## 31 December 2026 — Batch 3 follow-up release
+## 31 December 2026 — browser fixes
 
-Integrated M4 provider disclosures and H3 spotlight ordering. Focused tests, typecheck and lint passed. Updated js-yaml to 4.3.3 for the new audit advisory. Next verify CI and the live release; legal PR remains gated.
+Moved analytics choices into document flow so the notice cannot cover form controls. Removed the mobile dropdown scale animation after a public browser failure. CI run 52900960903 passed lint, typecheck, dependency audit, unit tests and all three browser groups on 4ff2a9b8. Subsequent changes are progress documentation only. Next obtain operator and counsel decisions and separately approve the restricted database rollout.
 
-## 31 December 2026 — M4 privacy notice
+## 31 December 2026 — remaining legal work
 
-Added Calendly booking and Cloudflare Turnstile disclosures to the live notice and updated its date. The focused rendering test and scoped lint pass. The isolated change is ready for review; no push or deployment was made.
+Synced the deployed site fixes into the legal draft. Added Google registration Terms acknowledgement and a read-only restricted-retention role preflight. Focused tests, typecheck, lint and disposable PostgreSQL role checks passed. Next verify the draft CI, obtain operator and counsel decisions, and plan an authorised production rollout.
 
+## 31 December 2026 — PR 155 operational review
 
-## 31 December 2026 — pricing clarification
+Restricted the draft retention maintenance functions to explicit worker grants and verified all migrations and retention assertions in disposable PGlite. Focused tests passed (24). Automatic deployment remains blocked. Next, obtain operator and counsel decisions, assign and test grievance and incident coverage, verify provider settings and notice delivery, and prepare a separately approved migration with distinct database roles. No production or site PR changes were made.
 
-Verified the bundle contents on Payhip and explained each component on Pricing. The focused test, typecheck and lint passed. Legal operator facts and operational review remain pending on the stacked legal draft.
+## 31 December 2026 — recurring notices
 
+Added a draft public policy reminder with a 12-week dismissal cookie and version reset. Focused tests, lint and typecheck passed. Remaining actions require operator confirmation, delivery coverage, production checks and qualified counsel review.
+
+## 31 December 2026 — policy reminder
+
+Added a draft Terms safety reminder and updated the operational checklist. Focused test, typecheck and lint passed. Confirm delivery coverage, operator details and counsel review before release.
+
+## 31 December 2026 — Pilot Pack resolved
+
+Pricing now explains all Launch Bundle components using the linked Payhip product descriptions. The focused test, typecheck and lint passed. Next confirm operator and provider facts and obtain operational and counsel review before legal release.
+
+## 31 December 2026 — pending-item follow-up
+
+Corrected the workspace export disclosure and drafted grievance and incident procedures. Typecheck, lint and 1,067 tests passed, with two skipped. Next confirm the Pilot Pack contents, operator and vendor facts, assign operational coverage and obtain counsel review. Legal release remains gated.
+
+## P0 legal corrections
+
+Draft corrections include beta withdrawal, prospective retention and connected workspace exports. The dependency audit gate passes locally. Before publication confirm public operator name and postal address, vendor settings and actual coverage. Retention installation requires separate review and non-owner runtime roles. No live changes applied.
 ## 30 December 2026 — batch 3 final review
 
 Prepared site and legal draft PRs, including Hitchens store links, account export and withdrawal. Applied the Hitchens listing update through the staff editor and verified the public copy and launch stage. Next steps are Rinu's Pilot Pack definition, operational confirmation and counsel review. No code deployment was made.
 
+
 ## 30 December 2026 — batch 3 drafts
 
-Prepared the site fixes and a guarded Hitchens AI listing update. Store links were checked. The listing update has not been applied to production. Legal drafts and the independent Astra review are being prepared separately. Next steps are review, production-safe listing application, and counsel approval before any release.
+Prepared the site fixes and a guarded Hitchens AI listing update. Store links were checked. The listing update has not been applied to production. The separate legal draft includes the independent Astra review. Next steps are draft PR review, operator confirmation and counsel approval before any release.
 
 ## 25 December 2026 — default admin session
 

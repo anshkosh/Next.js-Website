@@ -18,12 +18,13 @@ vi.mock("@/lib/email/adapter", () => ({ sendEmail: mock.send }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn() } }));
 import { submitComment } from "@/app/actions/comment.actions";
 import { submitContactForm } from "@/app/actions/contact.actions";
+import { BETA_TESTER_CONSENT_VERSION } from "@/lib/validators/beta-tester.schema";
 import { submitBetaTesterRequest } from "@/app/actions/beta-tester.actions";
 const startupId = "cmvddwy1h0000zgy2oi9d66n3";
 const calls = [
-  () => submitComment({ startupId, authorName: "Tester", authorEmail: "tester@example.test", body: "Useful feedback", turnstileToken: "valid" }),
+  () => submitComment({ startupId, authorName: "Tester", authorEmail: "tester@example.test", body: "Useful feedback", adultConfirmed: true, turnstileToken: "valid" }),
   () => submitContactForm({ name: "<b>Tester</b>", email: "tester@example.test", subject: "General", message: "A useful test message that exceeds twenty characters.", turnstileToken: "valid" }),
-  () => submitBetaTesterRequest({ startupId, name: "Tester", email: "tester@example.test", message: "Interested", consent: true, adultConfirmed: true, turnstileToken: "valid" }),
+  () => submitBetaTesterRequest({ startupId, name: "Tester", email: "tester@example.test", message: "Interested", consent: true, consentVersion: BETA_TESTER_CONSENT_VERSION, adultConfirmed: true, turnstileToken: "valid" }),
 ];
 beforeEach(() => { vi.clearAllMocks(); mock.send.mockResolvedValue(undefined); mock.comment.mockResolvedValue({ id: "cmvddwy1h0001zgy2oi9d66n4", authorName: "Tester", body: "Useful feedback", createdAt: new Date(), updatedAt: new Date() }); });
 it.each(calls)("rotating user-agent and client-prepended forwarded addresses cannot reset a public form budget", async action => {

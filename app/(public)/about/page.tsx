@@ -12,6 +12,7 @@ export default function AboutPage() {
   return (
     <section aria-labelledby="about-title" className="page-intro-spacing bg-white min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
+        <p className="mb-3 text-sm text-gray-600">Updated 30 December 2026</p>
         <h1 id="about-title" className="page-title mb-4">A home for Indian startup stories.</h1>
         <p className="text-lg leading-relaxed text-gray-600 mb-8">
           Anshkosh helps people explore Indian startup profiles, understand the ideas and products founders describe, and share feedback in public discussions.

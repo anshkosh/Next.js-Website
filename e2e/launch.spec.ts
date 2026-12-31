@@ -161,7 +161,7 @@ async function uploadPhoto(page: Page, label: string) {
 
 test.beforeAll(async ({ request }) => {
   categoryId = (await db.category.upsert({ where: { slug: "foodtech" }, update: {}, create: { name: "FoodTech", slug: "foodtech" } })).id;
-  const response = await request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Test Reviewer", email: adminEmail, password, founderMode: true } });
+  const response = await request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Test Reviewer", email: adminEmail, password, founderMode: true, adultConfirmed: true } });
   expect(response.ok()).toBe(true);
   // Fixture privilege only inside the disposable database, never an app auth bypass.
   await db.user.update({ where: { email: adminEmail }, data: { role: "admin", emailVerified: true } });
@@ -239,7 +239,7 @@ test("founder tools isolate two real accounts, clear drafts, and return to prote
   const accounts = [`tool-a-${randomUUID()}@example.test`, `tool-b-${randomUUID()}@example.test`];
   try {
     for (const account of accounts) {
-      const response = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Tool isolation fixture", email: account, password } });
+      const response = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Tool isolation fixture", email: account, password, adultConfirmed: true } });
       expect(response.status()).toBe(200);
       await db.user.update({ where: { email: account }, data: { emailVerified: true } });
     }
@@ -311,14 +311,19 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
     const notice = page.getByRole("dialog", { name: "Cookie and browser storage notice" });
     await expect(notice).toBeVisible();
     const submit = page.getByRole("button", { name: path === "/login" ? /^Sign in$/i : /^Create account$/i });
-    if (path === "/register") { await page.locator('input[name="password"]').fill(password); await page.locator("#terms").check(); }
+    if (path === "/register") { await page.locator('input[name="password"]').fill(password); await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
+  await page.locator("#terms").check(); }
     await submit.scrollIntoViewIfNeeded();
     await submit.click({ trial: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await page.goto("/launch-support");
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "load" }),
+    page.getByRole("button", { name: "Turn off analytics" }).click(),
+  ]);
   await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
-  await page.getByRole("button", { name: "Search the site", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("button", { name: "Search the site", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Search the site", exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "Search the site", exact: true }).fill("Tools");
   await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -345,7 +350,7 @@ test("private data export and confirmed deletion isolate owners, roll back failu
   test.setTimeout(300000);
   const ownerEmail = `privacy-${randomUUID()}@example.test`;
   // The first journey uses the HTTP auth endpoint already compiled by beforeAll.
-  const signup = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Privacy fixture", email: ownerEmail, password } });
+  const signup = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Privacy fixture", email: ownerEmail, password, adultConfirmed: true } });
   expect(signup.status(), await signup.text()).toBe(200);
   const owner = await db.user.update({ where: { email: ownerEmail }, data: { emailVerified: true, dateOfBirth: "1996-02-29" } });
   await login(page, ownerEmail);
@@ -438,6 +443,7 @@ test("signup, real verification token, login, photo editing, private deck and st
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("checkbox", { name: "Enable founder mode" }).check();
+  await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
   await page.locator("#terms").check();
   await page.getByRole("button", { name: "Create Account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -501,6 +507,7 @@ test("signup, real verification token, login, photo editing, private deck and st
   await expect(page.getByRole("heading", { name: "Step 6: Review & Submit" })).toBeVisible();
   await expect(page.getByText("A saved feature", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Restore unfinished changes" })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
   await page.getByRole("button", { name: "Submit for Review" }).click();
   // Verify the persisted result before expecting navigation through a cold
   // dashboard compilation. A button click alone does not establish a save.
@@ -976,6 +983,7 @@ test("signed-in comments prefill identity and remain privately visible while pen
     await expect(page.locator("#comment-name")).toHaveValue("Test Reviewer");
     await expect(page.locator("#comment-email")).toHaveValue(adminEmail);
     await page.locator("#comment-body").fill(body);
+    await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
     await expect(page.getByRole("button", { name: "Post Comment", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Post Comment", exact: true }).click();
     await expect(page.getByRole("region", { name: "Your pending comments" }).getByText(body, { exact: true })).toBeVisible();
@@ -1053,7 +1061,8 @@ test("verification recovery needs the correct password and preserves the founder
     await page.getByLabel("Full Name", { exact: true }).fill("Verification Founder");
     await page.getByLabel("Email address", { exact: true }).fill(accountEmail);
     await page.locator("#register-password").fill(password);
-    await page.locator("#terms").check();
+    await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
+  await page.locator("#terms").check();
     await page.getByRole("button", { name: "Create Account", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
     const initialLink = new URL(await emailLink(accountEmail, /verify-email/));
@@ -1130,6 +1139,7 @@ test("member registration and profile settings work across modes without losing 
   await page.getByLabel("Full Name", { exact: true }).fill("Community Member");
   await page.locator('input[type="email"]').fill(memberEmail);
   await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
   await page.locator("#terms").check();
   await page.getByRole("button", { name: "Create Account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -1174,7 +1184,7 @@ test("founder mode hides every owned startup publicly and restores approved visi
   const visibilityEmail = `visibility-${randomUUID()}@example.test`;
   const signup = await page.request.post("/api/auth/sign-up/email", {
     headers: { origin: "http://127.0.0.1:3100" },
-    data: { name: "Visibility Founder", email: visibilityEmail, password, founderMode: true },
+    data: { name: "Visibility Founder", email: visibilityEmail, password, founderMode: true, adultConfirmed: true },
   });
   expect(signup.ok()).toBe(true);
   const owner = await db.user.update({ where: { email: visibilityEmail }, data: { emailVerified: true } });
@@ -1281,7 +1291,7 @@ test("expanded profile, optional emails and verified sign-in changes persist", {
   const originalEmail = `profile-${randomUUID()}@example.test`;
   const changedEmail = `changed-${randomUUID()}@example.test`;
   const changedPassword = "NewProfilePassword123!";
-  const signup = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Profile Member", email: originalEmail, password } });
+  const signup = await page.request.post("/api/auth/sign-up/email", { headers: { origin: "http://127.0.0.1:3100" }, data: { name: "Profile Member", email: originalEmail, password, adultConfirmed: true } });
   expect(signup.ok()).toBe(true);
   const member = await db.user.update({ where: { email: originalEmail }, data: { emailVerified: true } });
   await login(page, originalEmail);
@@ -1356,7 +1366,7 @@ test("a second reviewer signs in and sees only reviewer controls", { tag: "@acco
   const reviewerEmail = `second-reviewer-${randomUUID()}@example.test`;
   const response = await request.post("/api/auth/sign-up/email", {
     headers: { origin: "http://127.0.0.1:3100" },
-    data: { name: "Second Reviewer", email: reviewerEmail, password, founderMode: false },
+    data: { name: "Second Reviewer", email: reviewerEmail, password, founderMode: false, adultConfirmed: true },
   });
   expect(response.ok()).toBe(true);
   await db.user.update({ where: { email: reviewerEmail }, data: { role: "reviewer", emailVerified: true } });
@@ -1372,7 +1382,7 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
   const inviter = `inviter-${randomUUID()}@example.test`;
   const invited = `invited-${randomUUID()}@example.test`;
   const origin = "http://127.0.0.1:3100";
-  const created = await request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Inviter", email: inviter, password, founderMode: false } });
+  const created = await request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Inviter", email: inviter, password, founderMode: false, adultConfirmed: true } });
   expect(created.ok()).toBe(true);
   await db.user.update({ where: { email: inviter }, data: { emailVerified: true } });
   await login(page, inviter);
@@ -1380,8 +1390,9 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
   const link = await page.getByLabel("Your invite link").inputValue();
   const context = await browser.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders() });
   try {
+    await context.addCookies([{ name: "anshkosh_analytics", value: "on", url: origin }]);
     await context.request.get(new URL(link).pathname + "?utm_source=browser-test");
-    const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false } });
+    const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false, adultConfirmed: true } });
     expect(signup.ok()).toBe(true);
     const user = await db.user.update({ where: { email: invited }, data: { emailVerified: true } });
     expect(await db.referralSignup.findUnique({ where: { userId: user.id } })).toBeTruthy();
@@ -1398,7 +1409,7 @@ const memberEmail = `batch3-founder-${randomUUID()}@example.test`;
 test.beforeAll(async ({ request }) => {
   const response = await request.post("/api/auth/sign-up/email", {
     headers: { origin: "http://127.0.0.1:3100" },
-    data: { name: "Test Founder", email: memberEmail, password, founderMode: true },
+    data: { name: "Test Founder", email: memberEmail, password, founderMode: true, adultConfirmed: true },
   });
   expect(response.ok()).toBe(true);
   await db.user.update({ where: { email: memberEmail }, data: { emailVerified: true } });

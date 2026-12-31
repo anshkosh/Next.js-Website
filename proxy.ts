@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { preflightStartupSlug } from "@/lib/startup-route-preflight";
 import { contentSecurityPolicy } from "@/lib/content-security-policy";
+import { ANALYTICS_CHOICE, analyticsAllowed } from "@/lib/analytics-choice";
 import { FIRST_SOURCE_COOKIE, FIRST_SOURCE_MAX_AGE, firstSourceValue } from "@/lib/signup-source";
 
 // Next.js discovers Proxy beside app/, rather than inside app/.
@@ -45,7 +46,9 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");
-  const firstSource = firstSourceValue(request);
+  const allowed = analyticsAllowed(request.cookies.get(ANALYTICS_CHOICE)?.value, request.headers.get("dnt"), request.headers.get("sec-gpc") === "1");
+  const firstSource = allowed ? firstSourceValue(request) : null;
+  if (!allowed && request.cookies.has(FIRST_SOURCE_COOKIE)) response.cookies.delete(FIRST_SOURCE_COOKIE);
   if (firstSource) response.cookies.set(FIRST_SOURCE_COOKIE, firstSource, { httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: FIRST_SOURCE_MAX_AGE });
   return response;
 }

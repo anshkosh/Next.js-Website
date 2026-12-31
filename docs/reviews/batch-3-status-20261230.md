@@ -36,6 +36,6 @@ Astra 6.3 reviewed Privacy, Terms and Beta Consent against Indian primary source
 
 ## Rinu and counsel
 
-Confirm the operator's legal name and business address, grievance appointment, provider processing locations and retention periods for contact messages, Faro and Calendly. Confirm actual security, retention, breach and grievance procedures and seller refund terms. The registered office address can be updated when available. Obtain qualified Indian counsel review before publication. The liability cap and jurisdiction remain subject to legal review.
+Rinu confirmed Hyderabad, India and the name and grievance contact at hello@anshkosh.com. The draft avoids specifying a legal business structure pending confirmation. Confirm provider processing locations and retention periods for contact messages, Faro and Calendly. Confirm actual security, retention, breach and grievance procedures and seller refund terms. The draft [response procedure](../runbooks/privacy-grievance-incident.md) still needs assigned coverage and a tested escalation route. Counsel should assess the operator's legal capacity, whether a fuller business address is required, and the liability cap and jurisdiction before publication. Update the registered office address when available.
 
 Phone and desktop homepage previews were checked at 500 and 1366 px. Browser scroll width matched the document client width at both sizes. Authenticated editor, moderation, live Wall counts and production listing checks require a suitable test environment.

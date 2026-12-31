@@ -1,4 +1,5 @@
 vi.mock("@/app/actions/settings.actions", () => ({ getSettingValue: async (_key: string, fallback: string) => fallback }));
+import { Children, isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import LaunchSupportPage, { metadata } from "../app/(public)/launch-support/page";
@@ -9,6 +10,13 @@ import LandingHero from "../components/landing/LandingHero";
 import LandingCTA from "../components/landing/LandingCTA";
 
 vi.mock("../app/(public)/contact/ContactContent", () => ({ default: () => null }));
+
+function subjectOf(page: ReactElement<{ children: ReactElement[] }>) {
+  return Children.toArray(page.props.children).find(
+    (child): child is ReactElement<{ initialSubject: string }> =>
+      isValidElement<{ initialSubject: string }>(child) && typeof child.props.initialSubject === "string"
+  )?.props.initialSubject;
+}
 
 describe("free early-access launch support", () => {
   it("keeps listing and SEO outreach offers out of the hero and closing banner", () => {
@@ -60,12 +68,12 @@ describe("free early-access launch support", () => {
 
   it("preselects an allowed subject and rejects arbitrary or repeated query values", async () => {
     const support = await ContactPage({ searchParams: Promise.resolve({ subject: "Free launch support" }) });
-    expect(support.props.initialSubject).toBe("Free launch support");
+    expect(subjectOf(support)).toBe("Free launch support");
     const defaultPage = await ContactPage({ searchParams: Promise.resolve({}) });
-    expect(defaultPage.props.initialSubject).toBe("General");
+    expect(subjectOf(defaultPage)).toBe("General");
     for (const subject of ["Unrecognised", ["Free launch support", "General"]]) {
       const page = await ContactPage({ searchParams: Promise.resolve({ subject }) });
-      expect(page.props.initialSubject).toBe("General");
+      expect(subjectOf(page)).toBe("General");
     }
   });
 });

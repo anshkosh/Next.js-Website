@@ -5,12 +5,12 @@ import { cleanReport, faroUrl } from "@/lib/faro";
 
 let started = false;
 
-export function BrowserMonitoring() {
+export function BrowserMonitoring({ allowed }: { allowed: boolean }) {
   useEffect(() => {
     const url = faroUrl();
     // A browser that asks not to be tracked is left out.
     const optedOut = navigator.doNotTrack === "1" || (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
-    if (started || !url || optedOut) return;
+    if (!allowed || started || !url || optedOut) return;
     started = true;
     void import("@grafana/faro-web-sdk").then(({ getWebInstrumentations, initializeFaro }) => {
       initializeFaro({
@@ -26,6 +26,6 @@ export function BrowserMonitoring() {
         },
       });
     }).catch(() => { /* Monitoring must never affect the page. */ });
-  }, []);
+  }, [allowed]);
   return null;
 }

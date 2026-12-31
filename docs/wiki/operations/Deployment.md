@@ -1,5 +1,30 @@
 # Deployment pipeline
 
+## Restricted retention preflight
+
+The draft restricted-retention migration remains outside the automatic migration
+gate. Any production migration, role provisioning, worker stop or restart needs
+separate owner approval and a reviewed rollout with a validated backup.
+
+After an authorised migration and explicit worker function grants, an authorised
+catalog auditor can run `psql -X -v web_role=WEB_LOGIN -v worker_role=WORKER_LOGIN
+-v migration_role=MIGRATION_OWNER -f scripts/verify-restricted-retention-roles.sql`
+against the intended database using the approved connection mechanism. Substitute
+the actual login and owner names. The script runs a read-only transaction and
+exits nonzero on missing objects, failed role checks or inaccessible metadata.
+It checks effective privileges and reachable roles, including `NOINHERIT`
+membership. It does not establish that deployed processes use those identities.
+Verify their configured identities through the approved operational process
+before starting matching workers. The auditor needs catalog and migration-history
+read access. Do not print connection strings or retained records.
+
+For a disposable local regression run, use an unprivileged OS account with
+PostgreSQL 15+ server and client binaries on `PATH` and run
+`bash scripts/test-restricted-retention-preflight.sh`. It starts a private
+Unix-socket-only cluster, applies the repository migrations, tests retention and
+checks both passing and failing role configurations. It removes its own
+temporary cluster on exit.
+
 Production is https://www.anshkosh.com on a self-managed VPS. **Merging to `main` of `anshkosh/Next.js-Website` deploys.** Nothing else does. `deploy/README.md` has the full design notes.
 
 ## Flow
