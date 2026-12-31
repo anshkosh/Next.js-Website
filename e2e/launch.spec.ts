@@ -977,6 +977,7 @@ test("signed-in comments prefill identity and remain privately visible while pen
     await expect(page.locator("#comment-name")).toHaveValue("Test Reviewer");
     await expect(page.locator("#comment-email")).toHaveValue(adminEmail);
     await page.locator("#comment-body").fill(body);
+    await page.getByRole("checkbox", { name: "I confirm I am 18 or older." }).check();
     await expect(page.getByRole("button", { name: "Post Comment", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Post Comment", exact: true }).click();
     await expect(page.getByRole("region", { name: "Your pending comments" }).getByText(body, { exact: true })).toBeVisible();
@@ -1383,6 +1384,7 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
   const link = await page.getByLabel("Your invite link").inputValue();
   const context = await browser.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders() });
   try {
+    await context.addCookies([{ name: "anshkosh_analytics", value: "on", url: origin }]);
     await context.request.get(new URL(link).pathname + "?utm_source=browser-test");
     const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false } });
     expect(signup.ok()).toBe(true);
