@@ -369,16 +369,11 @@ html.dark [class*="bg-[#F7F1E7]"] { background-color: #1f2937; }
 
 /* Menu dropdown: the mobile navigation panel opens from the header. */
 .t-dropdown {
-  transform-origin: top center;
-  transform: scale(var(--dropdown-pre-scale));
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform var(--dropdown-open-dur) var(--dropdown-ease),
-    opacity   var(--dropdown-open-dur) var(--dropdown-ease);
-  will-change: transform, opacity;
+  transition: opacity var(--dropdown-open-dur) var(--dropdown-ease);
 }
-.t-dropdown.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
+.t-dropdown.is-open { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   .t-dropdown { transition: none !important; }
 }
