@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026 — remaining legal work
+
+Synced the deployed site fixes into the legal draft. Added Google registration Terms acknowledgement and a read-only restricted-retention role preflight. Focused tests, typecheck, lint and disposable PostgreSQL role checks passed. Next verify the draft CI, obtain operator and counsel decisions, and plan an authorised production rollout.
+
 ## 31 December 2026 — PR 155 operational review
 
 Restricted the draft retention maintenance functions to explicit worker grants and verified all migrations and retention assertions in disposable PGlite. Focused tests passed (24). Automatic deployment remains blocked. Next, obtain operator and counsel decisions, assign and test grievance and incident coverage, verify provider settings and notice delivery, and prepare a separately approved migration with distinct database roles. No production or site PR changes were made.
@@ -700,3 +704,4 @@ The automatic CI unit-test job passed on `81106d98`, but the browser job failed 
 - Preserved functional filters, ranking logic, founder submission/auth return paths and moderation. No dependency, schema, bot or founder-data changes.
 - Local checks: lint/type checks, dependency policy and 14 deployment-helper tests pass. Initial unit run had 789 passing, two skipped, and six failures; corrected obsolete layout/copy assertions and restored local LF migration bytes for exact-hash checks. The four affected files then pass all 34 tests. No migration content change is included. Desktop/mobile browser checks cover heading alignment, navigation, homepage search removal and full-width artwork; the existing two artwork tests pass.
 - Owner requested deployment. GitHub PR checks, main deployment and public release verification remain required before reporting this release live.
+
