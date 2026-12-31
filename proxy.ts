@@ -43,6 +43,9 @@ export async function proxy(request: NextRequest) {
     }
   }
   const response = NextResponse.next({ request: { headers: requestHeaders } });
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");
   const firstSource = firstSourceValue(request);

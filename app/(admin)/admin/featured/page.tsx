@@ -10,7 +10,7 @@ export default async function AdminFeaturedPage() {
 
   const now = new Date();
   const featuredEntries = await db.featuredStartup.findMany({
-    where: { OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }] },
+    where: { OR: [{ featuredFrom: null }, { featuredUntil: null }, { featuredUntil: { gt: now } }] },
     include: {
       startup: {
         select: {

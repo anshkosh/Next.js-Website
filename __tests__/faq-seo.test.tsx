@@ -10,9 +10,9 @@ import { faqData } from "../lib/faqs";
 it("renders all answers without interaction and uses H2 question headings", () => {
   const container = document.createElement("div");
   container.innerHTML = renderToStaticMarkup(<FAQContent />);
-  const panels = container.querySelectorAll('[data-slot="accordion-content"]');
+  const panels = container.querySelectorAll("details p");
   expect(panels).toHaveLength(faqData.length);
-  expect(container.querySelectorAll("h2 button")).toHaveLength(faqData.length);
+  expect(container.querySelectorAll("details summary h2")).toHaveLength(faqData.length);
   faqData.forEach(({ answer }, index) => expect(panels[index].textContent).toBe(answer));
 });
 
@@ -33,13 +33,14 @@ it("still expands and collapses answers while leaving content mounted", async ()
   const root = createRoot(container);
   try {
     await act(async () => root.render(<FAQContent />));
-    const trigger = container.querySelector("button")!;
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    const disclosure = container.querySelector("details")!;
+    const trigger = disclosure.querySelector("summary")!;
+    expect(disclosure.open).toBe(false);
     await act(async () => trigger.click());
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(disclosure.open).toBe(true);
     await act(async () => trigger.click());
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(container.querySelectorAll('[data-slot="accordion-content"]')).toHaveLength(faqData.length);
+    expect(disclosure.open).toBe(false);
+    expect(container.querySelectorAll("details p")).toHaveLength(faqData.length);
   } finally {
     await act(async () => root.unmount());
     container.remove();

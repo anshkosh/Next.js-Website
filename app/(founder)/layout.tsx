@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { signedOutHref } from "@/lib/login-return";
 
 export const dynamic = "force-dynamic";
+export const metadata = { robots: { index: false, follow: false } };
 
 export default async function FounderLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({

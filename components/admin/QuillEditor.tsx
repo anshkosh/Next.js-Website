@@ -163,7 +163,7 @@ export default function QuillEditor({
         .quill-wrapper, .quill-wrapper .quill-host, .quill-wrapper .ql-container,
         .quill-wrapper .ql-toolbar, .quill-wrapper .ql-editor { min-width: 0; max-width: 100%; box-sizing: border-box; }
         .quill-wrapper .ql-editor { overflow-wrap: anywhere; }
-        .quill-host { min-height: 0; }
+        .quill-wrapper .quill-host { min-height: 0; min-width: 0; max-width: 100%; }
         @media (max-width: 639px) {
           .quill-wrapper .quill-host { position: relative; }
           .quill-wrapper .quill-host::after {
@@ -171,7 +171,7 @@ export default function QuillEditor({
             background: linear-gradient(to right, transparent, #d1d5db); pointer-events: none;
           }
           .quill-wrapper .ql-toolbar.ql-snow {
-            display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
+            display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin;
             background: linear-gradient(to right, #f9fafb 75%, transparent), linear-gradient(to right, transparent 80%, #d1d5db);
           }
           .quill-wrapper .ql-toolbar.ql-snow .ql-formats { display: flex; flex-shrink: 0; margin-right: 10px; }

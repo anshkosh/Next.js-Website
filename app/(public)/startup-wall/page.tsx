@@ -12,16 +12,17 @@ export const metadata = seoMetadata({ title: "Startup Wall — Anshkosh", descri
 export default async function StartupWallPage() {
   const now = new Date();
   const placements = process.env.DATABASE_URL ? await db.featuredStartup.findMany({
-    where: { startup: visibleWallStartupWhere, OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }], AND: [{ OR: [{ featuredFrom: null }, { featuredFrom: { lte: now } }] }] },
-    select: { sortOrder: true, featuredUntil: true, startup: {
+    // An ordinary Wall placement remains after its temporary spotlight ends.
+    where: { startup: visibleWallStartupWhere, OR: [{ featuredFrom: null }, { featuredUntil: null }, { featuredUntil: { gt: now } }], AND: [{ OR: [{ featuredFrom: null }, { featuredFrom: { lte: now } }] }] },
+    select: { sortOrder: true, featuredFrom: true, featuredUntil: true, startup: {
       select: { id: true, name: true, slug: true, logoUrl: true, wallImageUrl: true, wallOptIn: true, featuredFrom: true, featuredUntil: true, category: { select: { name: true } } },
     } },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
   }) : [];
-  const rows = placements.map(({ startup, sortOrder, featuredUntil }) => ({
+  const rows = placements.map(({ startup, sortOrder, featuredFrom, featuredUntil }) => ({
     ...startup,
     wallImageUrl: startup.wallOptIn ? startup.wallImageUrl : "",
-    featuredEntry: { sortOrder, featuredUntil },
+    featuredEntry: { sortOrder, featuredFrom, featuredUntil },
   }));
   const tiles = orderWallTiles(rows, now).filter(row => row.wallImageUrl || row.logoUrl);
   const wallItems = tiles.map(({ category, featuredEntry, featuredFrom, featuredUntil, ...startup }) => ({

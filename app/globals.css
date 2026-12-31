@@ -224,6 +224,11 @@ html.dark [class*="bg-[#F7F1E7]"] { background-color: #1f2937; }
 /* Homepage "Featured on & listed in" strip (moved by components/landing/FeaturedMarquee.tsx). */
 .featured-marquee[data-dragging="true"] { cursor: grabbing; }
 .featured-marquee img { -webkit-user-drag: none; }
+@media (prefers-reduced-motion: reduce) {
+  .featured-marquee { overflow-x: auto; }
+  .featured-marquee li[aria-hidden="true"] { display: none; }
+  .featured-marquee-track { transform: none !important; }
+}
 
 /* Transitions.dev motion tokens: one shared scale for every transition on the site. */
 :root {

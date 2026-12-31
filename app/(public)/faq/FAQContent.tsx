@@ -1,39 +1,21 @@
-"use client";
-
 import Link from "next/link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ChevronDown } from "lucide-react";
 import { faqData } from "@/lib/faqs";
 
-function Answer({ answer, link }: (typeof faqData)[number]) {
-  if (!link) return answer;
-  const at = answer.indexOf(link.text);
-  return <>{answer.slice(0, at)}<Link href={link.href}>{link.text}</Link>{answer.slice(at + link.text.length)}</>;
-}
-
+// Native disclosures keep every answer in the server-rendered HTML.
 export default function FAQContent() {
-  return (
-    <div className="w-full">
-      <Accordion className="w-full space-y-4">
-        {faqData.map((item, index) => (
-          <AccordionItem
-            key={`faq-${index + 1}`}
-            value={`faq-${index + 1}`}
-            className="border border-gray-200 rounded-xl bg-white px-6 py-1 shadow-2xs hover:border-coral-200 transition-colors"
-          >
-            <AccordionTrigger headingLevel={2} className="items-center gap-4 text-left text-lg font-medium text-gray-900 hover:text-coral-600 hover:no-underline font-heading py-4">
-              {item.question}
-            </AccordionTrigger>
-            <AccordionContent keepMounted className="text-gray-600 leading-relaxed text-base pb-5">
-              <Answer {...item} />
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
-  );
+  return <div className="w-full space-y-4">
+    {faqData.map(({ question, answer, link }) => {
+      const at = link ? answer.indexOf(link.text) : -1;
+      return <details key={question} name="faq" className="group rounded-xl border border-gray-200 bg-white px-6 py-1 shadow-2xs hover:border-coral-200">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-heading text-lg font-medium text-gray-900 hover:text-coral-600 [&::-webkit-details-marker]:hidden">
+          <h2>{question}</h2>
+          <ChevronDown aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <p className="pb-5 text-base leading-relaxed text-gray-600">
+          {link && at >= 0 ? <>{answer.slice(0, at)}<Link href={link.href} className="text-coral-700 underline">{link.text}</Link>{answer.slice(at + link.text.length)}</> : answer}
+        </p>
+      </details>;
+    })}
+  </div>;
 }
