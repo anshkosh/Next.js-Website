@@ -853,7 +853,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             {step < 6 ? (
               <button
                 onClick={handleNext}
-                disabled={isSaving || isMediaBusy || !adultConfirmed}
+                disabled={isSaving || isMediaBusy}
                 className="px-6 py-2.5 bg-coral-600 text-white rounded-xl text-sm font-semibold hover:bg-coral-700 disabled:opacity-50 transition-colors shadow-sm"
               >
                 {isSaving ? "Saving…" : "Next"}
@@ -861,7 +861,7 @@ export default function StartupWizard({ userId, initialId, initialStep, initialD
             ) : (
               <button
                 onClick={handleSubmitReview}
-                disabled={isSaving || isMediaBusy || (step === 2 && !formData.logoUrl)}
+                disabled={isSaving || isMediaBusy || !adultConfirmed}
                 className="px-6 py-2.5 bg-coral-600 text-white rounded-xl text-sm font-semibold hover:bg-coral-700 disabled:opacity-50 transition-colors shadow-sm"
               >
                 {isSaving ? "Submitting…" : "Submit for Review"}

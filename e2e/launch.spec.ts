@@ -320,7 +320,7 @@ test("390px cookie notice leaves auth controls reachable and mobile search opens
   await page.goto("/launch-support");
   await page.getByRole("button", { name: "Turn off analytics" }).click();
   await page.getByRole("button", { name: "Open navigation menu", exact: true }).click();
-  await page.getByRole("button", { name: "Search the site", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("button", { name: "Search the site", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Search the site", exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "Search the site", exact: true }).fill("Tools");
   await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -1386,6 +1386,7 @@ test("invite attribution counts a verified new account once", { tag: "@accounts"
   const link = await page.getByLabel("Your invite link").inputValue();
   const context = await browser.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders() });
   try {
+    await context.addCookies([{ name: "anshkosh_analytics", value: "on", url: origin }]);
     await context.request.get(new URL(link).pathname + "?utm_source=browser-test");
     const signup = await context.request.post("/api/auth/sign-up/email", { headers: { origin }, data: { name: "Invited", email: invited, password, founderMode: false, adultConfirmed: true } });
     expect(signup.ok()).toBe(true);
